@@ -1,0 +1,383 @@
+/* Glopixcel CRM Leads DataTable & Actions JS */
+(function (window, $) {
+    'use strict';
+
+    window.GlopixcelLeads = {
+        initIndex: function (options) {
+            const tableEl = $('#glxLeadsTable');
+            if (!tableEl.length) return;
+
+            const canEdit = !!options.canEdit;
+            const canDelete = !!options.canDelete;
+            const defaultPageLen = Number(options.pageLength || 25);
+
+            const filterIds = [
+                '#fltSearch', '#fltState', '#fltDistrict', '#fltLeadType',
+                '#fltMeetingType', '#fltVolume', '#fltProduct', '#fltAssignedUser',
+                '#fltDateFrom', '#fltDateTo'
+            ];
+
+            // Dependent State -> District filter
+            $('#fltState').on('change', function () {
+                Glopixcel.loadDistricts(this.value, '#fltDistrict');
+            });
+
+            const dt = tableEl.DataTable({
+                serverSide: true,
+                processing: true,
+                searching: false,
+                scrollX: true,
+                pageLength: defaultPageLen,
+                lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+                order: [[1, 'desc']],
+                ajax: {
+                    url: '/api/leads',
+                    type: 'GET',
+                    data: function (d) {
+                        d.search_text = $('#fltSearch').val();
+                        d.state_id = $('#fltState').val();
+                        d.district_id = $('#fltDistrict').val();
+                        d.lead_type_id = $('#fltLeadType').val();
+                        d.meeting_type = $('#fltMeetingType').val();
+                        d.volume_id = $('#fltVolume').val();
+                        d.product_id = $('#fltProduct').val();
+                        d.assigned_user_id = $('#fltAssignedUser').val();
+                        d.date_from = $('#fltDateFrom').val();
+                        d.date_to = $('#fltDateTo').val();
+                    },
+                    dataSrc: function (json) {
+                        $('#glxLeadsTotalBadge').text((json.recordsTotal || 0) + ' total');
+                        return json.data || [];
+                    }
+                },
+                language: {
+                    emptyTable: 'No leads match your current filters.',
+                    processing: 'Loading leads...'
+                },
+                columns: [
+                    {
+                        data: 'id',
+                        orderable: false,
+                        className: 'text-center glx-col-sticky-left',
+                        render: function (val) {
+                            return '<input type="checkbox" class="form-check-input glx-row-chk" value="' + val + '">';
+                        }
+                    },
+                    {
+                        data: 'lead_code',
+                        className: 'text-nowrap fw-semibold glx-col-sticky-code',
+                        render: function (val, type, row) {
+                            return '<a href="/leads/view/' + row.id + '" style="color:var(--glx-primary);">' + Glopixcel.escapeHtml(val) + '</a>';
+                        }
+                    },
+                    {
+                        data: 'company_name',
+                        className: 'text-nowrap fw-medium',
+                        render: function (val, type, row) {
+                            return '<a href="/leads/view/' + row.id + '" style="color:var(--glx-text);">' + Glopixcel.escapeHtml(val) + '</a>';
+                        }
+                    },
+                    {
+                        data: 'phone_number',
+                        className: 'text-nowrap',
+                        render: val => Glopixcel.escapeHtml(val || '-')
+                    },
+                    {
+                        data: 'contact_person',
+                        className: 'text-nowrap',
+                        render: val => Glopixcel.escapeHtml(val || '-')
+                    },
+                    {
+                        data: 'state_name',
+                        className: 'text-nowrap',
+                        render: val => Glopixcel.escapeHtml(val || '-')
+                    },
+                    {
+                        data: 'district_name',
+                        className: 'text-nowrap',
+                        render: val => Glopixcel.escapeHtml(val || '-')
+                    },
+                    {
+                        data: 'email',
+                        className: 'text-nowrap',
+                        render: val => Glopixcel.escapeHtml(val || '-')
+                    },
+                    {
+                        data: 'lead_type_name',
+                        className: 'text-nowrap',
+                        render: function (val, type, row) {
+                            const c = row.lead_type_color || '#9224CC';
+                            return '<span class="glx-badge" style="background:' + c + '18;color:' + c + ';border:1px solid ' + c + '44;">' + Glopixcel.escapeHtml(val || '-') + '</span>';
+                        }
+                    },
+                    {
+                        data: 'meeting_type',
+                        className: 'text-nowrap',
+                        render: function (val) {
+                            const cls = val === 'Online' ? 'glx-badge-info' : 'glx-badge-neutral';
+                            return '<span class="glx-badge ' + cls + '">' + Glopixcel.escapeHtml(val || '-') + '</span>';
+                        }
+                    },
+                    {
+                        data: 'follow_up_count',
+                        orderable: false,
+                        className: 'text-center',
+                        render: val => '<span class="glx-badge glx-badge-neutral">' + Number(val || 0) + '</span>'
+                    },
+                    {
+                        data: 'latest_note',
+                        orderable: false,
+                        render: function (val) {
+                            if (!val) return '<span class="glx-helper-text">-</span>';
+                            const short = val.length > 42 ? val.substring(0, 42) + '…' : val;
+                            return '<span title="' + Glopixcel.escapeHtml(val) + '">' + Glopixcel.escapeHtml(short) + '</span>';
+                        }
+                    },
+                    {
+                        data: 'volume_name',
+                        className: 'text-nowrap',
+                        render: val => '<span class="glx-badge glx-badge-neutral">' + Glopixcel.escapeHtml(val || '-') + '</span>'
+                    },
+                    {
+                        data: 'product_name',
+                        className: 'text-nowrap',
+                        render: val => Glopixcel.escapeHtml(val || '-')
+                    },
+                    {
+                        data: 'id',
+                        orderable: false,
+                        className: 'text-end text-nowrap glx-col-sticky-right',
+                        render: function (id, type, row) {
+                            let html = '<div class="d-inline-flex align-items-center gap-1">' +
+                                '<a href="/leads/view/' + id + '" class="btn btn-outline-secondary btn-xs" title="View"><i data-lucide="eye"></i></a>';
+                            if (canEdit) {
+                                html += '<a href="/leads/edit/' + id + '" class="btn btn-outline-secondary btn-xs" title="Edit"><i data-lucide="pencil"></i></a>';
+                            }
+                            html += '<div class="dropdown d-inline-block">' +
+                                '<button type="button" class="btn btn-outline-secondary btn-xs" data-bs-toggle="dropdown" title="More Actions"><i data-lucide="more-vertical"></i></button>' +
+                                '<ul class="dropdown-menu dropdown-menu-end">' +
+                                '<li><button type="button" class="dropdown-item glx-act-followup" data-id="' + id + '" data-company="' + Glopixcel.escapeHtml(row.company_name) + '"><i data-lucide="clock-4"></i> Add Follow-up</button></li>' +
+                                '<li><button type="button" class="dropdown-item glx-act-meeting" data-id="' + id + '" data-company="' + Glopixcel.escapeHtml(row.company_name) + '"><i data-lucide="calendar"></i> Schedule Meeting</button></li>';
+                            if (canDelete) {
+                                html += '<li><hr class="dropdown-divider my-1"></li>' +
+                                    '<li><button type="button" class="dropdown-item text-danger glx-act-delete" data-id="' + id + '" data-code="' + Glopixcel.escapeHtml(row.lead_code) + '"><i data-lucide="trash-2"></i> Delete Lead</button></li>';
+                            }
+                            html += '</ul></div></div>';
+                            return html;
+                        }
+                    }
+                ],
+                drawCallback: function () {
+                    Glopixcel.refreshIcons();
+                    $('#glxSelectAllLeads').prop('checked', false);
+                    updateBulkBar();
+                }
+            });
+
+            // Debounced filter reload
+            let searchTimer = null;
+            $('#fltSearch').on('input', function () {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(() => dt.ajax.reload(), 260);
+            });
+
+            filterIds.slice(1).forEach(sel => {
+                $(sel).on('change', () => dt.ajax.reload());
+            });
+
+            $('#btnClearFilters').on('click', function () {
+                $('#fltSearch').val('');
+                $('#fltState').val('').trigger('change');
+                $('#fltLeadType, #fltMeetingType, #fltVolume, #fltProduct, #fltAssignedUser').val('').trigger('change');
+                $('#fltDateFrom, #fltDateTo').val('');
+                dt.ajax.reload();
+            });
+
+            // Column Visibility settings
+            $('.glx-col-toggle').on('change', function () {
+                const colIdx = Number(this.dataset.col);
+                dt.column(colIdx).visible(this.checked);
+            });
+
+            // Export with active filters
+            $('.glx-export-btn').on('click', function (e) {
+                e.preventDefault();
+                const params = new URLSearchParams({
+                    format: this.dataset.format || 'xlsx',
+                    search_text: $('#fltSearch').val() || '',
+                    state_id: $('#fltState').val() || '',
+                    district_id: $('#fltDistrict').val() || '',
+                    lead_type_id: $('#fltLeadType').val() || '',
+                    meeting_type: $('#fltMeetingType').val() || '',
+                    volume_id: $('#fltVolume').val() || '',
+                    product_id: $('#fltProduct').val() || '',
+                    assigned_user_id: $('#fltAssignedUser').val() || '',
+                    date_from: $('#fltDateFrom').val() || '',
+                    date_to: $('#fltDateTo').val() || ''
+                });
+                window.location.href = '/leads/export?' + params.toString();
+            });
+
+            // Selection & Bulk actions
+            function getSelectedIds() {
+                return $('.glx-row-chk:checked').map(function () { return this.value; }).get();
+            }
+
+            function updateBulkBar() {
+                const count = getSelectedIds().length;
+                $('#glxBulkCount').text(count);
+                $('#glxBulkBar').toggleClass('d-none', count === 0);
+            }
+
+            $('#glxSelectAllLeads').on('change', function () {
+                $('.glx-row-chk').prop('checked', this.checked);
+                updateBulkBar();
+            });
+
+            tableEl.on('change', '.glx-row-chk', updateBulkBar);
+
+            $('#btnBulkDelete').on('click', async function () {
+                const ids = getSelectedIds();
+                if (!ids.length) return;
+                const conf = await Swal.fire({
+                    title: 'Delete ' + ids.length + ' lead(s)?',
+                    text: 'Selected leads will be soft-deleted.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#DC2626',
+                    confirmButtonText: 'Yes, Delete',
+                    heightAuto: false
+                });
+                if (!conf.isConfirmed) return;
+
+                const res = await Glopixcel.apiFetch('/api/leads/bulk', {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'delete', ids })
+                });
+                if (res.ok && res.data.success) {
+                    Glopixcel.toast(res.data.message, 'success');
+                    dt.ajax.reload(null, false);
+                } else {
+                    Glopixcel.toast(res.data.message || 'Bulk delete failed.', 'error');
+                }
+            });
+
+            $('#btnBulkAssign').on('click', async function () {
+                const ids = getSelectedIds();
+                const assignedUserId = $('#bulkAssignUser').val();
+                if (!ids.length || !assignedUserId) {
+                    Glopixcel.toast('Select leads and an assignee first.', 'warning');
+                    return;
+                }
+                const res = await Glopixcel.apiFetch('/api/leads/bulk', {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'assign', ids, assigned_user_id: assignedUserId })
+                });
+                if (res.ok && res.data.success) {
+                    Glopixcel.toast(res.data.message, 'success');
+                    dt.ajax.reload(null, false);
+                } else {
+                    Glopixcel.toast(res.data.message || 'Bulk assign failed.', 'error');
+                }
+            });
+
+            // Row Delete
+            tableEl.on('click', '.glx-act-delete', async function () {
+                const id = this.dataset.id;
+                const code = this.dataset.code;
+                const conf = await Swal.fire({
+                    title: 'Delete ' + code + '?',
+                    text: 'This lead will be soft-deleted and archived from active lists.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#DC2626',
+                    confirmButtonText: 'Delete Lead',
+                    heightAuto: false
+                });
+                if (!conf.isConfirmed) return;
+
+                const res = await Glopixcel.apiFetch('/api/leads/' + id, { method: 'DELETE' });
+                if (res.ok && res.data.success) {
+                    Glopixcel.toast(res.data.message, 'success');
+                    dt.ajax.reload(null, false);
+                } else {
+                    Glopixcel.toast(res.data.message || 'Delete failed.', 'error');
+                }
+            });
+
+            // Row Quick Follow-up Drawer
+            const fuDrawerEl = document.getElementById('quickFollowUpDrawer');
+            const fuDrawer = fuDrawerEl ? new bootstrap.Offcanvas(fuDrawerEl) : null;
+            tableEl.on('click', '.glx-act-followup', function () {
+                if (!fuDrawer) return;
+                const form = document.getElementById('quickFollowUpForm');
+                form.reset();
+                Glopixcel.clearFormErrors(form);
+                form.querySelector('[name="lead_id"]').value = this.dataset.id;
+                document.getElementById('qfuCompanyLabel').textContent = this.dataset.company;
+                fuDrawer.show();
+            });
+
+            const qfuForm = document.getElementById('quickFollowUpForm');
+            if (qfuForm) {
+                qfuForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    Glopixcel.clearFormErrors(qfuForm);
+                    const payload = Object.fromEntries(new FormData(qfuForm).entries());
+                    const res = await Glopixcel.apiFetch('/api/follow-ups', {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                    if (res.ok && res.data.success) {
+                        fuDrawer.hide();
+                        Glopixcel.toast(res.data.message, 'success');
+                        dt.ajax.reload(null, false);
+                    } else {
+                        Glopixcel.showFormErrors(qfuForm, res.data.errors);
+                        Glopixcel.toast(res.data.message || 'Unable to save follow-up.', 'error');
+                    }
+                });
+            }
+
+            // Row Quick Meeting Modal
+            const mtModalEl = document.getElementById('quickMeetingModal');
+            const mtModal = mtModalEl ? new bootstrap.Modal(mtModalEl) : null;
+            tableEl.on('click', '.glx-act-meeting', function () {
+                if (!mtModal) return;
+                const form = document.getElementById('quickMeetingForm');
+                form.reset();
+                Glopixcel.clearFormErrors(form);
+                form.querySelector('[name="lead_id"]').value = this.dataset.id;
+                document.getElementById('qmtCompanyLabel').textContent = this.dataset.company;
+                $('#qmtMeetingType').trigger('change');
+                mtModal.show();
+            });
+
+            $('#qmtMeetingType').on('change', function () {
+                const online = this.value === 'Online';
+                $('#qmtLinkGroup').toggleClass('d-none', !online);
+                $('#qmtLocationGroup').toggleClass('d-none', online);
+            });
+
+            const qmtForm = document.getElementById('quickMeetingForm');
+            if (qmtForm) {
+                qmtForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    Glopixcel.clearFormErrors(qmtForm);
+                    const payload = Object.fromEntries(new FormData(qmtForm).entries());
+                    const res = await Glopixcel.apiFetch('/api/meetings', {
+                        method: 'POST',
+                        body: JSON.stringify(payload)
+                    });
+                    if (res.ok && res.data.success) {
+                        mtModal.hide();
+                        Glopixcel.toast(res.data.message, 'success');
+                    } else {
+                        Glopixcel.showFormErrors(qmtForm, res.data.errors);
+                        Glopixcel.toast(res.data.message || 'Unable to schedule meeting.', 'error');
+                    }
+                });
+            }
+        }
+    };
+})(window, window.jQuery);

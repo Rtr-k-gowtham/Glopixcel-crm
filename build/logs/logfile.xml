@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="CLI Arguments" tests="12" assertions="85" errors="0" failures="0" skipped="0" time="34.965821">
+    <testsuite name="Tests\Feature\CrmFeatureTest" file="D:\work\File  maintaince\tests\feature\CrmFeatureTest.php" tests="6" assertions="33" errors="0" failures="0" skipped="0" time="18.767977">
+      <testcase name="testUnauthenticatedUserRedirectsToLogin" file="D:\work\File  maintaince\tests\feature\CrmFeatureTest.php" line="27" class="Tests\Feature\CrmFeatureTest" classname="Tests.Feature.CrmFeatureTest" assertions="2" time="3.818620"/>
+      <testcase name="testAuthenticatedDashboardAndStatistics" file="D:\work\File  maintaince\tests\feature\CrmFeatureTest.php" line="33" class="Tests\Feature\CrmFeatureTest" classname="Tests.Feature.CrmFeatureTest" assertions="6" time="3.603902"/>
+      <testcase name="testLocationsEndpointReturnsDistrictsForState" file="D:\work\File  maintaince\tests\feature\CrmFeatureTest.php" line="47" class="Tests\Feature\CrmFeatureTest" classname="Tests.Feature.CrmFeatureTest" assertions="5" time="2.657149"/>
+      <testcase name="testLeadCrudFollowUpMeetingAndSoftDelete" file="D:\work\File  maintaince\tests\feature\CrmFeatureTest.php" line="60" class="Tests\Feature\CrmFeatureTest" classname="Tests.Feature.CrmFeatureTest" assertions="10" time="2.668217"/>
+      <testcase name="testPermissionEnforcementBlocksSalesExecutiveFromRestrictedEndpoints" file="D:\work\File  maintaince\tests\feature\CrmFeatureTest.php" line="143" class="Tests\Feature\CrmFeatureTest" classname="Tests.Feature.CrmFeatureTest" assertions="4" time="2.648496"/>
+      <testcase name="testExportsAndReportsWorkWithFormulaNeutralization" file="D:\work\File  maintaince\tests\feature\CrmFeatureTest.php" line="158" class="Tests\Feature\CrmFeatureTest" classname="Tests.Feature.CrmFeatureTest" assertions="6" time="3.371594"/>
+    </testsuite>
+    <testsuite name="Tests\Feature\SmartImportTest" file="D:\work\File  maintaince\tests\feature\SmartImportTest.php" tests="6" assertions="52" errors="0" failures="0" skipped="0" time="16.197844">
+      <testcase name="testHeaderDetectionStartingAtRowFiveAndTrailingSummary" file="D:\work\File  maintaince\tests\feature\SmartImportTest.php" line="43" class="Tests\Feature\SmartImportTest" classname="Tests.Feature.SmartImportTest" assertions="4" time="2.666344"/>
+      <testcase name="testSemicolonCsvTamilUnicodeAndUnfamiliarColumnAutoMapping" file="D:\work\File  maintaince\tests\feature\SmartImportTest.php" line="62" class="Tests\Feature\SmartImportTest" classname="Tests.Feature.SmartImportTest" assertions="15" time="2.772144"/>
+      <testcase name="testPhoneInternationalScientificNotationAndAmbiguousDates" file="D:\work\File  maintaince\tests\feature\SmartImportTest.php" line="116" class="Tests\Feature\SmartImportTest" classname="Tests.Feature.SmartImportTest" assertions="10" time="2.642915"/>
+      <testcase name="testLocationMismatchRejectionAndSafeTransformation" file="D:\work\File  maintaince\tests\feature\SmartImportTest.php" line="144" class="Tests\Feature\SmartImportTest" classname="Tests.Feature.SmartImportTest" assertions="6" time="2.610415"/>
+      <testcase name="testMultiSheetExcelExecutionRetryIdempotencyAndSafeRollback" file="D:\work\File  maintaince\tests\feature\SmartImportTest.php" line="164" class="Tests\Feature\SmartImportTest" classname="Tests.Feature.SmartImportTest" assertions="14" time="2.853720"/>
+      <testcase name="testSecurityUnauthorizedAccessAndCorruptedFileRejection" file="D:\work\File  maintaince\tests\feature\SmartImportTest.php" line="264" class="Tests\Feature\SmartImportTest" classname="Tests.Feature.SmartImportTest" assertions="3" time="2.652305"/>
+    </testsuite>
+  </testsuite>
+</testsuites>

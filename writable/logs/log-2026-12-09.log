@@ -1,0 +1,717 @@
+CRITICAL - 2026-12-09 07:41:23 --> CodeIgniter\CLI\Exceptions\CLIException: The input ended before a valid answer was given.
+[Method: CLI, Route: shield:setup]
+in SYSTEMPATH\CLI\CLI.php on line 265.
+ 1 SYSTEMPATH\CLI\CLI.php(265): CodeIgniter\CLI\Exceptions\CLIException::forInputEnded()
+ 2 SYSTEMPATH\CLI\CLI.php(268): CodeIgniter\CLI\CLI::prompt('  What is your email?', null, [...])
+ 3 SYSTEMPATH\CLI\CLI.php(268): CodeIgniter\CLI\CLI::prompt('  What is your email?', null, [...])
+ 4 VENDORPATH\codeigniter4\shield\src\Commands\Utils\InputOutput.php(31): CodeIgniter\CLI\CLI::prompt('  What is your email?', null, [...])
+ 5 VENDORPATH\codeigniter4\shield\src\Commands\BaseCommand.php(51): CodeIgniter\Shield\Commands\Utils\InputOutput->prompt('  What is your email?', null, 'required|valid_email')
+ 6 VENDORPATH\codeigniter4\shield\src\Commands\Setup.php(385): CodeIgniter\Shield\Commands\BaseCommand->prompt('  What is your email?', null, 'required|valid_email')
+ 7 VENDORPATH\codeigniter4\shield\src\Commands\Setup.php(93): CodeIgniter\Shield\Commands\Setup->setupEmail()
+ 8 VENDORPATH\codeigniter4\shield\src\Commands\Setup.php(80): CodeIgniter\Shield\Commands\Setup->publishConfig()
+ 9 SYSTEMPATH\CLI\Commands.php(72): CodeIgniter\Shield\Commands\Setup->run([])
+10 SYSTEMPATH\CLI\Console.php(45): CodeIgniter\CLI\Commands->run('shield:setup', [])
+11 SYSTEMPATH\Boot.php(461): CodeIgniter\CLI\Console->run()
+12 SYSTEMPATH\Boot.php(183): CodeIgniter\Boot::runCommand(Object(CodeIgniter\CLI\Console))
+13 ROOTPATH\spark(87): CodeIgniter\Boot::bootSpark(Object(Config\Paths))
+ERROR - 2026-12-09 13:27:29 --> Error connecting to the database: Exception: Unable to open database: unable to open database file in D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\SQLite3\Connection.php:111
+Stack trace:
+#0 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\SQLite3\Connection.php(111): SQLite3->__construct('D:\\work\\File  m...')
+#1 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\BaseConnection.php(549): CodeIgniter\Database\SQLite3\Connection->connect(false)
+#2 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\SQLite3\Connection.php(74): CodeIgniter\Database\BaseConnection->initialize()
+#3 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\BaseConnection.php(815): CodeIgniter\Database\SQLite3\Connection->initialize()
+#4 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\BaseConnection.php(1734): CodeIgniter\Database\BaseConnection->query('SELECT "NAME" F...')
+#5 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\BaseConnection.php(1754): CodeIgniter\Database\BaseConnection->listTables()
+#6 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\MigrationRunner.php(831): CodeIgniter\Database\BaseConnection->tableExists('migrations')
+#7 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\MigrationRunner.php(173): CodeIgniter\Database\MigrationRunner->ensureTable()
+#8 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Commands\Database\Migrate.php(89): CodeIgniter\Database\MigrationRunner->latest(NULL)
+#9 D:\work\File  maintaince\vendor\codeigniter4\framework\system\CLI\SignalTrait.php(243): CodeIgniter\Commands\Database\Migrate::CodeIgniter\Commands\Database\{closure}()
+#10 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Commands\Database\Migrate.php(88): CodeIgniter\Commands\Database\Migrate->withSignalsBlocked(Object(Closure))
+#11 D:\work\File  maintaince\vendor\codeigniter4\framework\system\CLI\Commands.php(72): CodeIgniter\Commands\Database\Migrate->run(Array)
+#12 D:\work\File  maintaince\vendor\codeigniter4\framework\system\CLI\Console.php(45): CodeIgniter\CLI\Commands->run('migrate', Array)
+#13 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Boot.php(461): CodeIgniter\CLI\Console->run()
+#14 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Boot.php(183): CodeIgniter\Boot::runCommand(Object(CodeIgniter\CLI\Console))
+#15 D:\work\File  maintaince\spark(87): CodeIgniter\Boot::bootSpark(Object(Config\Paths))
+#16 {main}
+
+Next CodeIgniter\Database\Exceptions\DatabaseException: SQLite3 error: Unable to open database: unable to open database file in D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\SQLite3\Connection.php:118
+Stack trace:
+#0 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\BaseConnection.php(549): CodeIgniter\Database\SQLite3\Connection->connect(false)
+#1 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\SQLite3\Connection.php(74): CodeIgniter\Database\BaseConnection->initialize()
+#2 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\BaseConnection.php(815): CodeIgniter\Database\SQLite3\Connection->initialize()
+#3 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\BaseConnection.php(1734): CodeIgniter\Database\BaseConnection->query('SELECT "NAME" F...')
+#4 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\BaseConnection.php(1754): CodeIgniter\Database\BaseConnection->listTables()
+#5 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\MigrationRunner.php(831): CodeIgniter\Database\BaseConnection->tableExists('migrations')
+#6 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\MigrationRunner.php(173): CodeIgniter\Database\MigrationRunner->ensureTable()
+#7 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Commands\Database\Migrate.php(89): CodeIgniter\Database\MigrationRunner->latest(NULL)
+#8 D:\work\File  maintaince\vendor\codeigniter4\framework\system\CLI\SignalTrait.php(243): CodeIgniter\Commands\Database\Migrate::CodeIgniter\Commands\Database\{closure}()
+#9 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Commands\Database\Migrate.php(88): CodeIgniter\Commands\Database\Migrate->withSignalsBlocked(Object(Closure))
+#10 D:\work\File  maintaince\vendor\codeigniter4\framework\system\CLI\Commands.php(72): CodeIgniter\Commands\Database\Migrate->run(Array)
+#11 D:\work\File  maintaince\vendor\codeigniter4\framework\system\CLI\Console.php(45): CodeIgniter\CLI\Commands->run('migrate', Array)
+#12 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Boot.php(461): CodeIgniter\CLI\Console->run()
+#13 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Boot.php(183): CodeIgniter\Boot::runCommand(Object(CodeIgniter\CLI\Console))
+#14 D:\work\File  maintaince\spark(87): CodeIgniter\Boot::bootSpark(Object(Config\Paths))
+#15 {main}
+ERROR - 2026-12-09 13:27:29 --> Error connecting to the database: Exception: Unable to open database: unable to open database file in D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\SQLite3\Connection.php:111
+Stack trace:
+#0 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\SQLite3\Connection.php(111): SQLite3->__construct('D:\\work\\File  m...')
+#1 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\BaseConnection.php(549): CodeIgniter\Database\SQLite3\Connection->connect(false)
+#2 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\SQLite3\Connection.php(74): CodeIgniter\Database\BaseConnection->initialize()
+#3 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\Database.php(76): CodeIgniter\Database\SQLite3\Connection->initialize()
+#4 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\Config.php(109): CodeIgniter\Database\Database->loadForge(Object(CodeIgniter\Database\SQLite3\Connection))
+#5 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\Seeder.php(103): CodeIgniter\Database\Config::forge('default')
+#6 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Commands\Database\Seed.php(71): CodeIgniter\Database\Seeder->__construct(Object(Config\Database))
+#7 D:\work\File  maintaince\vendor\codeigniter4\framework\system\CLI\Commands.php(72): CodeIgniter\Commands\Database\Seed->run(Array)
+#8 D:\work\File  maintaince\vendor\codeigniter4\framework\system\CLI\Console.php(45): CodeIgniter\CLI\Commands->run('db:seed', Array)
+#9 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Boot.php(461): CodeIgniter\CLI\Console->run()
+#10 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Boot.php(183): CodeIgniter\Boot::runCommand(Object(CodeIgniter\CLI\Console))
+#11 D:\work\File  maintaince\spark(87): CodeIgniter\Boot::bootSpark(Object(Config\Paths))
+#12 {main}
+
+Next CodeIgniter\Database\Exceptions\DatabaseException: SQLite3 error: Unable to open database: unable to open database file in D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\SQLite3\Connection.php:118
+Stack trace:
+#0 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\BaseConnection.php(549): CodeIgniter\Database\SQLite3\Connection->connect(false)
+#1 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\SQLite3\Connection.php(74): CodeIgniter\Database\BaseConnection->initialize()
+#2 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\Database.php(76): CodeIgniter\Database\SQLite3\Connection->initialize()
+#3 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\Config.php(109): CodeIgniter\Database\Database->loadForge(Object(CodeIgniter\Database\SQLite3\Connection))
+#4 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Database\Seeder.php(103): CodeIgniter\Database\Config::forge('default')
+#5 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Commands\Database\Seed.php(71): CodeIgniter\Database\Seeder->__construct(Object(Config\Database))
+#6 D:\work\File  maintaince\vendor\codeigniter4\framework\system\CLI\Commands.php(72): CodeIgniter\Commands\Database\Seed->run(Array)
+#7 D:\work\File  maintaince\vendor\codeigniter4\framework\system\CLI\Console.php(45): CodeIgniter\CLI\Commands->run('db:seed', Array)
+#8 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Boot.php(461): CodeIgniter\CLI\Console->run()
+#9 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Boot.php(183): CodeIgniter\Boot::runCommand(Object(CodeIgniter\CLI\Console))
+#10 D:\work\File  maintaince\spark(87): CodeIgniter\Boot::bootSpark(Object(Config\Paths))
+#11 {main}
+CRITICAL - 2026-12-09 13:27:29 --> CodeIgniter\Database\Exceptions\DatabaseException: Unable to connect to the database.
+Main connection [SQLite3]: SQLite3 error: Unable to open database: unable to open database file
+[Method: CLI, Route: db:seed/DatabaseSeeder]
+in SYSTEMPATH\Database\BaseConnection.php on line 600.
+ 1 SYSTEMPATH\Database\SQLite3\Connection.php(74): CodeIgniter\Database\BaseConnection->initialize()
+ 2 SYSTEMPATH\Database\Database.php(76): CodeIgniter\Database\SQLite3\Connection->initialize()
+ 3 SYSTEMPATH\Database\Config.php(109): CodeIgniter\Database\Database->loadForge(Object(CodeIgniter\Database\SQLite3\Connection))
+ 4 SYSTEMPATH\Database\Seeder.php(103): CodeIgniter\Database\Config::forge('default')
+ 5 SYSTEMPATH\Commands\Database\Seed.php(71): CodeIgniter\Database\Seeder->__construct(Object(Config\Database))
+ 6 SYSTEMPATH\CLI\Commands.php(72): CodeIgniter\Commands\Database\Seed->run([...])
+ 7 SYSTEMPATH\CLI\Console.php(45): CodeIgniter\CLI\Commands->run('db:seed', [...])
+ 8 SYSTEMPATH\Boot.php(461): CodeIgniter\CLI\Console->run()
+ 9 SYSTEMPATH\Boot.php(183): CodeIgniter\Boot::runCommand(Object(CodeIgniter\CLI\Console))
+10 ROOTPATH\spark(87): CodeIgniter\Boot::bootSpark(Object(Config\Paths))
+INFO - 2026-12-09 13:40:00 --> CSRF token verified.
+INFO - 2026-12-09 13:40:00 --> CSRF token verified.
+INFO - 2026-12-09 13:40:00 --> CSRF token verified.
+INFO - 2026-12-09 13:40:00 --> CSRF token verified.
+INFO - 2026-12-09 13:40:00 --> CSRF token verified.
+INFO - 2026-12-09 13:40:00 --> CSRF token verified.
+INFO - 2026-12-09 13:40:02 --> CSRF token verified.
+ERROR - 2026-12-09 13:40:04 --> Unable to prepare statement: no such table: follow_ups
+in SYSTEMPATH\Database\SQLite3\Connection.php on line 159.
+ 1 SYSTEMPATH\Database\SQLite3\Connection.php(159): SQLite3->query('SELECT l.id, l.lead_code, l.company_name, l.phone_number, l.contact_person, l.email, l.meeting_type, l.created_at, l.assigned_user_id, s.name AS state_name, d.name AS district_name, lt.name AS lead_type_name, lt.color AS lead_type_color, v.name AS volume_name, p.name AS product_name, p.product_code, u.full_name AS assigned_user_name, (SELECT COUNT(*) FROM follow_ups fu WHERE fu.lead_id = l.id) AS follow_up_count, (SELECT ln.note FROM lead_notes ln WHERE ln.lead_id = l.id ORDER BY ln.id DESC LIMIT 1) AS latest_note
+FROM `db_leads` `l`
+LEFT JOIN `db_states` `s` ON `s`.`id` = `l`.`state_id`
+LEFT JOIN `db_districts` `d` ON `d`.`id` = `l`.`district_id`
+LEFT JOIN `db_lead_types` `lt` ON `lt`.`id` = `l`.`lead_type_id`
+LEFT JOIN `db_volumes` `v` ON `v`.`id` = `l`.`volume_id`
+LEFT JOIN `db_products` `p` ON `p`.`id` = `l`.`product_id`
+LEFT JOIN `db_users` `u` ON `u`.`id` = `l`.`assigned_user_id`
+WHERE `l`.`deleted_at` IS NULL
+ORDER BY `l`.`created_at` DESC
+ LIMIT 5000')
+ 2 SYSTEMPATH\Database\BaseConnection.php(928): CodeIgniter\Database\SQLite3\Connection->execute('SELECT l.id, l.lead_code, l.company_name, l.phone_number, l.contact_person, l.email, l.meeting_type, l.created_at, l.assigned_user_id, s.name AS state_name, d.name AS district_name, lt.name AS lead_type_name, lt.color AS lead_type_color, v.name AS volume_name, p.name AS product_name, p.product_code, u.full_name AS assigned_user_name, (SELECT COUNT(*) FROM follow_ups fu WHERE fu.lead_id = l.id) AS follow_up_count, (SELECT ln.note FROM lead_notes ln WHERE ln.lead_id = l.id ORDER BY ln.id DESC LIMIT 1) AS latest_note
+FROM `db_leads` `l`
+LEFT JOIN `db_states` `s` ON `s`.`id` = `l`.`state_id`
+LEFT JOIN `db_districts` `d` ON `d`.`id` = `l`.`district_id`
+LEFT JOIN `db_lead_types` `lt` ON `lt`.`id` = `l`.`lead_type_id`
+LEFT JOIN `db_volumes` `v` ON `v`.`id` = `l`.`volume_id`
+LEFT JOIN `db_products` `p` ON `p`.`id` = `l`.`product_id`
+LEFT JOIN `db_users` `u` ON `u`.`id` = `l`.`assigned_user_id`
+WHERE `l`.`deleted_at` IS NULL
+ORDER BY `l`.`created_at` DESC
+ LIMIT 5000')
+ 3 SYSTEMPATH\Database\BaseConnection.php(845): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT l.id, l.lead_code, l.company_name, l.phone_number, l.contact_person, l.email, l.meeting_type, l.created_at, l.assigned_user_id, s.name AS state_name, d.name AS district_name, lt.name AS lead_type_name, lt.color AS lead_type_color, v.name AS volume_name, p.name AS product_name, p.product_code, u.full_name AS assigned_user_name, (SELECT COUNT(*) FROM follow_ups fu WHERE fu.lead_id = l.id) AS follow_up_count, (SELECT ln.note FROM lead_notes ln WHERE ln.lead_id = l.id ORDER BY ln.id DESC LIMIT 1) AS latest_note
+FROM `db_leads` `l`
+LEFT JOIN `db_states` `s` ON `s`.`id` = `l`.`state_id`
+LEFT JOIN `db_districts` `d` ON `d`.`id` = `l`.`district_id`
+LEFT JOIN `db_lead_types` `lt` ON `lt`.`id` = `l`.`lead_type_id`
+LEFT JOIN `db_volumes` `v` ON `v`.`id` = `l`.`volume_id`
+LEFT JOIN `db_products` `p` ON `p`.`id` = `l`.`product_id`
+LEFT JOIN `db_users` `u` ON `u`.`id` = `l`.`assigned_user_id`
+WHERE `l`.`deleted_at` IS NULL
+ORDER BY `l`.`created_at` DESC
+ LIMIT 5000')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(1661): CodeIgniter\Database\BaseConnection->query('SELECT l.id, l.lead_code, l.company_name, l.phone_number, l.contact_person, l.email, l.meeting_type, l.created_at, l.assigned_user_id, s.name AS state_name, d.name AS district_name, lt.name AS lead_type_name, lt.color AS lead_type_color, v.name AS volume_name, p.name AS product_name, p.product_code, u.full_name AS assigned_user_name, (SELECT COUNT(*) FROM follow_ups fu WHERE fu.lead_id = l.id) AS follow_up_count, (SELECT ln.note FROM lead_notes ln WHERE ln.lead_id = l.id ORDER BY ln.id DESC LIMIT 1) AS latest_note
+FROM `db_leads` `l`
+LEFT JOIN `db_states` `s` ON `s`.`id` = `l`.`state_id`
+LEFT JOIN `db_districts` `d` ON `d`.`id` = `l`.`district_id`
+LEFT JOIN `db_lead_types` `lt` ON `lt`.`id` = `l`.`lead_type_id`
+LEFT JOIN `db_volumes` `v` ON `v`.`id` = `l`.`volume_id`
+LEFT JOIN `db_products` `p` ON `p`.`id` = `l`.`product_id`
+LEFT JOIN `db_users` `u` ON `u`.`id` = `l`.`assigned_user_id`
+WHERE `l`.`deleted_at` IS NULL
+ORDER BY `l`.`created_at` DESC
+ LIMIT 5000', [], false)
+ 5 APPPATH\Services\LeadService.php(398): CodeIgniter\Database\BaseBuilder->get()
+ 6 APPPATH\Controllers\Leads.php(360): App\Services\LeadService->getFilteredLeads([...])
+ 7 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Leads->export()
+ 8 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Leads))
+ 9 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(Object(CodeIgniter\Router\RouteCollection), Object(Config\Cache), true)
+10 SYSTEMPATH\Test\FeatureTestTrait.php(235): CodeIgniter\CodeIgniter->run(Object(CodeIgniter\Router\RouteCollection), true)
+11 SYSTEMPATH\Test\FeatureTestTrait.php(256): Tests\Feature\CrmFeatureTest->call('GET', '/leads/export?format=xlsx', null)
+12 ROOTPATH\tests\feature\CrmFeatureTest.php(166): Tests\Feature\CrmFeatureTest->get('/leads/export?format=xlsx')
+13 VENDORPATH\phpunit\phpunit\src\Framework\TestCase.php(1548): Tests\Feature\CrmFeatureTest->testExportsAndReportsWorkWithFormulaNeutralization()
+14 VENDORPATH\phpunit\phpunit\src\Framework\TestCase.php(686): PHPUnit\Framework\TestCase->runTest()
+15 VENDORPATH\phpunit\phpunit\src\Framework\TestRunner.php(106): PHPUnit\Framework\TestCase->runBare()
+16 VENDORPATH\phpunit\phpunit\src\Framework\TestCase.php(516): PHPUnit\Framework\TestRunner->run(Object(Tests\Feature\CrmFeatureTest))
+17 VENDORPATH\phpunit\phpunit\src\Framework\TestSuite.php(374): PHPUnit\Framework\TestCase->run()
+18 VENDORPATH\phpunit\phpunit\src\TextUI\TestRunner.php(64): PHPUnit\Framework\TestSuite->run()
+19 VENDORPATH\phpunit\phpunit\src\TextUI\Application.php(204): PHPUnit\TextUI\TestRunner->run(Object(PHPUnit\TextUI\Configuration\Configuration), Object(PHPUnit\Runner\ResultCache\DefaultResultCache), Object(PHPUnit\Framework\TestSuite))
+20 VENDORPATH\phpunit\phpunit\phpunit(104): PHPUnit\TextUI\Application->run([...])
+INFO - 2026-12-09 13:41:09 --> CSRF token verified.
+INFO - 2026-12-09 13:41:09 --> CSRF token verified.
+INFO - 2026-12-09 13:41:09 --> CSRF token verified.
+INFO - 2026-12-09 13:41:09 --> CSRF token verified.
+INFO - 2026-12-09 13:41:09 --> CSRF token verified.
+INFO - 2026-12-09 13:41:09 --> CSRF token verified.
+INFO - 2026-12-09 13:41:09 --> CSRF token verified.
+INFO - 2026-12-09 13:41:11 --> CSRF token verified.
+DEBUG - 2026-12-09 14:50:18 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 14:50:33 --> CSRF token verified.
+DEBUG - 2026-12-09 14:50:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:50:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+CRITICAL - 2026-12-09 14:50:47 --> Exception: The PHP GD extension is required, but is not installed.
+[Method: GET, Route: reports/export/pdf]
+in VENDORPATH\dompdf\dompdf\lib\Cpdf.php on line 6226.
+ 1 VENDORPATH\dompdf\dompdf\src\Adapter\CPDF.php(672): Dompdf\Cpdf->addPngFromFile('C:\\Users\\JEBASH\\AppData\\Local\\Temp\\ca_3833.tmp', 46.01574803149606, 532.7642519685039, 77.26551724137931, 16.5)
+ 2 VENDORPATH\dompdf\dompdf\src\Renderer\Image.php(63): Dompdf\Adapter\CPDF->image('C:\\Users\\JEBASH\\AppData\\Local\\Temp\\ca_3833.tmp', 46.01574803149606, 46.01574803149606, 77.26551724137931, 16.5, 'normal')
+ 3 VENDORPATH\dompdf\dompdf\src\Renderer.php(305): Dompdf\Renderer\Image->render(Object(Dompdf\FrameDecorator\Image))
+ 4 VENDORPATH\dompdf\dompdf\src\Renderer.php(140): Dompdf\Renderer->_render_frame('image', Object(Dompdf\FrameDecorator\Image))
+ 5 VENDORPATH\dompdf\dompdf\src\Renderer.php(207): Dompdf\Renderer->render(Object(Dompdf\FrameDecorator\Image))
+ 6 VENDORPATH\dompdf\dompdf\src\Renderer.php(207): Dompdf\Renderer->render(Object(Dompdf\FrameDecorator\Block))
+ 7 VENDORPATH\dompdf\dompdf\src\FrameReflower\Page.php(148): Dompdf\Renderer->render(Object(Dompdf\FrameDecorator\Block))
+ 8 VENDORPATH\dompdf\dompdf\src\FrameDecorator\AbstractFrameDecorator.php(915): Dompdf\FrameReflower\Page->reflow(null)
+ 9 VENDORPATH\dompdf\dompdf\src\Dompdf.php(817): Dompdf\FrameDecorator\AbstractFrameDecorator->reflow()
+10 APPPATH\Services\ExportService.php(109): Dompdf\Dompdf->render()
+11 APPPATH\Controllers\Reports.php(74): App\Services\ExportService->streamPdf('Lead Summary', [...], [...], [...], 'glopixcel_lead_summary')
+12 SYSTEMPATH\CodeIgniter.php(976): App\Controllers\Reports->export('pdf')
+13 SYSTEMPATH\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Reports))
+14 SYSTEMPATH\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+15 SYSTEMPATH\Boot.php(434): CodeIgniter\CodeIgniter->run()
+16 SYSTEMPATH\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+17 FCPATH\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+18 SYSTEMPATH\rewrite.php(44): require_once('D:\\work\\File  maintaince\\public\\index.php')
+CRITICAL - 2026-12-09 14:50:47 --> ErrorException: Allowed memory size of 134217728 bytes exhausted (tried to allocate 31457280 bytes)
+【Previous Exception】
+Exception
+The PHP GD extension is required, but is not installed.
+#0 D:\work\File  maintaince\vendor\dompdf\dompdf\src\Adapter\CPDF.php(672): Dompdf\Cpdf->addPngFromFile('C:\\Users\\JEBASH...', 46.015748031496, 532.7642519685, 77.265517241379, 16.5)
+#1 D:\work\File  maintaince\vendor\dompdf\dompdf\src\Renderer\Image.php(63): Dompdf\Adapter\CPDF->image('C:\\Users\\JEBASH...', 46.015748031496, 46.015748031496, 77.265517241379, 16.5, 'normal')
+#2 D:\work\File  maintaince\vendor\dompdf\dompdf\src\Renderer.php(305): Dompdf\Renderer\Image->render(Object(Dompdf\FrameDecorator\Image))
+#3 D:\work\File  maintaince\vendor\dompdf\dompdf\src\Renderer.php(140): Dompdf\Renderer->_render_frame('image', Object(Dompdf\FrameDecorator\Image))
+#4 D:\work\File  maintaince\vendor\dompdf\dompdf\src\Renderer.php(207): Dompdf\Renderer->render(Object(Dompdf\FrameDecorator\Image))
+#5 D:\work\File  maintaince\vendor\dompdf\dompdf\src\Renderer.php(207): Dompdf\Renderer->render(Object(Dompdf\FrameDecorator\Block))
+#6 D:\work\File  maintaince\vendor\dompdf\dompdf\src\FrameReflower\Page.php(148): Dompdf\Renderer->render(Object(Dompdf\FrameDecorator\Block))
+#7 D:\work\File  maintaince\vendor\dompdf\dompdf\src\FrameDecorator\AbstractFrameDecorator.php(915): Dompdf\FrameReflower\Page->reflow(NULL)
+#8 D:\work\File  maintaince\vendor\dompdf\dompdf\src\Dompdf.php(817): Dompdf\FrameDecorator\AbstractFrameDecorator->reflow()
+#9 D:\work\File  maintaince\app\Services\ExportService.php(109): Dompdf\Dompdf->render()
+#10 D:\work\File  maintaince\app\Controllers\Reports.php(74): App\Services\ExportService->streamPdf('Lead Summary', Array, Array, Array, 'glopixcel_lead_...')
+#11 D:\work\File  maintaince\vendor\codeigniter4\framework\system\CodeIgniter.php(976): App\Controllers\Reports->export('pdf')
+#12 D:\work\File  maintaince\vendor\codeigniter4\framework\system\CodeIgniter.php(522): CodeIgniter\CodeIgniter->runController(Object(App\Controllers\Reports))
+#13 D:\work\File  maintaince\vendor\codeigniter4\framework\system\CodeIgniter.php(365): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#14 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Boot.php(434): CodeIgniter\CodeIgniter->run()
+#15 D:\work\File  maintaince\vendor\codeigniter4\framework\system\Boot.php(73): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#16 D:\work\File  maintaince\public\index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#17 D:\work\File  maintaince\vendor\codeigniter4\framework\system\rewrite.php(44): require_once('D:\\work\\File  m...')
+#18 {main}
+[Method: GET, Route: reports/export/pdf]
+in SYSTEMPATH\HTTP\ContentSecurityPolicy.php on line 958.
+ 1 [internal function]: CodeIgniter\Debug\Exceptions->shutdownHandler()
+DEBUG - 2026-12-09 14:52:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:52:56 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 14:52:56 --> CSRF token verified.
+DEBUG - 2026-12-09 14:52:56 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:52:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:52:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:52:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:52:58 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:52:58 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:52:58 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:52:58 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:52:59 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:52:59 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:52:59 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:05 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:05 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:53:05 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 14:53:51 --> CSRF token verified.
+INFO - 2026-12-09 14:53:51 --> CSRF token verified.
+INFO - 2026-12-09 14:53:51 --> CSRF token verified.
+INFO - 2026-12-09 14:53:51 --> CSRF token verified.
+INFO - 2026-12-09 14:53:51 --> CSRF token verified.
+INFO - 2026-12-09 14:53:51 --> CSRF token verified.
+INFO - 2026-12-09 14:53:51 --> CSRF token verified.
+INFO - 2026-12-09 14:53:53 --> CSRF token verified.
+DEBUG - 2026-12-09 14:54:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:55:20 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 14:55:20 --> CSRF token verified.
+DEBUG - 2026-12-09 14:55:20 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:55:21 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:55:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:55:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:55:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:55:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:55:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:55:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:55:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:55:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:55:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:55:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:55:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:55:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:55:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:55:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:12 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:46 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:56:59 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:57:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:57:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:57:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:57:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:57:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:57:10 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:57:10 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:57:13 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:57:13 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:57:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:57:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:57:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:57:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:57:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:57:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:57:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:58:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:58:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:58:01 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:58:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:58:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:58:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:58:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:58:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:58:57 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:58:59 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:59:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:59:02 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:59:05 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:59:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:59:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:59:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:59:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 14:59:11 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:00:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:00:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:00:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:00:52 --> CSRF token verified.
+DEBUG - 2026-12-09 15:05:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:05:41 --> CSRF token verified.
+DEBUG - 2026-12-09 15:05:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:45 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:46 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:46 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:46 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:46 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:05:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:06:27 --> CSRF token verified.
+INFO - 2026-12-09 15:06:27 --> CSRF token verified.
+INFO - 2026-12-09 15:06:27 --> CSRF token verified.
+INFO - 2026-12-09 15:06:27 --> CSRF token verified.
+INFO - 2026-12-09 15:06:27 --> CSRF token verified.
+INFO - 2026-12-09 15:06:27 --> CSRF token verified.
+INFO - 2026-12-09 15:06:27 --> CSRF token verified.
+INFO - 2026-12-09 15:06:29 --> CSRF token verified.
+DEBUG - 2026-12-09 15:06:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:06:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:07:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:07:07 --> CSRF token verified.
+DEBUG - 2026-12-09 15:07:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:07:08 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:07:18 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:07:19 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:07:20 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:07:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:07:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:07:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:07:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:07:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:07:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:07:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:07:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:17:59 --> CSRF token verified.
+INFO - 2026-12-09 15:17:59 --> CSRF token verified.
+INFO - 2026-12-09 15:17:59 --> CSRF token verified.
+INFO - 2026-12-09 15:17:59 --> CSRF token verified.
+INFO - 2026-12-09 15:17:59 --> CSRF token verified.
+INFO - 2026-12-09 15:17:59 --> CSRF token verified.
+INFO - 2026-12-09 15:17:59 --> CSRF token verified.
+INFO - 2026-12-09 15:18:01 --> CSRF token verified.
+INFO - 2026-12-09 15:18:09 --> CSRF token verified.
+INFO - 2026-12-09 15:18:15 --> CSRF token verified.
+INFO - 2026-12-09 15:18:16 --> CSRF token verified.
+INFO - 2026-12-09 15:18:16 --> CSRF token verified.
+INFO - 2026-12-09 15:19:12 --> CSRF token verified.
+INFO - 2026-12-09 15:19:12 --> CSRF token verified.
+INFO - 2026-12-09 15:19:12 --> CSRF token verified.
+INFO - 2026-12-09 15:19:12 --> CSRF token verified.
+INFO - 2026-12-09 15:19:12 --> CSRF token verified.
+INFO - 2026-12-09 15:19:12 --> CSRF token verified.
+INFO - 2026-12-09 15:19:12 --> CSRF token verified.
+INFO - 2026-12-09 15:19:15 --> CSRF token verified.
+INFO - 2026-12-09 15:19:22 --> CSRF token verified.
+INFO - 2026-12-09 15:19:22 --> CSRF token verified.
+INFO - 2026-12-09 15:19:28 --> CSRF token verified.
+INFO - 2026-12-09 15:19:28 --> CSRF token verified.
+INFO - 2026-12-09 15:19:28 --> CSRF token verified.
+INFO - 2026-12-09 15:19:28 --> CSRF token verified.
+DEBUG - 2026-12-09 15:19:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:19:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:19:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:20:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:20:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:20:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:20:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:20:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:20:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:21:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:21:44 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:22:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:22:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:22:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:22:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:22:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:30:15 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:30:16 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:30:16 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:30:18 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:30:19 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:36:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:36:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:36:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:36:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:36:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:36:48 --> CSRF token verified.
+DEBUG - 2026-12-09 15:36:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:36:48 --> CSRF token verified.
+DEBUG - 2026-12-09 15:36:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:36:59 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:36:59 --> CSRF token verified.
+DEBUG - 2026-12-09 15:37:08 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:37:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:37:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:37:31 --> CSRF token verified.
+DEBUG - 2026-12-09 15:37:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:37:31 --> CSRF token verified.
+DEBUG - 2026-12-09 15:37:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:38:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:38:48 --> CSRF token verified.
+DEBUG - 2026-12-09 15:38:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:38:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:38:50 --> CSRF token verified.
+DEBUG - 2026-12-09 15:38:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:38:59 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:38:59 --> CSRF token verified.
+DEBUG - 2026-12-09 15:39:00 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:39:03 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:39:03 --> CSRF token verified.
+DEBUG - 2026-12-09 15:39:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:39:22 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:39:22 --> CSRF token verified.
+DEBUG - 2026-12-09 15:39:22 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:39:22 --> CSRF token verified.
+DEBUG - 2026-12-09 15:39:23 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:39:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:39:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:39:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:39:34 --> CSRF token verified.
+DEBUG - 2026-12-09 15:39:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:39:34 --> CSRF token verified.
+DEBUG - 2026-12-09 15:39:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:39:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:39:52 --> CSRF token verified.
+DEBUG - 2026-12-09 15:40:16 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:40:16 --> CSRF token verified.
+DEBUG - 2026-12-09 15:40:23 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:40:23 --> CSRF token verified.
+DEBUG - 2026-12-09 15:40:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:40:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:40:31 --> CSRF token verified.
+DEBUG - 2026-12-09 15:40:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:40:31 --> CSRF token verified.
+DEBUG - 2026-12-09 15:40:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:40:49 --> CSRF token verified.
+DEBUG - 2026-12-09 15:40:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:41:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:41:41 --> CSRF token verified.
+DEBUG - 2026-12-09 15:41:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:41:51 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:41:51 --> CSRF token verified.
+DEBUG - 2026-12-09 15:41:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:42:16 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:42:23 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:42:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:42:28 --> CSRF token verified.
+DEBUG - 2026-12-09 15:42:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:42:39 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:42:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:42:41 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:42:46 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:43:09 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:43:10 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:43:13 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:43:14 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:43:14 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:43:15 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:43:16 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:43:23 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:43:23 --> CSRF token verified.
+DEBUG - 2026-12-09 15:43:23 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:43:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:43:24 --> CSRF token verified.
+DEBUG - 2026-12-09 15:43:26 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:43:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:43:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:43:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:43:29 --> CSRF token verified.
+DEBUG - 2026-12-09 15:43:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:43:37 --> CSRF token verified.
+DEBUG - 2026-12-09 15:43:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:43:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:43:38 --> CSRF token verified.
+DEBUG - 2026-12-09 15:43:40 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:43:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:43:49 --> CSRF token verified.
+DEBUG - 2026-12-09 15:43:50 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:44:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:47:43 --> CSRF token verified.
+INFO - 2026-12-09 15:47:43 --> CSRF token verified.
+INFO - 2026-12-09 15:47:43 --> CSRF token verified.
+INFO - 2026-12-09 15:47:43 --> CSRF token verified.
+INFO - 2026-12-09 15:47:43 --> CSRF token verified.
+INFO - 2026-12-09 15:47:43 --> CSRF token verified.
+INFO - 2026-12-09 15:47:43 --> CSRF token verified.
+INFO - 2026-12-09 15:47:46 --> CSRF token verified.
+INFO - 2026-12-09 15:47:54 --> CSRF token verified.
+INFO - 2026-12-09 15:47:54 --> CSRF token verified.
+INFO - 2026-12-09 15:48:02 --> CSRF token verified.
+INFO - 2026-12-09 15:48:02 --> CSRF token verified.
+INFO - 2026-12-09 15:48:02 --> CSRF token verified.
+INFO - 2026-12-09 15:48:02 --> CSRF token verified.
+DEBUG - 2026-12-09 15:48:07 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:22 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:48:22 --> CSRF token verified.
+DEBUG - 2026-12-09 15:48:23 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:23 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:25 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:26 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:26 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:48:35 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:48:56 --> CSRF token verified.
+INFO - 2026-12-09 15:48:56 --> CSRF token verified.
+INFO - 2026-12-09 15:48:56 --> CSRF token verified.
+INFO - 2026-12-09 15:48:56 --> CSRF token verified.
+INFO - 2026-12-09 15:49:35 --> CSRF token verified.
+INFO - 2026-12-09 15:49:35 --> CSRF token verified.
+INFO - 2026-12-09 15:49:35 --> CSRF token verified.
+INFO - 2026-12-09 15:49:35 --> CSRF token verified.
+INFO - 2026-12-09 15:50:32 --> CSRF token verified.
+INFO - 2026-12-09 15:50:32 --> CSRF token verified.
+INFO - 2026-12-09 15:50:32 --> CSRF token verified.
+INFO - 2026-12-09 15:50:32 --> CSRF token verified.
+INFO - 2026-12-09 15:51:21 --> CSRF token verified.
+INFO - 2026-12-09 15:51:21 --> CSRF token verified.
+INFO - 2026-12-09 15:51:21 --> CSRF token verified.
+INFO - 2026-12-09 15:51:21 --> CSRF token verified.
+INFO - 2026-12-09 15:51:21 --> CSRF token verified.
+INFO - 2026-12-09 15:51:21 --> CSRF token verified.
+INFO - 2026-12-09 15:51:21 --> CSRF token verified.
+DEBUG - 2026-12-09 15:51:23 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:51:24 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:51:24 --> CSRF token verified.
+DEBUG - 2026-12-09 15:51:26 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:51:27 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:51:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:51:30 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:51:31 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:51:32 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:51:33 --> CSRF token verified.
+INFO - 2026-12-09 15:51:33 --> CSRF token verified.
+DEBUG - 2026-12-09 15:51:33 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:51:34 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:51:36 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:51:37 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:51:41 --> CSRF token verified.
+INFO - 2026-12-09 15:51:41 --> CSRF token verified.
+INFO - 2026-12-09 15:51:41 --> CSRF token verified.
+INFO - 2026-12-09 15:51:41 --> CSRF token verified.
+INFO - 2026-12-09 15:51:41 --> CSRF token verified.
+DEBUG - 2026-12-09 15:51:46 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:51:47 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:52:30 --> CSRF token verified.
+INFO - 2026-12-09 15:52:30 --> CSRF token verified.
+INFO - 2026-12-09 15:52:30 --> CSRF token verified.
+INFO - 2026-12-09 15:52:30 --> CSRF token verified.
+INFO - 2026-12-09 15:52:30 --> CSRF token verified.
+INFO - 2026-12-09 15:52:30 --> CSRF token verified.
+INFO - 2026-12-09 15:52:30 --> CSRF token verified.
+INFO - 2026-12-09 15:52:33 --> CSRF token verified.
+INFO - 2026-12-09 15:52:42 --> CSRF token verified.
+INFO - 2026-12-09 15:52:42 --> CSRF token verified.
+INFO - 2026-12-09 15:52:50 --> CSRF token verified.
+INFO - 2026-12-09 15:52:50 --> CSRF token verified.
+INFO - 2026-12-09 15:52:50 --> CSRF token verified.
+INFO - 2026-12-09 15:52:50 --> CSRF token verified.
+INFO - 2026-12-09 15:52:50 --> CSRF token verified.
+INFO - 2026-12-09 15:52:50 --> CSRF token verified.
+DEBUG - 2026-12-09 15:53:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:53:43 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:53:52 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:53:52 --> CSRF token verified.
+DEBUG - 2026-12-09 15:53:53 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:53:53 --> CSRF token verified.
+DEBUG - 2026-12-09 15:53:54 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:54:04 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:54:04 --> CSRF token verified.
+DEBUG - 2026-12-09 15:54:06 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:54:38 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:54:38 --> CSRF token verified.
+DEBUG - 2026-12-09 15:54:48 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:54:48 --> CSRF token verified.
+DEBUG - 2026-12-09 15:54:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:54:49 --> CSRF token verified.
+DEBUG - 2026-12-09 15:55:28 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:55:28 --> CSRF token verified.
+DEBUG - 2026-12-09 15:55:29 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:55:55 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+INFO - 2026-12-09 15:55:55 --> CSRF token verified.
+DEBUG - 2026-12-09 15:55:55 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.
+DEBUG - 2026-12-09 15:56:17 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\FileHandler' driver.

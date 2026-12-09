@@ -1,0 +1,16 @@
+Crm Feature (Tests\Feature\CrmFeature)
+ [x] Unauthenticated user redirects to login
+ [x] Authenticated dashboard and statistics
+ [x] Locations endpoint returns districts for state
+ [x] Lead crud follow up meeting and soft delete
+ [x] Permission enforcement blocks sales executive from restricted endpoints
+ [x] Exports and reports work with formula neutralization
+
+Smart Import (Tests\Feature\SmartImport)
+ [x] Header detection starting at row five and trailing summary
+ [x] Semicolon csv tamil unicode and unfamiliar column auto mapping
+ [x] Phone international scientific notation and ambiguous dates
+ [x] Location mismatch rejection and safe transformation
+ [x] Multi sheet excel execution retry idempotency and safe rollback
+ [x] Security unauthorized access and corrupted file rejection
+

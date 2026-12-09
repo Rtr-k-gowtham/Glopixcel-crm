@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <title>Test Documentation</title>
+        <style>
+            body {
+                text-rendering: optimizeLegibility;
+                font-family: Source SansSerif Pro, Arial, sans-serif;
+                font-variant-ligatures: common-ligatures;
+                font-kerning: normal;
+                margin-left: 2rem;
+                background-color: #fff;
+                color: #000;
+            }
+
+            body > ul > li {
+                font-size: larger;
+            }
+
+            h2 {
+                font-size: larger;
+                text-decoration-line: underline;
+                text-decoration-thickness: 2px;
+                margin: 0;
+                padding: 0.5rem 0;
+            }
+
+            ul {
+                list-style: none;
+                margin: 0 0 2rem;
+                padding: 0 0 0 1rem;
+                text-indent: -1rem;
+            }
+
+            .success:before {
+                color: #4e9a06;
+                content: '✓';
+                padding-right: 0.5rem;
+            }
+
+            .defect {
+                color: #a40000;
+            }
+
+            .defect:before {
+                color: #a40000;
+                content: '✗';
+                padding-right: 0.5rem;
+            }
+        </style>
+    </head>
+    <body>
+        <h2>Crm Feature (Tests\Feature\CrmFeature)</h2>
+        <ul>
+            <li class="success">Unauthenticated user redirects to login</li>
+            <li class="success">Authenticated dashboard and statistics</li>
+            <li class="success">Locations endpoint returns districts for state</li>
+            <li class="success">Lead crud follow up meeting and soft delete</li>
+            <li class="success">Permission enforcement blocks sales executive from restricted endpoints</li>
+            <li class="success">Exports and reports work with formula neutralization</li>
+        </ul>
+        <h2>Smart Import (Tests\Feature\SmartImport)</h2>
+        <ul>
+            <li class="success">Header detection starting at row five and trailing summary</li>
+            <li class="success">Semicolon csv tamil unicode and unfamiliar column auto mapping</li>
+            <li class="success">Phone international scientific notation and ambiguous dates</li>
+            <li class="success">Location mismatch rejection and safe transformation</li>
+            <li class="success">Multi sheet excel execution retry idempotency and safe rollback</li>
+            <li class="success">Security unauthorized access and corrupted file rejection</li>
+        </ul>
+    </body>
+</html>

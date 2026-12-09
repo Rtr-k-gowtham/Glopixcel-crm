@@ -1,0 +1,41 @@
+:root {
+    /* Brand Colors */
+    --glx-primary: #9224CC;
+    --glx-primary-hover: #741BA8;
+    --glx-primary-light: #F5EDFC;
+
+    /* Surfaces & Backgrounds */
+    --glx-bg: #F8F9FC;
+    --glx-surface: #FFFFFF;
+
+    /* Text Hierarchy */
+    --glx-text: #25252D;
+    --glx-text-secondary: #64748B;
+    --glx-text-muted: #94A3B8;
+
+    /* Borders & Semantic */
+    --glx-border: #E2E8F0;
+    --glx-success: #16A34A;
+    --glx-success-bg: #F0FDF4;
+    --glx-warning: #D97706;
+    --glx-warning-bg: #FFFBEB;
+    --glx-error: #DC2626;
+    --glx-error-bg: #FEF2F2;
+    --glx-info: #2563EB;
+    --glx-info-bg: #EFF6FF;
+
+    /* Layout Dimensions */
+    --glx-sidebar-width: 208px;
+    --glx-sidebar-collapsed: 56px;
+    --glx-topbar-height: 52px;
+
+    /* Typography */
+    --glx-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+    /* Radii & Shadows */
+    --glx-radius: 5px;
+    --glx-radius-sm: 4px;
+    --glx-radius-lg: 6px;
+    --glx-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --glx-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}

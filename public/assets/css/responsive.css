@@ -1,0 +1,63 @@
+/* Smaller Desktop (<= 1200px): auto-compact sidebar */
+@media (max-width: 1200px) {
+    .glx-global-search {
+        width: 180px;
+    }
+}
+
+/* Tablet & Mobile (<= 991.98px): Drawer Sidebar */
+@media (max-width: 991.98px) {
+    .glx-sidebar {
+        transform: translateX(-100%);
+        width: var(--glx-sidebar-width) !important;
+    }
+
+    body.sidebar-mobile-open .glx-sidebar {
+        transform: translateX(0);
+    }
+
+    body.sidebar-mobile-open .glx-sidebar-backdrop {
+        display: block;
+    }
+
+    .glx-main-wrap,
+    body.sidebar-collapsed .glx-main-wrap {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+
+    .glx-content {
+        padding: 14px;
+    }
+
+    .glx-topbar {
+        padding: 0 14px;
+    }
+}
+
+/* Mobile (<= 575.98px) */
+@media (max-width: 575.98px) {
+    .glx-global-search {
+        display: none;
+    }
+
+    .glx-offcanvas-compact {
+        width: 100% !important;
+    }
+
+    .glx-kv-label {
+        flex: 0 0 110px;
+    }
+
+    .btn {
+        min-height: 36px;
+    }
+}
+
+.glx-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.35);
+    z-index: 1025;
+}
