@@ -364,4 +364,126 @@ class SalesInvoiceService
 
         return $builder->orderBy('inv.id', 'DESC')->get()->getResultArray();
     }
+
+    /**
+     * Create a standalone Sales Order directly (without requiring a Deal).
+     */
+    public function createSalesOrder(array $input, int $actorId): array
+    {
+        $leadId = ! empty($input['lead_id']) ? (int) $input['lead_id'] : null;
+        $lead   = null;
+        if ($leadId !== null) {
+            $lead = $this->db->table('leads')->where('id', $leadId)->where('deleted_at', null)->get()->getRowArray();
+            if (! $lead) {
+                $leadId = null;
+            }
+        }
+
+        $companyName = trim((string) ($input['company_name'] ?? ($lead['company_name'] ?? '')));
+        if ($companyName === '') {
+            throw new RuntimeException('Company name is required.');
+        }
+
+        $finalValue = round((float) ($input['final_deal_value'] ?? 0), 2);
+        if ($finalValue <= 0) {
+            throw new RuntimeException('Order value must be greater than zero.');
+        }
+
+        $advance = max(0.0, round((float) ($input['advance_amount'] ?? 0), 2));
+        if ($advance > $finalValue) {
+            $advance = $finalValue;
+        }
+        $balanceDue = max(0.0, round($finalValue - $advance, 2));
+
+        $status = 'pending_billing';
+        if ($balanceDue <= 0.009) {
+            $status = 'completed';
+            $balanceDue = 0.0;
+        } elseif ($advance > 0) {
+            $status = 'partially_paid';
+        }
+
+        $productId   = ! empty($input['product_id']) ? (int) $input['product_id'] : ($lead['product_id'] ?? null);
+        $productName = trim((string) ($input['product_name'] ?? ''));
+        if ($productId !== null && $productName === '') {
+            $pRow = $this->db->table('products')->select('name')->where('id', (int) $productId)->get()->getRowArray();
+            $productName = (string) ($pRow['name'] ?? '');
+        }
+
+        $ownerId   = ! empty($input['owner_id']) ? (int) $input['owner_id'] : ($actorId > 0 ? $actorId : 1);
+        $closeDate = ! empty($input['actual_close_date']) ? (string) $input['actual_close_date'] : date('Y-m-d');
+        $poNumber  = trim((string) ($input['po_number'] ?? ''));
+
+        $this->db->transBegin();
+        try {
+            $orderCode = $this->nextOrderCode();
+            $soModel   = model(SalesOrderModel::class);
+            $soModel->insert([
+                'order_code'        => $orderCode,
+                'deal_id'           => null,
+                'lead_id'           => $leadId,
+                'company_name'      => $companyName,
+                'contact_person'    => trim((string) ($input['contact_person'] ?? ($lead['contact_person'] ?? ''))) ?: null,
+                'phone_number'      => trim((string) ($input['phone_number'] ?? ($lead['phone_number'] ?? ''))) ?: null,
+                'email'             => trim((string) ($input['email'] ?? ($lead['email'] ?? ''))) ?: null,
+                'product_id'        => $productId ? (int) $productId : null,
+                'product_name'      => $productName !== '' ? $productName : null,
+                'final_deal_value'  => $finalValue,
+                'advance_amount'    => $advance,
+                'balance_due'       => $balanceDue,
+                'po_number'         => $poNumber !== '' ? $poNumber : null,
+                'actual_close_date' => $closeDate,
+                'status'            => $status,
+                'owner_id'          => $ownerId,
+                'created_by'        => $actorId > 0 ? $actorId : $ownerId,
+            ]);
+            $orderId = (int) $soModel->getInsertID();
+
+            if ($advance > 0) {
+                model(SalesPaymentModel::class)->insert([
+                    'sales_order_id' => $orderId,
+                    'amount'         => $advance,
+                    'payment_date'   => $closeDate,
+                    'payment_mode'   => trim((string) ($input['payment_mode'] ?? 'Bank Transfer')) ?: 'Bank Transfer',
+                    'reference_no'   => $poNumber !== '' ? $poNumber : null,
+                    'notes'          => 'Initial advance on order creation',
+                    'recorded_by'    => $actorId > 0 ? $actorId : $ownerId,
+                ]);
+            }
+
+            if ($this->db->transStatus() === false) {
+                throw new RuntimeException('Failed to create Sales Order.');
+            }
+            $this->db->transCommit();
+
+            return $this->getSalesOrderDetail($orderId) ?? [];
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
+
+    private function nextOrderCode(): string
+    {
+        $year   = date('Y');
+        $seqKey = 'order_code_' . $year;
+        $now    = date('Y-m-d H:i:s');
+        $row    = $this->db->table('lead_sequences')->where('seq_key', $seqKey)->get()->getRowArray();
+        if (! $row) {
+            $this->db->table('lead_sequences')->insert([
+                'seq_key'     => $seqKey,
+                'last_number' => 1,
+                'updated_at'  => $now,
+            ]);
+            $next = 1;
+        } else {
+            $next = (int) $row['last_number'] + 1;
+            $this->db->table('lead_sequences')->where('seq_key', $seqKey)->update([
+                'last_number' => $next,
+                'updated_at'  => $now,
+            ]);
+        }
+
+        return 'SO-' . $year . '-' . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
+    }
 }

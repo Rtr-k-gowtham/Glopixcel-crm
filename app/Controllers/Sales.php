@@ -21,14 +21,32 @@ class Sales extends BaseController
 
     public function index(): string
     {
-        $data = $this->svc->getSalesDashboard();
+        $data     = $this->svc->getSalesDashboard();
+        $db       = db_connect();
+        $products = $db->table('products')->where('is_active', 1)->orderBy('name', 'ASC')->get()->getResultArray();
+        $users    = $db->table('users')->select('id, full_name, username')->where('deleted_at', null)->orderBy('full_name', 'ASC')->get()->getResultArray();
+        $leads    = $db->table('leads')->select('id, lead_code, company_name, contact_person, phone_number, email, product_id')->where('deleted_at', null)->orderBy('id', 'DESC')->limit(200)->get()->getResultArray();
 
         return view('sales/index', [
             'title'       => 'Sales Orders & Billing',
             'breadcrumbs' => [['label' => 'Sales Orders']],
             'orders'      => $data['orders'],
             'kpis'        => $data['kpis'],
+            'products'    => $products,
+            'users'       => $users,
+            'leads'       => $leads,
         ]);
+    }
+
+    public function createOrderApi(): ResponseInterface
+    {
+        $input = $this->getPayload();
+        try {
+            $detail = $this->svc->createSalesOrder($input, (int) auth('session')->id());
+            return crm_json_success('Sales Order created.', $detail, 201);
+        } catch (\Throwable $e) {
+            return crm_json_error($e->getMessage(), [], 422);
+        }
     }
 
     public function viewOrder(int $id): string|RedirectResponse

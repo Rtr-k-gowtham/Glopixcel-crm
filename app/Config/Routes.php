@@ -59,6 +59,7 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
     $routes->get('locations/districts/(:num)', 'Locations::districts/$1');
 
     // Masters Pages
+    $routes->get('masters/lists', 'Masters\Lists::index', ['filter' => 'crm.perm:masters.manage']);
     $routes->get('masters/lead-types', 'Masters\LeadTypes::index', ['filter' => 'crm.perm:masters.manage']);
     $routes->get('masters/volumes', 'Masters\Volumes::index', ['filter' => 'crm.perm:masters.manage']);
     $routes->get('masters/products', 'Masters\Products::index', ['filter' => 'crm.perm:masters.manage']);
@@ -113,6 +114,7 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
         $routes->post('deals/(:num)/attachments', 'Deals::uploadAttachmentApi/$1', ['filter' => 'crm.perm:crm.edit']);
 
         // Sales & Invoices API
+        $routes->post('sales', 'Sales::createOrderApi', ['filter' => 'crm.perm:crm.create']);
         $routes->post('sales/(:num)/payments', 'Sales::recordPaymentApi/$1', ['filter' => 'crm.perm:crm.edit']);
         $routes->post('sales/(:num)/status', 'Sales::updateOrderStatusApi/$1', ['filter' => 'crm.perm:crm.edit']);
         $routes->post('sales/(:num)/invoice', 'Sales::createInvoiceFromOrderApi/$1', ['filter' => 'crm.perm:crm.create']);

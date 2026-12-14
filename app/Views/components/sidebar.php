@@ -128,6 +128,7 @@ $isCrmSection       = ! $isTmSection && ! $isAnalyticsSection && ! $isSettingsSe
             </button>
             <div class="collapse glx-nav-submenu <?= $isSettingsSection ? 'show' : '' ?>" id="glxSettingsSub">
                 <?php if ($canMasters): ?>
+                <a href="/masters/lists" class="glx-nav-subitem <?= $path === '/masters/lists' ? 'active' : '' ?>">List Master</a>
                 <a href="/masters/lead-types" class="glx-nav-subitem <?= $path === '/masters/lead-types' ? 'active' : '' ?>">Lead Type Master</a>
                 <a href="/masters/volumes" class="glx-nav-subitem <?= $path === '/masters/volumes' ? 'active' : '' ?>">Volume Master</a>
                 <a href="/masters/products" class="glx-nav-subitem <?= $path === '/masters/products' ? 'active' : '' ?>">Product Master</a>

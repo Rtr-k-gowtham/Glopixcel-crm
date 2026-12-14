@@ -8,7 +8,8 @@
     </div>
     <div class="d-flex gap-2 flex-wrap">
         <a href="/invoices" class="btn btn-outline-secondary"><i data-lucide="file-text"></i> All Invoices</a>
-        <a href="/deals" class="btn btn-primary"><i data-lucide="briefcase"></i> Deals Pipeline</a>
+        <a href="/deals" class="btn btn-outline-secondary"><i data-lucide="briefcase"></i> Deals Pipeline</a>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newSalesOrderModal"><i data-lucide="plus"></i> New Sales Order</button>
     </div>
 </div>
 
@@ -47,7 +48,7 @@
             </thead>
             <tbody>
                 <?php if ($orders === []): ?>
-                    <tr><td colspan="10" class="text-center glx-helper-text py-4">No sales orders yet. Mark a deal as Closed Won to create a Sales Order automatically.</td></tr>
+                    <tr><td colspan="10" class="text-center glx-helper-text py-4">No sales orders yet. Click <strong>+ New Sales Order</strong> above or mark a deal as Closed Won.</td></tr>
                 <?php else: foreach ($orders as $o):
                     $stCls = $o['status'] === 'completed' ? 'glx-badge-success' : ($o['status'] === 'partially_paid' ? 'glx-badge-info' : ($o['status'] === 'cancelled' ? 'glx-badge-error' : 'glx-badge-warning'));
                 ?>
@@ -76,4 +77,141 @@
         </table>
     </div>
 </div>
+
+<!-- Create Sales Order Modal -->
+<div class="modal fade" id="newSalesOrderModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create Sales Order</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="newSalesOrderForm">
+                <div class="modal-body">
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <label class="form-label">Link Existing Lead (Optional)</label>
+                            <select name="lead_id" id="soLeadSelect" class="form-select">
+                                <option value="">-- Standalone / Walk-in Customer --</option>
+                                <?php foreach ($leads ?? [] as $l): ?>
+                                    <option value="<?= (int) $l['id'] ?>"
+                                        data-company="<?= esc($l['company_name']) ?>"
+                                        data-contact="<?= esc($l['contact_person'] ?? '') ?>"
+                                        data-phone="<?= esc($l['phone_number'] ?? '') ?>"
+                                        data-email="<?= esc($l['email'] ?? '') ?>"
+                                        data-product="<?= (int) ($l['product_id'] ?? 0) ?>">
+                                        <?= esc($l['lead_code'] . ' — ' . $l['company_name']) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Company Name <span class="text-danger">*</span></label>
+                            <input type="text" name="company_name" id="soCompany" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Contact Person</label>
+                            <input type="text" name="contact_person" id="soContact" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone Number</label>
+                            <input type="text" name="phone_number" id="soPhone" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email ID</label>
+                            <input type="email" name="email" id="soEmail" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Product / Service</label>
+                            <select name="product_id" id="soProduct" class="form-select">
+                                <option value="">-- Select Product --</option>
+                                <?php foreach ($products ?? [] as $p): ?>
+                                    <option value="<?= (int) $p['id'] ?>"><?= esc($p['name']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Order Value (₹) <span class="text-danger">*</span></label>
+                            <input type="number" step="0.01" min="1" name="final_deal_value" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Advance Received (₹)</label>
+                            <input type="number" step="0.01" min="0" name="advance_amount" class="form-control" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Payment Mode</label>
+                            <select name="payment_mode" class="form-select">
+                                <option value="Bank Transfer">Bank Transfer</option>
+                                <option value="UPI">UPI</option>
+                                <option value="Cash">Cash</option>
+                                <option value="Cheque">Cheque</option>
+                                <option value="Card">Card</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">PO / Reference Number</label>
+                            <input type="text" name="po_number" class="form-control" placeholder="e.g. PO-2026-101">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Order Date</label>
+                            <input type="date" name="actual_close_date" class="form-control" value="<?= date('Y-m-d') ?>">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Owner</label>
+                            <select name="owner_id" class="form-select">
+                                <?php $curUid = (int) auth('session')->id(); foreach ($users ?? [] as $u): ?>
+                                    <option value="<?= (int) $u['id'] ?>" <?= (int) $u['id'] === $curUid ? 'selected' : '' ?>><?= esc($u['full_name'] ?: $u['username']) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="btnSaveSalesOrder">Create Sales Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+<script>
+document.getElementById('soLeadSelect')?.addEventListener('change', function () {
+    const opt = this.options[this.selectedIndex];
+    if (!opt || !opt.value) return;
+    document.getElementById('soCompany').value = opt.dataset.company || '';
+    document.getElementById('soContact').value = opt.dataset.contact || '';
+    document.getElementById('soPhone').value   = opt.dataset.phone || '';
+    document.getElementById('soEmail').value   = opt.dataset.email || '';
+    if (opt.dataset.product && opt.dataset.product !== '0') {
+        document.getElementById('soProduct').value = opt.dataset.product;
+    }
+});
+
+document.getElementById('newSalesOrderForm')?.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnSaveSalesOrder');
+    btn.disabled = true;
+    const data = Object.fromEntries(new FormData(this).entries());
+    try {
+        const res = await fetch('/api/sales', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            body: JSON.stringify(data)
+        });
+        const json = await res.json();
+        if (!res.ok || !json.status) {
+            alert(json.message || 'Failed to create Sales Order.');
+            btn.disabled = false;
+            return;
+        }
+        window.location.href = '/sales/view/' + json.data.order.id;
+    } catch (err) {
+        alert('Network error creating Sales Order.');
+        btn.disabled = false;
+    }
+});
+</script>
 <?= $this->endSection() ?>

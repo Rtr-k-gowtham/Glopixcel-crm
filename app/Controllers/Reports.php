@@ -326,14 +326,14 @@ class Reports extends BaseController
 
             case 'sales_orders':
                 $b = $db->table('sales_orders so')
-                    ->select('so.order_code, so.company_name, p.name AS product_name, so.final_deal_value, so.advance_amount, so.balance_due, so.status, so.closed_date, so.po_reference, u.full_name AS owner_name')
+                    ->select('so.order_code, so.company_name, p.name AS product_name, so.final_deal_value, so.advance_amount, so.balance_due, so.status, so.actual_close_date, so.po_number, u.full_name AS owner_name')
                     ->join('products p', 'p.id = so.product_id', 'left')
                     ->join('users u', 'u.id = so.owner_id', 'left');
                 if (! empty($filters['date_from'])) {
-                    $b->where('so.closed_date >=', $filters['date_from']);
+                    $b->where('so.actual_close_date >=', $filters['date_from']);
                 }
                 if (! empty($filters['date_to'])) {
-                    $b->where('so.closed_date <=', $filters['date_to']);
+                    $b->where('so.actual_close_date <=', $filters['date_to']);
                 }
                 if (! empty($filters['product_id'])) {
                     $b->where('so.product_id', (int) $filters['product_id']);
@@ -354,8 +354,8 @@ class Reports extends BaseController
                         number_format((float) $r['advance_amount'], 2),
                         number_format((float) $r['balance_due'], 2),
                         strtoupper(str_replace('_', ' ', (string) $r['status'])),
-                        $r['closed_date'] ?: '-',
-                        $r['po_reference'] ?: '-',
+                        $r['actual_close_date'] ?: '-',
+                        $r['po_number'] ?: '-',
                         $r['owner_name'] ?? '-',
                     ], $data),
                 ];
