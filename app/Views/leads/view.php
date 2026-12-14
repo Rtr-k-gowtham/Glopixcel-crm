@@ -91,6 +91,7 @@ $canDelete = $user?->can('crm.delete') ?? false;
                 <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabFollowUps" type="button">Follow-ups <span class="glx-badge glx-badge-neutral ms-1"><?= count($followUps) ?></span></button></li>
                 <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabMeetings" type="button">Meetings <span class="glx-badge glx-badge-neutral ms-1"><?= count($meetings) ?></span></button></li>
                 <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabNotes" type="button">Notes <span class="glx-badge glx-badge-neutral ms-1"><?= count($notes) ?></span></button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabLeadTasks" type="button">Related Tasks</button></li>
                 <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabActivity" type="button">Activity History</button></li>
             </ul>
 
@@ -232,6 +233,11 @@ $canDelete = $user?->can('crm.delete') ?? false;
                             <?php endforeach; ?>
                         <?php endif; ?>
                     </div>
+                </div>
+
+                <!-- Related Tasks Tab -->
+                <div class="tab-pane fade" id="tabLeadTasks">
+                    <?= view('components/tm_related_tasks', ['entityType' => 'lead', 'entityId' => (int) $lead['id'], 'entityLabel' => $lead['company_name']]) ?>
                 </div>
 
                 <!-- Activity History Tab -->

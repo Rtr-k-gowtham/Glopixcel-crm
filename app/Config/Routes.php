@@ -217,5 +217,95 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
 
         // Settings API
         $routes->post('settings', 'Settings::saveApi', ['filter' => 'crm.perm:masters.manage']);
+
+        // Task Management Search & Dashboard API aliases
+        $routes->get('tm/dashboard', 'TaskManagement\DashboardController::index', ['filter' => 'crm.perm:tm.view']);
+        $routes->get('tm/search', 'TaskManagement\DashboardController::globalSearch', ['filter' => 'crm.perm:tm.view']);
     });
+
+    // =========================================================================
+    // Enterprise Task & Project Management Module (UI + RESTful API endpoints)
+    // =========================================================================
+    $routes->get('tm/dashboard', 'TaskManagement\DashboardController::index', ['filter' => 'crm.perm:tm.view']);
+    $routes->get('tm/workspace', 'TaskManagement\DashboardController::workspace', ['filter' => 'crm.perm:tm.view']);
+
+    // Projects & Milestones
+    $routes->get('projects', 'TaskManagement\ProjectsController::index', ['filter' => 'crm.perm:tm.view']);
+    $routes->post('projects', 'TaskManagement\ProjectsController::create', ['filter' => 'crm.perm:tm.projects']);
+    $routes->get('projects/(:num)', 'TaskManagement\ProjectsController::show/$1', ['filter' => 'crm.perm:tm.view']);
+    $routes->patch('projects/(:num)', 'TaskManagement\ProjectsController::update/$1', ['filter' => 'crm.perm:tm.projects']);
+    $routes->post('projects/(:num)/duplicate', 'TaskManagement\ProjectsController::duplicate/$1', ['filter' => 'crm.perm:tm.projects']);
+    $routes->post('projects/(:num)/archive', 'TaskManagement\ProjectsController::archive/$1', ['filter' => 'crm.perm:tm.archive']);
+    $routes->post('projects/(:num)/restore', 'TaskManagement\ProjectsController::restore/$1', ['filter' => 'crm.perm:tm.archive']);
+    $routes->get('projects/(:num)/milestones', 'TaskManagement\ProjectsController::milestones/$1', ['filter' => 'crm.perm:tm.view']);
+    $routes->post('projects/(:num)/milestones', 'TaskManagement\ProjectsController::createMilestone/$1', ['filter' => 'crm.perm:tm.milestones']);
+    $routes->patch('milestones/(:num)', 'TaskManagement\ProjectsController::updateMilestone/$1', ['filter' => 'crm.perm:tm.milestones']);
+    $routes->get('milestones', 'TaskManagement\ProjectsController::allMilestones', ['filter' => 'crm.perm:tm.view']);
+
+    // Tasks Core & Workflow
+    $routes->get('tasks', 'TaskManagement\TasksController::index', ['filter' => 'crm.perm:tm.view']);
+    $routes->post('tasks', 'TaskManagement\TasksController::create', ['filter' => 'crm.perm:tm.create']);
+    $routes->get('tasks/recommendations', 'TaskManagement\TasksController::recommendations', ['filter' => 'crm.perm:tm.view']);
+    $routes->post('tasks/bulk', 'TaskManagement\TasksController::bulk', ['filter' => 'crm.perm:tm.bulk']);
+    $routes->post('tasks/saved-views', 'TaskManagement\TasksController::saveView', ['filter' => 'crm.perm:tm.view']);
+    $routes->post('tasks/import/preview', 'TaskManagement\TasksController::importPreview', ['filter' => 'crm.perm:tm.bulk']);
+    $routes->post('tasks/import/confirm', 'TaskManagement\TasksController::importConfirm', ['filter' => 'crm.perm:tm.bulk']);
+    $routes->get('tasks/(:num)', 'TaskManagement\TasksController::show/$1', ['filter' => 'crm.perm:tm.view']);
+    $routes->patch('tasks/(:num)', 'TaskManagement\TasksController::update/$1', ['filter' => 'crm.perm:tm.edit']);
+    $routes->delete('tasks/(:num)', 'TaskManagement\TasksController::delete/$1', ['filter' => 'crm.perm:tm.delete']);
+    $routes->post('tasks/(:num)/duplicate', 'TaskManagement\TasksController::duplicate/$1', ['filter' => 'crm.perm:tm.create']);
+    $routes->post('tasks/(:num)/assign', 'TaskManagement\TasksController::assign/$1', ['filter' => 'crm.perm:tm.assign']);
+    $routes->post('tasks/(:num)/reassign', 'TaskManagement\TasksController::reassign/$1', ['filter' => 'crm.perm:tm.assign']);
+    $routes->post('tasks/(:num)/acknowledge', 'TaskManagement\TasksController::acknowledge/$1', ['filter' => 'crm.perm:tm.view']);
+    $routes->post('tasks/(:num)/status', 'TaskManagement\TasksController::changeStatus/$1', ['filter' => 'crm.perm:tm.edit']);
+    $routes->post('tasks/(:num)/schedule', 'TaskManagement\TasksController::schedule/$1', ['filter' => 'crm.perm:tm.schedule']);
+    $routes->post('tasks/(:num)/comments', 'TaskManagement\TasksController::addComment/$1', ['filter' => 'crm.perm:tm.view']);
+    $routes->post('tasks/(:num)/attachments', 'TaskManagement\TasksController::uploadAttachment/$1', ['filter' => 'crm.perm:tm.edit']);
+    $routes->get('tasks/(:num)/attachments/(:num)/download', 'TaskManagement\TasksController::downloadAttachment/$1/$2', ['filter' => 'crm.perm:tm.view']);
+    $routes->post('tasks/(:num)/checklists', 'TaskManagement\TasksController::addChecklist/$1', ['filter' => 'crm.perm:tm.edit']);
+    $routes->patch('tasks/(:num)/checklists/(:num)', 'TaskManagement\TasksController::toggleChecklist/$1/$2', ['filter' => 'crm.perm:tm.edit']);
+    $routes->post('tasks/(:num)/dependencies', 'TaskManagement\TasksController::addDependency/$1', ['filter' => 'crm.perm:tm.edit']);
+    $routes->delete('tasks/(:num)/dependencies/(:num)', 'TaskManagement\TasksController::removeDependency/$1/$2', ['filter' => 'crm.perm:tm.edit']);
+    $routes->post('tasks/(:num)/submit', 'TaskManagement\TasksController::submit/$1', ['filter' => 'crm.perm:tm.edit']);
+    $routes->post('tasks/(:num)/approve', 'TaskManagement\TasksController::approve/$1', ['filter' => 'crm.perm:tm.approve']);
+    $routes->post('tasks/(:num)/reject', 'TaskManagement\TasksController::reject/$1', ['filter' => 'crm.perm:tm.approve']);
+    $routes->post('tasks/(:num)/request-changes', 'TaskManagement\TasksController::requestChanges/$1', ['filter' => 'crm.perm:tm.approve']);
+    $routes->post('tasks/(:num)/extension-request', 'TaskManagement\TasksController::requestExtension/$1', ['filter' => 'crm.perm:tm.edit']);
+    $routes->post('tasks/(:num)/timer/start', 'TaskManagement\TasksController::startTimer/$1', ['filter' => 'crm.perm:tm.timesheets']);
+    $routes->post('tasks/(:num)/timer/pause', 'TaskManagement\TasksController::pauseTimer/$1', ['filter' => 'crm.perm:tm.timesheets']);
+    $routes->post('tasks/(:num)/timer/resume', 'TaskManagement\TasksController::resumeTimer/$1', ['filter' => 'crm.perm:tm.timesheets']);
+    $routes->post('tasks/(:num)/timer/stop', 'TaskManagement\TasksController::stopTimer/$1', ['filter' => 'crm.perm:tm.timesheets']);
+
+    // Recurrence
+    $routes->get('tm/recurrence', 'TaskManagement\TasksController::recurrenceIndex', ['filter' => 'crm.perm:tm.view']);
+    $routes->post('tm/recurrence', 'TaskManagement\TasksController::createRecurrence', ['filter' => 'crm.perm:tm.create']);
+    $routes->post('tm/recurrence/(:num)/status', 'TaskManagement\TasksController::toggleRecurrence/$1', ['filter' => 'crm.perm:tm.edit']);
+
+    // Planning (Calendar, Gantt, Employee Scheduler, Workload)
+    $routes->get('calendar', 'TaskManagement\PlanningController::calendar', ['filter' => 'crm.perm:tm.view']);
+    $routes->get('tm/gantt', 'TaskManagement\PlanningController::gantt', ['filter' => 'crm.perm:tm.view']);
+    $routes->get('tm/scheduler', 'TaskManagement\PlanningController::scheduler', ['filter' => 'crm.perm:tm.view']);
+    $routes->get('workload', 'TaskManagement\PlanningController::workload', ['filter' => 'crm.perm:tm.view']);
+    $routes->post('workload/redistribute', 'TaskManagement\PlanningController::redistribute', ['filter' => 'crm.perm:tm.assign']);
+
+    // Timesheets
+    $routes->get('tm/timesheets', 'TaskManagement\TimeTrackingController::index', ['filter' => 'crm.perm:tm.timesheets']);
+    $routes->post('tm/timesheets/manual', 'TaskManagement\TimeTrackingController::addManual', ['filter' => 'crm.perm:tm.timesheets']);
+    $routes->post('tm/timesheets/(:num)/submit', 'TaskManagement\TimeTrackingController::submit/$1', ['filter' => 'crm.perm:tm.timesheets']);
+    $routes->post('tm/timesheets/(:num)/decide', 'TaskManagement\TimeTrackingController::decide/$1', ['filter' => 'crm.perm:tm.timesheets_approve']);
+
+    // Approvals, Templates, Automation, Reports, Settings, Archive
+    $routes->get('tm/approvals', 'TaskManagement\ApprovalsController::index', ['filter' => 'crm.perm:tm.approve']);
+    $routes->post('tm/extensions/(:num)/decide', 'TaskManagement\ApprovalsController::decideExtension/$1', ['filter' => 'crm.perm:tm.approve']);
+    $routes->get('tm/templates', 'TaskManagement\ApprovalsController::templates', ['filter' => 'crm.perm:tm.view']);
+    $routes->post('tm/templates', 'TaskManagement\ApprovalsController::createTemplate', ['filter' => 'crm.perm:tm.templates']);
+    $routes->post('tm/templates/(:num)/apply', 'TaskManagement\ApprovalsController::applyTemplate/$1', ['filter' => 'crm.perm:tm.create']);
+    $routes->get('tm/automation', 'TaskManagement\ApprovalsController::automation', ['filter' => 'crm.perm:tm.automation']);
+    $routes->post('tm/automation', 'TaskManagement\ApprovalsController::saveAutomationRule', ['filter' => 'crm.perm:tm.automation']);
+    $routes->post('tm/automation/(:num)/toggle', 'TaskManagement\ApprovalsController::toggleAutomationRule/$1', ['filter' => 'crm.perm:tm.automation']);
+    $routes->get('tm/reports', 'TaskManagement\ApprovalsController::reports', ['filter' => 'crm.perm:tm.reports']);
+    $routes->get('tm/reports/export', 'TaskManagement\ApprovalsController::exportReport', ['filter' => 'crm.perm:tm.reports']);
+    $routes->get('tm/settings', 'TaskManagement\ApprovalsController::settings', ['filter' => 'crm.perm:tm.settings']);
+    $routes->post('tm/settings', 'TaskManagement\ApprovalsController::saveSettings', ['filter' => 'crm.perm:tm.settings']);
+    $routes->get('tm/archive', 'TaskManagement\ApprovalsController::archive', ['filter' => 'crm.perm:tm.archive']);
 });

@@ -15,5 +15,6 @@ class DatabaseSeeder extends Seeder
         $this->call(UserSeeder::class);
         $this->call(DemoCrmSeeder::class);
         $this->call(SmartImportSeeder::class);
+        $this->call(TaskManagementSeeder::class);
     }
 }

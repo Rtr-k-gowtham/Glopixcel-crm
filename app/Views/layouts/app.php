@@ -64,6 +64,9 @@
 </div>
 
 <?= $this->include('components/toast_container') ?>
+<?php if (crm_current_user()?->can('tm.create')): ?>
+    <?= $this->include('components/tm_quick_task_drawer') ?>
+<?php endif; ?>
 
 <script src="/assets/vendor/jquery/jquery.min.js"></script>
 <script src="/assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
@@ -74,8 +77,10 @@
 <script src="/assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
 <script src="/assets/vendor/chartjs/chart.umd.min.js"></script>
 <script src="/assets/vendor/fullcalendar/index.global.min.js"></script>
+<script src="/assets/vendor/sortablejs/Sortable.min.js"></script>
 <script src="/assets/vendor/lucide/lucide.min.js"></script>
 <script src="/assets/js/app.js"></script>
+<script src="/assets/js/tm-app.js"></script>
 <?= $this->renderSection('scripts') ?>
 </body>
 </html>

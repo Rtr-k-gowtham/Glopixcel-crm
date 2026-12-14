@@ -19,6 +19,7 @@ class UserModel extends ShieldUserModel
             'full_name',
             'phone_number',
             'last_login_at',
+            'tenant_id',
         ]);
     }
 

@@ -9,12 +9,18 @@
     </div>
 
     <div class="glx-topbar-right">
+        <?php if ($user?->can('tm.create')): ?>
+        <button type="button" class="btn btn-primary btn-sm px-2" style="height:30px;font-size:12px;" data-bs-toggle="offcanvas" data-bs-target="#tmQuickTaskDrawer" title="Quick Create Task (Shift+N)">
+            <i data-lucide="plus"></i> <span class="d-none d-lg-inline">Quick Task</span>
+        </button>
+        <?php endif; ?>
+
         <div class="glx-global-search">
             <i data-lucide="search" class="glx-global-search-icon"></i>
             <input type="text"
                    id="glxGlobalSearchInput"
                    class="glx-global-search-input"
-                   placeholder="Search leads, phone, ID..."
+                   placeholder="Search leads, tasks, projects..."
                    autocomplete="off">
             <div class="glx-search-results" id="glxGlobalSearchResults"></div>
         </div>

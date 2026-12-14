@@ -144,6 +144,7 @@ $today    = date('Y-m-d');
                 <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabDealOverview" type="button">Overview</button></li>
                 <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabDealTimeline" type="button">Timeline &amp; Follow-ups <span class="glx-badge glx-badge-neutral ms-1"><?= count($activities) ?></span></button></li>
                 <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabDealItems" type="button">Quote / Items &amp; Files <span class="glx-badge glx-badge-neutral ms-1"><?= count($items) ?></span></button></li>
+                <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabDealTasks" type="button">Related Tasks</button></li>
             </ul>
 
             <div class="tab-content p-3">
@@ -368,6 +369,11 @@ $today    = date('Y-m-d');
                             </a>
                         <?php endforeach; ?>
                     </div>
+                </div>
+
+                <!-- Related Tasks -->
+                <div class="tab-pane fade" id="tabDealTasks">
+                    <?= view('components/tm_related_tasks', ['entityType' => 'deal', 'entityId' => (int) $deal['id'], 'entityLabel' => $deal['title']]) ?>
                 </div>
             </div>
         </div>
