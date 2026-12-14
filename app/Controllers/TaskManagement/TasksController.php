@@ -73,11 +73,9 @@ class TasksController extends BaseTmController
             ->get()
             ->getResultArray();
 
-        $viewFile = $viewMode === 'kanban' ? 'task_management/tasks/kanban' : 'task_management/tasks/index';
-
-        return view($viewFile, array_merge($this->sharedLookups(), [
-            'title'      => $viewMode === 'kanban' ? 'Task Board (Kanban)' : 'Task Management',
-            'breadcrumbs'=> [['label' => 'Task Management', 'url' => '/tm/dashboard'], ['label' => $viewMode === 'kanban' ? 'Kanban' : 'Tasks']],
+        return view('task_management/tasks/index', array_merge($this->sharedLookups(), [
+            'title'      => 'Tasks & Kanban Board',
+            'breadcrumbs'=> [['label' => 'Task Management', 'url' => '/tm/dashboard'], ['label' => 'Tasks']],
             'taskList'   => $res['rows'],
             'totalTasks' => $res['total'],
             'filters'    => $filters,

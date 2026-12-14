@@ -6,10 +6,16 @@
         <h1 class="glx-page-title">Task Management <span class="glx-badge glx-badge-neutral ms-1"><?= (int) $totalTasks ?></span></h1>
         <p class="glx-page-subtitle">Unified list across project tasks, milestone tasks, independent, department, and CRM tasks</p>
     </div>
-    <div class="d-flex gap-2 flex-wrap">
-        <a href="/tasks?view=kanban" class="btn btn-outline-secondary btn-sm"><i data-lucide="kanban"></i> Kanban View</a>
-        <a href="/calendar" class="btn btn-outline-secondary btn-sm"><i data-lucide="calendar"></i> Calendar</a>
-        <a href="/tm/gantt" class="btn btn-outline-secondary btn-sm"><i data-lucide="gantt-chart"></i> Gantt</a>
+    <div class="d-flex gap-2 flex-wrap align-items-center">
+        <div class="btn-group btn-group-sm" role="group">
+            <button type="button" class="btn btn-outline-secondary <?= ($viewMode ?? 'list') !== 'kanban' ? 'active btn-soft-primary' : '' ?>" id="btnTmListView">
+                <i data-lucide="list"></i> List
+            </button>
+            <button type="button" class="btn btn-outline-secondary <?= ($viewMode ?? 'list') === 'kanban' ? 'active btn-soft-primary' : '' ?>" id="btnTmKanbanView">
+                <i data-lucide="kanban"></i> Kanban
+            </button>
+        </div>
+        <a href="/calendar" class="btn btn-outline-secondary btn-sm"><i data-lucide="calendar"></i> Calendar &amp; Gantt</a>
         <?php if (crm_current_user()?->can('tm.bulk')): ?>
         <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#tmImportModal"><i data-lucide="upload"></i> Import Tasks</button>
         <?php endif; ?>
@@ -88,9 +94,9 @@
     </div>
 </div>
 
-<div class="glx-card">
+<div class="glx-card <?= ($viewMode ?? 'list') === 'kanban' ? 'd-none' : '' ?>" id="tmListSection">
     <div class="glx-table-wrap">
-        <table class="table table-hover align-middle mb-0" id="tmTasksTable">
+        <table class="table table-hover align-middle glx-mobile-cards mb-0" id="tmTasksTable">
             <thead>
                 <tr>
                     <th style="width:28px;"><input type="checkbox" id="tmSelectAll"></th>
@@ -150,6 +156,44 @@
                 <?php endforeach; endif; ?>
             </tbody>
         </table>
+    </div>
+</div>
+
+<!-- Unified Kanban Board Section -->
+<?php
+$tmKanbanCols = ['Draft', 'Assigned', 'Acknowledged', 'In Progress', 'Submitted for Review', 'Blocked', 'Completed'];
+$tmKanbanGrouped = array_fill_keys($tmKanbanCols, []);
+foreach ($taskList as $kt) {
+    $kst = in_array($kt['status'], $tmKanbanCols, true) ? $kt['status'] : 'Assigned';
+    $tmKanbanGrouped[$kst][] = $kt;
+}
+?>
+<div id="tmKanbanSection" class="<?= ($viewMode ?? 'list') === 'kanban' ? '' : 'd-none' ?>">
+    <div class="d-flex gap-2 overflow-auto pb-3" style="align-items:flex-start;">
+        <?php foreach ($tmKanbanCols as $col): ?>
+        <div class="glx-card flex-shrink-0" style="width:265px;background:#F8F9FC;">
+            <div class="glx-card-header py-2 px-2 d-flex justify-content-between align-items-center bg-white">
+                <span class="fw-semibold" style="font-size:12px;"><?= esc($col) ?></span>
+                <span class="glx-badge glx-badge-neutral"><?= count($tmKanbanGrouped[$col]) ?></span>
+            </div>
+            <div class="p-2 tm-kanban-col" data-status="<?= esc($col) ?>" style="min-height:420px;">
+                <?php foreach ($tmKanbanGrouped[$col] as $t): ?>
+                <div class="glx-card p-2 mb-2 bg-white tm-kanban-card" data-task-id="<?= (int) $t['id'] ?>" style="cursor:grab;">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <a href="/tasks/<?= (int) $t['id'] ?>" class="fw-semibold text-decoration-none" style="font-size:11px;"><?= esc($t['task_code']) ?></a>
+                        <span class="glx-badge glx-badge-<?= $t['priority'] === 'Critical' ? 'error' : ($t['priority'] === 'High' ? 'warning' : 'neutral') ?>"><?= esc($t['priority']) ?></span>
+                    </div>
+                    <div class="fw-medium mb-1" style="font-size:12.5px;"><?= esc($t['title']) ?></div>
+                    <div class="glx-helper-text mb-1"><?= esc($t['project_name'] ?: 'Independent') ?></div>
+                    <div class="d-flex justify-content-between align-items-center pt-1 border-top" style="font-size:11px;">
+                        <span><?= esc($t['assignee_name'] ?: 'Unassigned') ?></span>
+                        <span class="<?= $t['is_overdue'] ? 'text-danger fw-semibold' : 'text-muted' ?>"><?= esc($t['due_date'] ?: '-') ?></span>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <?php endforeach; ?>
     </div>
 </div>
 
@@ -253,6 +297,48 @@ $('#tmConfirmImportBtn').on('click', async function () {
     } else {
         Glopixcel.toast(res.message || 'Import error', 'error');
     }
+});
+
+// Unified List / Kanban View Switcher
+$('#btnTmListView').on('click', function () {
+    $(this).addClass('active btn-soft-primary');
+    $('#btnTmKanbanView').removeClass('active btn-soft-primary');
+    $('#tmListSection').removeClass('d-none');
+    $('#tmKanbanSection').addClass('d-none');
+});
+$('#btnTmKanbanView').on('click', function () {
+    $(this).addClass('active btn-soft-primary');
+    $('#btnTmListView').removeClass('active btn-soft-primary');
+    $('#tmKanbanSection').removeClass('d-none');
+    $('#tmListSection').addClass('d-none');
+});
+
+document.querySelectorAll('.tm-kanban-col').forEach(function (colEl) {
+    if (typeof Sortable === 'undefined') return;
+    new Sortable(colEl, {
+        group: 'tm-kanban',
+        animation: 150,
+        onEnd: async function (evt) {
+            const taskId = evt.item.getAttribute('data-task-id');
+            const newStatus = evt.to.getAttribute('data-status');
+            const oldCol = evt.from;
+            if (!taskId || !newStatus || evt.to === evt.from) return;
+
+            let reason = '';
+            if (['Rejected', 'Cancelled', 'Reopened'].includes(newStatus)) {
+                const { value } = await Swal.fire({ title: `Reason for ${newStatus}`, input: 'text', showCancelButton: true });
+                if (!value) {
+                    oldCol.appendChild(evt.item);
+                    return;
+                }
+                reason = value;
+            }
+            const res = await GlopixcelTM.changeStatus(taskId, newStatus, reason);
+            if (!res.success) {
+                oldCol.appendChild(evt.item);
+            }
+        }
+    });
 });
 </script>
 <?= $this->endSection() ?>

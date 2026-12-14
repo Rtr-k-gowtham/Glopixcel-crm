@@ -21,7 +21,7 @@ $isTmTime     = str_starts_with($path, '/tm/timesheets');
 $isTmWorkspace= str_starts_with($path, '/tm/workspace');
 
 $isAnalyticsSection = str_starts_with($path, '/reports') || str_starts_with($path, '/tm/reports');
-$isSettingsSection  = $isMasters || str_starts_with($path, '/users') || str_starts_with($path, '/integrations') || str_starts_with($path, '/settings') || str_starts_with($path, '/tm/settings');
+$isSettingsSection  = $isMasters || str_starts_with($path, '/users') || str_starts_with($path, '/integrations') || str_starts_with($path, '/settings') || str_starts_with($path, '/tm/settings') || str_starts_with($path, '/tm/templates') || str_starts_with($path, '/tm/automation') || str_starts_with($path, '/tm/archive');
 $isTmSection        = ! $isAnalyticsSection && ! $isSettingsSection && (str_starts_with($path, '/tm') || $isTmProjects || $isTmTasks || $isTmPlanning);
 $isCrmSection       = ! $isTmSection && ! $isAnalyticsSection && ! $isSettingsSection;
 ?>
@@ -77,11 +77,9 @@ $isCrmSection       = ! $isTmSection && ! $isAnalyticsSection && ! $isSettingsSe
                 <a href="/tm/workspace?tab=today" class="glx-nav-subitem <?= $isTmWorkspace ? 'active' : '' ?>">My Workspace</a>
                 <a href="/projects" class="glx-nav-subitem <?= str_starts_with($path, '/projects') ? 'active' : '' ?>">Projects</a>
                 <a href="/milestones" class="glx-nav-subitem <?= str_starts_with($path, '/milestones') ? 'active' : '' ?>">Milestones</a>
-                <a href="/tasks" class="glx-nav-subitem <?= $path === '/tasks' ? 'active' : '' ?>">All Tasks</a>
-                <a href="/tasks?view=kanban" class="glx-nav-subitem">Task Kanban</a>
+                <a href="/tasks" class="glx-nav-subitem <?= $path === '/tasks' ? 'active' : '' ?>">All Tasks &amp; Kanban</a>
                 <a href="/tm/recurrence" class="glx-nav-subitem <?= str_starts_with($path, '/tm/recurrence') ? 'active' : '' ?>">Recurring Tasks</a>
-                <a href="/calendar" class="glx-nav-subitem <?= str_starts_with($path, '/calendar') ? 'active' : '' ?>">Calendar</a>
-                <a href="/tm/gantt" class="glx-nav-subitem <?= str_starts_with($path, '/tm/gantt') ? 'active' : '' ?>">Gantt Chart</a>
+                <a href="/calendar" class="glx-nav-subitem <?= (str_starts_with($path, '/calendar') || str_starts_with($path, '/tm/gantt')) ? 'active' : '' ?>">Calendar &amp; Gantt</a>
                 <a href="/tm/scheduler" class="glx-nav-subitem <?= str_starts_with($path, '/tm/scheduler') ? 'active' : '' ?>">Employee Scheduler</a>
                 <a href="/workload" class="glx-nav-subitem <?= str_starts_with($path, '/workload') ? 'active' : '' ?>">Team Workload</a>
                 <?php if ($canTmTs): ?>
@@ -89,13 +87,6 @@ $isCrmSection       = ! $isTmSection && ! $isAnalyticsSection && ! $isSettingsSe
                 <?php endif; ?>
                 <?php if ($canTmApprove): ?>
                 <a href="/tm/approvals" class="glx-nav-subitem <?= str_starts_with($path, '/tm/approvals') ? 'active' : '' ?>">Approvals</a>
-                <?php endif; ?>
-                <a href="/tm/templates" class="glx-nav-subitem <?= str_starts_with($path, '/tm/templates') ? 'active' : '' ?>">Templates</a>
-                <?php if ($canTmAuto): ?>
-                <a href="/tm/automation" class="glx-nav-subitem <?= str_starts_with($path, '/tm/automation') ? 'active' : '' ?>">Automation</a>
-                <?php endif; ?>
-                <?php if ($canTmArchive): ?>
-                <a href="/tm/archive" class="glx-nav-subitem <?= str_starts_with($path, '/tm/archive') ? 'active' : '' ?>">Archive</a>
                 <?php endif; ?>
             </div>
         </div>
@@ -151,6 +142,13 @@ $isCrmSection       = ! $isTmSection && ! $isAnalyticsSection && ! $isSettingsSe
                 <?php endif; ?>
                 <?php if ($canTmSet): ?>
                 <a href="/tm/settings" class="glx-nav-subitem <?= str_starts_with($path, '/tm/settings') ? 'active' : '' ?>">Task Mgmt Settings</a>
+                <?php endif; ?>
+                <a href="/tm/templates" class="glx-nav-subitem <?= str_starts_with($path, '/tm/templates') ? 'active' : '' ?>">Templates</a>
+                <?php if ($canTmAuto): ?>
+                <a href="/tm/automation" class="glx-nav-subitem <?= str_starts_with($path, '/tm/automation') ? 'active' : '' ?>">Automation</a>
+                <?php endif; ?>
+                <?php if ($canTmArchive): ?>
+                <a href="/tm/archive" class="glx-nav-subitem <?= str_starts_with($path, '/tm/archive') ? 'active' : '' ?>">Archive</a>
                 <?php endif; ?>
             </div>
         </div>

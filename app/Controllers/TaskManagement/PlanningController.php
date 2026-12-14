@@ -70,10 +70,19 @@ class PlanningController extends BaseTmController
             return crm_json_success('Calendar events loaded', ['events' => $events]);
         }
 
+        $projectId  = $this->request->getGet('project_id') ? (int) $this->request->getGet('project_id') : null;
+        $ganttTasks = $projectId
+            ? $this->tasks->queryTasks($this->tenantId(), $this->userId(), $this->canViewAll(), ['project_id' => $projectId], 200, 0)['rows']
+            : $list;
+        $activeTab  = ($this->request->getGet('tab') === 'gantt') ? 'gantt' : 'calendar';
+
         return view('task_management/planning/calendar', array_merge($this->sharedLookups(), [
-            'title'       => 'Task & Milestone Calendar',
-            'breadcrumbs' => [['label' => 'Task Management', 'url' => '/tm/dashboard'], ['label' => 'Calendar']],
+            'title'       => 'Calendar & Gantt Chart',
+            'breadcrumbs' => [['label' => 'Task Management', 'url' => '/tm/dashboard'], ['label' => 'Calendar & Gantt']],
             'eventsJson'  => json_encode($events),
+            'ganttTasks'  => $ganttTasks,
+            'projectId'   => $projectId,
+            'activeTab'   => $activeTab,
         ]));
     }
 
@@ -88,12 +97,30 @@ class PlanningController extends BaseTmController
             return crm_json_success('Gantt data loaded', ['tasks' => $tasks, 'dependencies' => $deps]);
         }
 
-        return view('task_management/planning/gantt', array_merge($this->sharedLookups(), [
-            'title'        => 'Gantt Timeline',
-            'breadcrumbs'  => [['label' => 'Task Management', 'url' => '/tm/dashboard'], ['label' => 'Gantt Chart']],
+        $events = [];
+        foreach ($tasks as $t) {
+            if (empty($t['planned_start_date']) && empty($t['due_date'])) continue;
+            $start = $t['planned_start_date'] ?: $t['due_date'];
+            $end   = $t['due_date'] ?: $start;
+            $events[] = [
+                'id'              => (int) $t['id'],
+                'title'           => $t['task_code'] . ' · ' . $t['title'],
+                'start'           => $start,
+                'end'             => $end,
+                'url'             => '/tasks/' . (int) $t['id'],
+                'backgroundColor' => $t['is_overdue'] ? '#DC2626' : ($t['status'] === 'Completed' ? '#16A34A' : '#9224CC'),
+                'borderColor'     => 'transparent',
+            ];
+        }
+
+        return view('task_management/planning/calendar', array_merge($this->sharedLookups(), [
+            'title'        => 'Calendar & Gantt Chart',
+            'breadcrumbs'  => [['label' => 'Task Management', 'url' => '/tm/dashboard'], ['label' => 'Calendar & Gantt']],
+            'eventsJson'   => json_encode($events),
             'ganttTasks'   => $tasks,
             'dependencies' => $deps,
             'projectId'    => $projectId,
+            'activeTab'    => 'gantt',
         ]));
     }
 
