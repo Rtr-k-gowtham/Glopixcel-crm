@@ -13,13 +13,17 @@ $canTmSet     = $user?->can('tm.settings') ?? false;
 $canTmAuto    = $user?->can('tm.automation') ?? false;
 $canTmArchive = $user?->can('tm.archive') ?? false;
 $canTmTs      = $user?->can('tm.timesheets') ?? false;
+
 $isTmProjects = str_starts_with($path, '/projects') || str_starts_with($path, '/milestones');
 $isTmTasks    = str_starts_with($path, '/tasks') || str_starts_with($path, '/tm/recurrence');
 $isTmPlanning = str_starts_with($path, '/calendar') || str_starts_with($path, '/tm/gantt') || str_starts_with($path, '/tm/scheduler') || str_starts_with($path, '/workload');
 $isTmTime     = str_starts_with($path, '/tm/timesheets');
 $isTmWorkspace= str_starts_with($path, '/tm/workspace');
-$isTmSection  = str_starts_with($path, '/tm') || $isTmProjects || $isTmTasks || $isTmPlanning;
-$isCrmSection = ! $isTmSection && ! str_starts_with($path, '/users') && ! str_starts_with($path, '/integrations') && ! str_starts_with($path, '/settings');
+
+$isAnalyticsSection = str_starts_with($path, '/reports') || str_starts_with($path, '/tm/reports');
+$isSettingsSection  = $isMasters || str_starts_with($path, '/users') || str_starts_with($path, '/integrations') || str_starts_with($path, '/settings') || str_starts_with($path, '/tm/settings');
+$isTmSection        = ! $isAnalyticsSection && ! $isSettingsSection && (str_starts_with($path, '/tm') || $isTmProjects || $isTmTasks || $isTmPlanning);
+$isCrmSection       = ! $isTmSection && ! $isAnalyticsSection && ! $isSettingsSection;
 ?>
 <aside class="glx-sidebar" id="glxSidebar">
     <div class="glx-sidebar-brand">
@@ -31,7 +35,7 @@ $isCrmSection = ! $isTmSection && ! str_starts_with($path, '/users') && ! str_st
 
     <nav class="glx-sidebar-nav" aria-label="Primary Navigation">
         <!-- 1. CRM Module -->
-        <div class="glx-nav-group-label">1. CRM Module</div>
+        <div class="glx-nav-group-label">Modules</div>
         <div>
             <button type="button"
                     class="glx-nav-item glx-nav-parent <?= $isCrmSection ? 'active' : '' ?>"
@@ -52,18 +56,11 @@ $isCrmSection = ! $isTmSection && ! str_starts_with($path, '/users') && ! str_st
                 <?php if ($canImport): ?>
                 <a href="/bulk-upload" class="glx-nav-subitem <?= (str_starts_with($path, '/bulk-upload') || str_starts_with($path, '/smart-import')) ? 'active' : '' ?>">Smart Import</a>
                 <?php endif; ?>
-                <a href="/reports" class="glx-nav-subitem <?= str_starts_with($path, '/reports') ? 'active' : '' ?>">CRM Reports</a>
-                <?php if ($canMasters): ?>
-                <a href="/masters/lead-types" class="glx-nav-subitem <?= $path === '/masters/lead-types' ? 'active' : '' ?>">Lead Type Master</a>
-                <a href="/masters/volumes" class="glx-nav-subitem <?= $path === '/masters/volumes' ? 'active' : '' ?>">Volume Master</a>
-                <a href="/masters/products" class="glx-nav-subitem <?= $path === '/masters/products' ? 'active' : '' ?>">Product Master</a>
-                <?php endif; ?>
             </div>
         </div>
 
         <!-- 2. Task Management -->
         <?php if ($canTmView): ?>
-        <div class="glx-nav-group-label mt-2">2. Task Management</div>
         <div>
             <button type="button"
                     class="glx-nav-item glx-nav-parent <?= $isTmSection ? 'active' : '' ?>"
@@ -97,12 +94,6 @@ $isCrmSection = ! $isTmSection && ! str_starts_with($path, '/users') && ! str_st
                 <?php if ($canTmAuto): ?>
                 <a href="/tm/automation" class="glx-nav-subitem <?= str_starts_with($path, '/tm/automation') ? 'active' : '' ?>">Automation</a>
                 <?php endif; ?>
-                <?php if ($canTmReports): ?>
-                <a href="/tm/reports" class="glx-nav-subitem <?= str_starts_with($path, '/tm/reports') ? 'active' : '' ?>">TM Reports</a>
-                <?php endif; ?>
-                <?php if ($canTmSet): ?>
-                <a href="/tm/settings" class="glx-nav-subitem <?= str_starts_with($path, '/tm/settings') ? 'active' : '' ?>">TM Settings</a>
-                <?php endif; ?>
                 <?php if ($canTmArchive): ?>
                 <a href="/tm/archive" class="glx-nav-subitem <?= str_starts_with($path, '/tm/archive') ? 'active' : '' ?>">Archive</a>
                 <?php endif; ?>
@@ -110,25 +101,59 @@ $isCrmSection = ! $isTmSection && ! str_starts_with($path, '/users') && ! str_st
         </div>
         <?php endif; ?>
 
-        <!-- System & Administration -->
-        <div class="glx-nav-group-label mt-2">Administration</div>
+        <!-- 3. Analytics & Reports -->
+        <div class="glx-nav-group-label mt-2">Analytics</div>
+        <div>
+            <button type="button"
+                    class="glx-nav-item glx-nav-parent <?= $isAnalyticsSection ? 'active' : '' ?>"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#glxAnalyticsSub"
+                    aria-expanded="<?= $isAnalyticsSection ? 'true' : 'false' ?>"
+                    title="Analytics &amp; Reports">
+                <i data-lucide="bar-chart-3"></i>
+                <span class="glx-nav-text">Analytics &amp; Reports</span>
+                <i data-lucide="chevron-right" class="glx-nav-chevron"></i>
+            </button>
+            <div class="collapse glx-nav-submenu <?= $isAnalyticsSection ? 'show' : '' ?>" id="glxAnalyticsSub">
+                <a href="/reports" class="glx-nav-subitem <?= str_starts_with($path, '/reports') ? 'active' : '' ?>">CRM Reports</a>
+                <?php if ($canTmReports): ?>
+                <a href="/tm/reports" class="glx-nav-subitem <?= str_starts_with($path, '/tm/reports') ? 'active' : '' ?>">Task &amp; Project Reports</a>
+                <?php endif; ?>
+            </div>
+        </div>
 
-        <?php if ($canUsers): ?>
-        <a href="/users" class="glx-nav-item <?= str_starts_with($path, '/users') ? 'active' : '' ?>" title="User Management">
-            <i data-lucide="shield-check"></i>
-            <span class="glx-nav-text">User Management</span>
-        </a>
-        <?php endif; ?>
-
-        <?php if ($canMasters): ?>
-        <a href="/integrations" class="glx-nav-item <?= str_starts_with($path, '/integrations') ? 'active' : '' ?>" title="Integrations">
-            <i data-lucide="plug"></i>
-            <span class="glx-nav-text">Integrations</span>
-        </a>
-        <a href="/settings" class="glx-nav-item <?= str_starts_with($path, '/settings') ? 'active' : '' ?>" title="Settings">
-            <i data-lucide="settings"></i>
-            <span class="glx-nav-text">Settings</span>
-        </a>
+        <!-- 4. All Settings & Masters -->
+        <?php if ($canMasters || $canUsers || $canTmSet): ?>
+        <div class="glx-nav-group-label mt-2">Settings</div>
+        <div>
+            <button type="button"
+                    class="glx-nav-item glx-nav-parent <?= $isSettingsSection ? 'active' : '' ?>"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#glxSettingsSub"
+                    aria-expanded="<?= $isSettingsSection ? 'true' : 'false' ?>"
+                    title="All Settings">
+                <i data-lucide="settings"></i>
+                <span class="glx-nav-text">All Settings</span>
+                <i data-lucide="chevron-right" class="glx-nav-chevron"></i>
+            </button>
+            <div class="collapse glx-nav-submenu <?= $isSettingsSection ? 'show' : '' ?>" id="glxSettingsSub">
+                <?php if ($canMasters): ?>
+                <a href="/masters/lead-types" class="glx-nav-subitem <?= $path === '/masters/lead-types' ? 'active' : '' ?>">Lead Type Master</a>
+                <a href="/masters/volumes" class="glx-nav-subitem <?= $path === '/masters/volumes' ? 'active' : '' ?>">Volume Master</a>
+                <a href="/masters/products" class="glx-nav-subitem <?= $path === '/masters/products' ? 'active' : '' ?>">Product Master</a>
+                <?php endif; ?>
+                <?php if ($canUsers): ?>
+                <a href="/users" class="glx-nav-subitem <?= str_starts_with($path, '/users') ? 'active' : '' ?>">User Management</a>
+                <?php endif; ?>
+                <?php if ($canMasters): ?>
+                <a href="/integrations" class="glx-nav-subitem <?= str_starts_with($path, '/integrations') ? 'active' : '' ?>">Integrations</a>
+                <a href="/settings" class="glx-nav-subitem <?= str_starts_with($path, '/settings') ? 'active' : '' ?>">CRM Settings</a>
+                <?php endif; ?>
+                <?php if ($canTmSet): ?>
+                <a href="/tm/settings" class="glx-nav-subitem <?= str_starts_with($path, '/tm/settings') ? 'active' : '' ?>">Task Mgmt Settings</a>
+                <?php endif; ?>
+            </div>
+        </div>
         <?php endif; ?>
     </nav>
 
