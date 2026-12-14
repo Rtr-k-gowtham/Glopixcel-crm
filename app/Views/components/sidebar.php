@@ -18,6 +18,8 @@ $isTmTasks    = str_starts_with($path, '/tasks') || str_starts_with($path, '/tm/
 $isTmPlanning = str_starts_with($path, '/calendar') || str_starts_with($path, '/tm/gantt') || str_starts_with($path, '/tm/scheduler') || str_starts_with($path, '/workload');
 $isTmTime     = str_starts_with($path, '/tm/timesheets');
 $isTmWorkspace= str_starts_with($path, '/tm/workspace');
+$isTmSection  = str_starts_with($path, '/tm') || $isTmProjects || $isTmTasks || $isTmPlanning;
+$isCrmSection = ! $isTmSection && ! str_starts_with($path, '/users') && ! str_starts_with($path, '/integrations') && ! str_starts_with($path, '/settings');
 ?>
 <aside class="glx-sidebar" id="glxSidebar">
     <div class="glx-sidebar-brand">
@@ -28,186 +30,88 @@ $isTmWorkspace= str_starts_with($path, '/tm/workspace');
     </div>
 
     <nav class="glx-sidebar-nav" aria-label="Primary Navigation">
-        <div class="glx-nav-group-label">Workspace</div>
-
-        <a href="/dashboard" class="glx-nav-item <?= $path === '/dashboard' ? 'active' : '' ?>" title="Dashboard">
-            <i data-lucide="layout-dashboard"></i>
-            <span class="glx-nav-text">Dashboard</span>
-        </a>
-
-        <a href="/leads" class="glx-nav-item <?= str_starts_with($path, '/leads') ? 'active' : '' ?>" title="Lead Management">
-            <i data-lucide="users"></i>
-            <span class="glx-nav-text">Lead Management</span>
-        </a>
-
-        <a href="/deals" class="glx-nav-item <?= str_starts_with($path, '/deals') ? 'active' : '' ?>" title="Deals & Pipeline">
-            <i data-lucide="briefcase"></i>
-            <span class="glx-nav-text">Deals</span>
-        </a>
-
-        <a href="/follow-ups" class="glx-nav-item <?= str_starts_with($path, '/follow-ups') ? 'active' : '' ?>" title="Follow-ups">
-            <i data-lucide="clock-4"></i>
-            <span class="glx-nav-text">Follow-ups</span>
-        </a>
-
-        <a href="/meetings" class="glx-nav-item <?= str_starts_with($path, '/meetings') ? 'active' : '' ?>" title="Meetings">
-            <i data-lucide="calendar"></i>
-            <span class="glx-nav-text">Meetings</span>
-        </a>
-
-        <?php if ($canTmView): ?>
-        <div class="glx-nav-group-label mt-2">Task Management</div>
-
-        <a href="/tm/dashboard" class="glx-nav-item <?= str_starts_with($path, '/tm/dashboard') ? 'active' : '' ?>" title="TM Overview">
-            <i data-lucide="activity"></i>
-            <span class="glx-nav-text">Overview</span>
-        </a>
-
-        <div>
-            <button type="button" class="glx-nav-item glx-nav-parent <?= $isTmWorkspace ? 'active' : '' ?>" data-bs-toggle="collapse" data-bs-target="#glxTmWorkspaceSub" aria-expanded="<?= $isTmWorkspace ? 'true' : 'false' ?>">
-                <i data-lucide="inbox"></i>
-                <span class="glx-nav-text">My Workspace</span>
-                <i data-lucide="chevron-right" class="glx-nav-chevron"></i>
-            </button>
-            <div class="collapse glx-nav-submenu <?= $isTmWorkspace ? 'show' : '' ?>" id="glxTmWorkspaceSub">
-                <a href="/tm/workspace?tab=today" class="glx-nav-subitem">Today</a>
-                <a href="/tm/workspace?tab=upcoming" class="glx-nav-subitem">Upcoming</a>
-                <a href="/tm/workspace?tab=overdue" class="glx-nav-subitem">Overdue</a>
-                <a href="/tm/workspace?tab=assigned_by_me" class="glx-nav-subitem">Assigned by Me</a>
-                <a href="/tm/workspace?tab=following" class="glx-nav-subitem">Following</a>
-            </div>
-        </div>
-
-        <div>
-            <button type="button" class="glx-nav-item glx-nav-parent <?= $isTmProjects ? 'active' : '' ?>" data-bs-toggle="collapse" data-bs-target="#glxTmProjectsSub" aria-expanded="<?= $isTmProjects ? 'true' : 'false' ?>">
-                <i data-lucide="folder-kanban"></i>
-                <span class="glx-nav-text">Projects</span>
-                <i data-lucide="chevron-right" class="glx-nav-chevron"></i>
-            </button>
-            <div class="collapse glx-nav-submenu <?= $isTmProjects ? 'show' : '' ?>" id="glxTmProjectsSub">
-                <a href="/projects" class="glx-nav-subitem <?= $path === '/projects' ? 'active' : '' ?>">All Projects</a>
-                <a href="/projects?status=Active" class="glx-nav-subitem">Active Projects</a>
-                <a href="/projects?status=Completed" class="glx-nav-subitem">Completed Projects</a>
-                <a href="/milestones" class="glx-nav-subitem <?= $path === '/milestones' ? 'active' : '' ?>">Milestones</a>
-            </div>
-        </div>
-
-        <div>
-            <button type="button" class="glx-nav-item glx-nav-parent <?= $isTmTasks ? 'active' : '' ?>" data-bs-toggle="collapse" data-bs-target="#glxTmTasksSub" aria-expanded="<?= $isTmTasks ? 'true' : 'false' ?>">
-                <i data-lucide="check-square"></i>
-                <span class="glx-nav-text">Tasks</span>
-                <i data-lucide="chevron-right" class="glx-nav-chevron"></i>
-            </button>
-            <div class="collapse glx-nav-submenu <?= $isTmTasks ? 'show' : '' ?>" id="glxTmTasksSub">
-                <a href="/tasks" class="glx-nav-subitem <?= $path === '/tasks' ? 'active' : '' ?>">All Tasks</a>
-                <a href="/tasks?independent=1" class="glx-nav-subitem">Independent Tasks</a>
-                <a href="/tasks?view=kanban" class="glx-nav-subitem">Kanban Board</a>
-                <a href="/tm/recurrence" class="glx-nav-subitem <?= $path === '/tm/recurrence' ? 'active' : '' ?>">Recurring Tasks</a>
-            </div>
-        </div>
-
-        <div>
-            <button type="button" class="glx-nav-item glx-nav-parent <?= $isTmPlanning ? 'active' : '' ?>" data-bs-toggle="collapse" data-bs-target="#glxTmPlanningSub" aria-expanded="<?= $isTmPlanning ? 'true' : 'false' ?>">
-                <i data-lucide="calendar-range"></i>
-                <span class="glx-nav-text">Planning</span>
-                <i data-lucide="chevron-right" class="glx-nav-chevron"></i>
-            </button>
-            <div class="collapse glx-nav-submenu <?= $isTmPlanning ? 'show' : '' ?>" id="glxTmPlanningSub">
-                <a href="/calendar" class="glx-nav-subitem <?= $path === '/calendar' ? 'active' : '' ?>">Calendar</a>
-                <a href="/tm/gantt" class="glx-nav-subitem <?= $path === '/tm/gantt' ? 'active' : '' ?>">Gantt Chart</a>
-                <a href="/tm/scheduler" class="glx-nav-subitem <?= $path === '/tm/scheduler' ? 'active' : '' ?>">Employee Scheduler</a>
-                <a href="/workload" class="glx-nav-subitem <?= $path === '/workload' ? 'active' : '' ?>">Team Workload</a>
-            </div>
-        </div>
-
-        <?php if ($canTmTs): ?>
-        <div>
-            <button type="button" class="glx-nav-item glx-nav-parent <?= $isTmTime ? 'active' : '' ?>" data-bs-toggle="collapse" data-bs-target="#glxTmTimeSub" aria-expanded="<?= $isTmTime ? 'true' : 'false' ?>">
-                <i data-lucide="timer"></i>
-                <span class="glx-nav-text">Time Tracking</span>
-                <i data-lucide="chevron-right" class="glx-nav-chevron"></i>
-            </button>
-            <div class="collapse glx-nav-submenu <?= $isTmTime ? 'show' : '' ?>" id="glxTmTimeSub">
-                <a href="/tm/timesheets?scope=mine" class="glx-nav-subitem">My Timesheet</a>
-                <a href="/tm/timesheets?scope=team" class="glx-nav-subitem">Team Timesheets</a>
-            </div>
-        </div>
-        <?php endif; ?>
-
-        <?php if ($canTmApprove): ?>
-        <a href="/tm/approvals" class="glx-nav-item <?= str_starts_with($path, '/tm/approvals') ? 'active' : '' ?>" title="Approvals">
-            <i data-lucide="check-circle"></i>
-            <span class="glx-nav-text">Approvals</span>
-        </a>
-        <?php endif; ?>
-
-        <a href="/tm/templates" class="glx-nav-item <?= str_starts_with($path, '/tm/templates') ? 'active' : '' ?>" title="Templates">
-            <i data-lucide="copy-check"></i>
-            <span class="glx-nav-text">Templates</span>
-        </a>
-
-        <?php if ($canTmAuto): ?>
-        <a href="/tm/automation" class="glx-nav-item <?= str_starts_with($path, '/tm/automation') ? 'active' : '' ?>" title="Automation">
-            <i data-lucide="zap"></i>
-            <span class="glx-nav-text">Automation</span>
-        </a>
-        <?php endif; ?>
-
-        <?php if ($canTmReports): ?>
-        <a href="/tm/reports" class="glx-nav-item <?= str_starts_with($path, '/tm/reports') ? 'active' : '' ?>" title="TM Reports">
-            <i data-lucide="pie-chart"></i>
-            <span class="glx-nav-text">TM Reports</span>
-        </a>
-        <?php endif; ?>
-
-        <?php if ($canTmSet): ?>
-        <a href="/tm/settings" class="glx-nav-item <?= str_starts_with($path, '/tm/settings') ? 'active' : '' ?>" title="TM Settings">
-            <i data-lucide="sliders"></i>
-            <span class="glx-nav-text">TM Settings</span>
-        </a>
-        <?php endif; ?>
-
-        <?php if ($canTmArchive): ?>
-        <a href="/tm/archive" class="glx-nav-item <?= str_starts_with($path, '/tm/archive') ? 'active' : '' ?>" title="Archive">
-            <i data-lucide="archive"></i>
-            <span class="glx-nav-text">Archive</span>
-        </a>
-        <?php endif; ?>
-        <?php endif; ?>
-
-        <div class="glx-nav-group-label mt-2">Administration</div>
-
-        <?php if ($canMasters): ?>
+        <!-- 1. CRM Module -->
+        <div class="glx-nav-group-label">1. CRM Module</div>
         <div>
             <button type="button"
-                    class="glx-nav-item glx-nav-parent <?= $isMasters ? 'active' : '' ?>"
+                    class="glx-nav-item glx-nav-parent <?= $isCrmSection ? 'active' : '' ?>"
                     data-bs-toggle="collapse"
-                    data-bs-target="#glxMastersSubmenu"
-                    aria-expanded="<?= $isMasters ? 'true' : 'false' ?>"
-                    title="Masters">
-                <i data-lucide="layers"></i>
-                <span class="glx-nav-text">Masters</span>
+                    data-bs-target="#glxCrmModuleSub"
+                    aria-expanded="<?= $isCrmSection ? 'true' : 'false' ?>"
+                    title="CRM Module">
+                <i data-lucide="users"></i>
+                <span class="glx-nav-text">CRM Module</span>
                 <i data-lucide="chevron-right" class="glx-nav-chevron"></i>
             </button>
-            <div class="collapse glx-nav-submenu <?= $isMasters ? 'show' : '' ?>" id="glxMastersSubmenu">
+            <div class="collapse glx-nav-submenu <?= $isCrmSection ? 'show' : '' ?>" id="glxCrmModuleSub">
+                <a href="/dashboard" class="glx-nav-subitem <?= $path === '/dashboard' ? 'active' : '' ?>">Dashboard</a>
+                <a href="/leads" class="glx-nav-subitem <?= str_starts_with($path, '/leads') ? 'active' : '' ?>">Lead Management</a>
+                <a href="/deals" class="glx-nav-subitem <?= str_starts_with($path, '/deals') ? 'active' : '' ?>">Deals &amp; Pipeline</a>
+                <a href="/follow-ups" class="glx-nav-subitem <?= str_starts_with($path, '/follow-ups') ? 'active' : '' ?>">Follow-ups</a>
+                <a href="/meetings" class="glx-nav-subitem <?= str_starts_with($path, '/meetings') ? 'active' : '' ?>">Meetings</a>
+                <?php if ($canImport): ?>
+                <a href="/bulk-upload" class="glx-nav-subitem <?= (str_starts_with($path, '/bulk-upload') || str_starts_with($path, '/smart-import')) ? 'active' : '' ?>">Smart Import</a>
+                <?php endif; ?>
+                <a href="/reports" class="glx-nav-subitem <?= str_starts_with($path, '/reports') ? 'active' : '' ?>">CRM Reports</a>
+                <?php if ($canMasters): ?>
                 <a href="/masters/lead-types" class="glx-nav-subitem <?= $path === '/masters/lead-types' ? 'active' : '' ?>">Lead Type Master</a>
                 <a href="/masters/volumes" class="glx-nav-subitem <?= $path === '/masters/volumes' ? 'active' : '' ?>">Volume Master</a>
                 <a href="/masters/products" class="glx-nav-subitem <?= $path === '/masters/products' ? 'active' : '' ?>">Product Master</a>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <!-- 2. Task Management -->
+        <?php if ($canTmView): ?>
+        <div class="glx-nav-group-label mt-2">2. Task Management</div>
+        <div>
+            <button type="button"
+                    class="glx-nav-item glx-nav-parent <?= $isTmSection ? 'active' : '' ?>"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#glxTmModuleSub"
+                    aria-expanded="<?= $isTmSection ? 'true' : 'false' ?>"
+                    title="Task Management">
+                <i data-lucide="check-square"></i>
+                <span class="glx-nav-text">Task Management</span>
+                <i data-lucide="chevron-right" class="glx-nav-chevron"></i>
+            </button>
+            <div class="collapse glx-nav-submenu <?= $isTmSection ? 'show' : '' ?>" id="glxTmModuleSub">
+                <a href="/tm/dashboard" class="glx-nav-subitem <?= str_starts_with($path, '/tm/dashboard') ? 'active' : '' ?>">Overview</a>
+                <a href="/tm/workspace?tab=today" class="glx-nav-subitem <?= $isTmWorkspace ? 'active' : '' ?>">My Workspace</a>
+                <a href="/projects" class="glx-nav-subitem <?= str_starts_with($path, '/projects') ? 'active' : '' ?>">Projects</a>
+                <a href="/milestones" class="glx-nav-subitem <?= str_starts_with($path, '/milestones') ? 'active' : '' ?>">Milestones</a>
+                <a href="/tasks" class="glx-nav-subitem <?= $path === '/tasks' ? 'active' : '' ?>">All Tasks</a>
+                <a href="/tasks?view=kanban" class="glx-nav-subitem">Task Kanban</a>
+                <a href="/tm/recurrence" class="glx-nav-subitem <?= str_starts_with($path, '/tm/recurrence') ? 'active' : '' ?>">Recurring Tasks</a>
+                <a href="/calendar" class="glx-nav-subitem <?= str_starts_with($path, '/calendar') ? 'active' : '' ?>">Calendar</a>
+                <a href="/tm/gantt" class="glx-nav-subitem <?= str_starts_with($path, '/tm/gantt') ? 'active' : '' ?>">Gantt Chart</a>
+                <a href="/tm/scheduler" class="glx-nav-subitem <?= str_starts_with($path, '/tm/scheduler') ? 'active' : '' ?>">Employee Scheduler</a>
+                <a href="/workload" class="glx-nav-subitem <?= str_starts_with($path, '/workload') ? 'active' : '' ?>">Team Workload</a>
+                <?php if ($canTmTs): ?>
+                <a href="/tm/timesheets?scope=mine" class="glx-nav-subitem <?= $isTmTime ? 'active' : '' ?>">Timesheets</a>
+                <?php endif; ?>
+                <?php if ($canTmApprove): ?>
+                <a href="/tm/approvals" class="glx-nav-subitem <?= str_starts_with($path, '/tm/approvals') ? 'active' : '' ?>">Approvals</a>
+                <?php endif; ?>
+                <a href="/tm/templates" class="glx-nav-subitem <?= str_starts_with($path, '/tm/templates') ? 'active' : '' ?>">Templates</a>
+                <?php if ($canTmAuto): ?>
+                <a href="/tm/automation" class="glx-nav-subitem <?= str_starts_with($path, '/tm/automation') ? 'active' : '' ?>">Automation</a>
+                <?php endif; ?>
+                <?php if ($canTmReports): ?>
+                <a href="/tm/reports" class="glx-nav-subitem <?= str_starts_with($path, '/tm/reports') ? 'active' : '' ?>">TM Reports</a>
+                <?php endif; ?>
+                <?php if ($canTmSet): ?>
+                <a href="/tm/settings" class="glx-nav-subitem <?= str_starts_with($path, '/tm/settings') ? 'active' : '' ?>">TM Settings</a>
+                <?php endif; ?>
+                <?php if ($canTmArchive): ?>
+                <a href="/tm/archive" class="glx-nav-subitem <?= str_starts_with($path, '/tm/archive') ? 'active' : '' ?>">Archive</a>
+                <?php endif; ?>
             </div>
         </div>
         <?php endif; ?>
 
-        <?php if ($canImport): ?>
-        <a href="/bulk-upload" class="glx-nav-item <?= (str_starts_with($path, '/bulk-upload') || str_starts_with($path, '/smart-import')) ? 'active' : '' ?>" title="Smart Import">
-            <i data-lucide="upload-cloud"></i>
-            <span class="glx-nav-text">Smart Import</span>
-        </a>
-        <?php endif; ?>
-
-        <a href="/reports" class="glx-nav-item <?= str_starts_with($path, '/reports') ? 'active' : '' ?>" title="Reports">
-            <i data-lucide="bar-chart-3"></i>
-            <span class="glx-nav-text">Reports</span>
-        </a>
+        <!-- System & Administration -->
+        <div class="glx-nav-group-label mt-2">Administration</div>
 
         <?php if ($canUsers): ?>
         <a href="/users" class="glx-nav-item <?= str_starts_with($path, '/users') ? 'active' : '' ?>" title="User Management">
