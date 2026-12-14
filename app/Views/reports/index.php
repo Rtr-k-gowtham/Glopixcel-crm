@@ -103,7 +103,7 @@
         <span class="glx-badge glx-badge-neutral" id="rptCountBadge">0 rows</span>
     </div>
     <div class="glx-table-wrap">
-        <table class="table table-hover align-middle" id="rptTable">
+        <table class="table table-hover align-middle glx-mobile-cards" id="rptTable">
             <thead id="rptThead"></thead>
             <tbody id="rptTbody">
                 <tr><td class="text-center glx-helper-text py-4">Loading report...</td></tr>

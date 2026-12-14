@@ -99,12 +99,12 @@ class LocationMatchingService
                     }
                 }
                 if ($bestScore >= 0.88 && $bestId !== null) {
-                    $suggState = $bestId;
-                    $score     = (int) round($bestScore * 100);
-                    $errors[]  = "Unrecognized State '{$stateVal}' (suggested: '{$this->statesById[$bestId]['name']}').";
+                    $stateId    = $bestId;
+                    $score      = (int) round($bestScore * 100);
+                    $warnings[] = "Matched State '{$stateVal}' to '{$this->statesById[$bestId]['name']}'.";
                 } else {
-                    $errors[] = "Unknown State '{$stateVal}'.";
-                    $score    = 0;
+                    $stateId = $this->createState($stateVal);
+                    $warnings[] = "Added new State '{$stateVal}'.";
                 }
             }
         }
@@ -145,12 +145,12 @@ class LocationMatchingService
                         }
                     }
                     if ($bestSim >= 0.88 && $bestDid !== null) {
-                        $suggDist = $bestDid;
-                        $errors[] = "Unknown District '{$districtVal}' in '{$this->statesById[$stateId]['name']}' (suggested: '{$this->districtsById[$bestDid]['name']}').";
-                        $score    = (int) round($bestSim * 100);
+                        $distId     = $bestDid;
+                        $warnings[] = "Matched District '{$districtVal}' to '{$this->districtsById[$bestDid]['name']}'.";
+                        $score      = (int) round($bestSim * 100);
                     } else {
-                        $errors[] = "Unknown District '{$districtVal}' in '{$this->statesById[$stateId]['name']}'.";
-                        $score    = 0;
+                        $distId     = $this->createDistrict($stateId, $districtVal);
+                        $warnings[] = "Added new District '{$districtVal}' in '{$this->statesById[$stateId]['name']}'.";
                     }
                 }
             } else {
@@ -165,8 +165,7 @@ class LocationMatchingService
                     $errors[]   = "District '{$districtVal}' exists in multiple states (" . implode(', ', $stateNames) . '). Please specify State.';
                     $score      = 50;
                 } else {
-                    $errors[] = "Unknown District '{$districtVal}' (and no State provided).";
-                    $score    = 0;
+                    $warnings[] = "District '{$districtVal}' skipped because no State was provided.";
                 }
             }
         }
@@ -182,6 +181,42 @@ class LocationMatchingService
             'suggested_state_id'    => $suggState,
             'suggested_district_id' => $suggDist,
         ];
+    }
+
+    private function createState(string $name): int
+    {
+        $now  = date('Y-m-d H:i:s');
+        $code = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $name) ?: 'ST', 0, 3));
+        $this->db->table('states')->insert([
+            'name'       => $name,
+            'code'       => $code,
+            'is_ut'      => 0,
+            'is_active'  => 1,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        $id = (int) $this->db->insertID();
+        $row = ['id' => $id, 'name' => $name, 'code' => $code];
+        $this->statesById[$id] = $row;
+        $this->statesByNorm[mb_strtolower($name, 'UTF-8')] = $id;
+        return $id;
+    }
+
+    private function createDistrict(int $stateId, string $name): int
+    {
+        $now = date('Y-m-d H:i:s');
+        $this->db->table('districts')->insert([
+            'state_id'   => $stateId,
+            'name'       => $name,
+            'is_active'  => 1,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        $id = (int) $this->db->insertID();
+        $row = ['id' => $id, 'state_id' => $stateId, 'name' => $name];
+        $this->districtsById[$id] = $row;
+        $this->districtsByNameNorm[mb_strtolower($name, 'UTF-8')][] = $row;
+        return $id;
     }
 
     /**

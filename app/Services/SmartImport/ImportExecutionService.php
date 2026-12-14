@@ -143,7 +143,7 @@ class ImportExecutionService
         }
 
         $totalEligible = $stagingMdl->where('import_session_id', $sessionId)->countAllResults();
-        $batchSize     = max(50, (int) $this->config->chunkSize);
+        $batchSize     = min(200, max(50, (int) $this->config->chunkSize));
 
         $inserted = (int) ($session['inserted_rows'] ?? 0);
         $updated  = (int) ($session['updated_rows'] ?? 0);

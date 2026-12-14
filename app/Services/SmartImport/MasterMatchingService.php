@@ -72,14 +72,18 @@ class MasterMatchingService
         $norm = mb_strtolower($val, 'UTF-8');
 
         if ($masterType === 'meeting_type') {
-            if (in_array($norm, ['online', 'offline'], true)) {
-                return ['matched' => true, 'id' => null, 'label' => ucfirst($norm), 'via' => 'exact', 'suggestion' => null, 'error' => null];
+            if (in_array($norm, ['online', 'virtual', 'zoom', 'meet', 'video', 'call'], true)) {
+                return ['matched' => true, 'id' => null, 'label' => 'Online', 'via' => 'exact', 'suggestion' => null, 'error' => null];
+            }
+            if (in_array($norm, ['offline', 'in-person', 'in person', 'inperson', 'visit', 'face to face', 'f2f', 'onsite', 'on-site'], true)) {
+                return ['matched' => true, 'id' => null, 'label' => 'Offline', 'via' => 'alias', 'suggestion' => null, 'error' => null];
             }
             if (isset($this->aliases['meeting_type'][$norm])) {
                 return ['matched' => true, 'id' => null, 'label' => $this->aliases['meeting_type'][$norm]['destination_label'], 'via' => 'alias', 'suggestion' => null, 'error' => null];
             }
 
-            return ['matched' => false, 'id' => null, 'label' => null, 'via' => 'none', 'suggestion' => null, 'error' => "Unknown Meeting Type '{$val}' (expected Online or Offline)."];
+            // Accept any custom meeting type text directly
+            return ['matched' => true, 'id' => null, 'label' => $val, 'via' => 'text', 'suggestion' => null, 'error' => null];
         }
 
         if ($masterType === 'follow_up_status') {
@@ -125,6 +129,21 @@ class MasterMatchingService
             }
         }
 
+        // Auto-create missing master values for volumes, lead_types, and products
+        if (in_array($masterType, ['volumes', 'lead_types', 'products'], true)) {
+            $created = $this->createMasterRecord($masterType, $val);
+            if ($created !== null) {
+                return [
+                    'matched'    => true,
+                    'id'         => (int) $created['id'],
+                    'label'      => (string) $created['name'],
+                    'via'        => 'auto_created',
+                    'suggestion' => null,
+                    'error'      => null,
+                ];
+            }
+        }
+
         // Fuzzy suggestion only (never auto-applied without user resolution)
         $bestSim   = 0.0;
         $bestLabel = null;
@@ -144,6 +163,65 @@ class MasterMatchingService
             'suggestion' => $bestSim >= 0.78 ? $bestLabel : null,
             'error'      => "Unmatched {$masterType} value '{$val}'" . ($bestSim >= 0.78 && $bestLabel ? " (did you mean '{$bestLabel}'?)" : '.'),
         ];
+    }
+
+    /**
+     * Auto-create a missing master record so text values from bulk imports save seamlessly.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function createMasterRecord(string $masterType, string $label): ?array
+    {
+        $now  = date('Y-m-d H:i:s');
+        $norm = mb_strtolower($label, 'UTF-8');
+
+        if ($masterType === 'volumes') {
+            $this->db->table('volumes')->insert([
+                'name'       => $label,
+                'sort_order' => count($this->volumes) + 1,
+                'is_active'  => 1,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            $id  = (int) $this->db->insertID();
+            $row = ['id' => $id, 'name' => $label, 'is_active' => 1];
+            $this->volumes[$norm] = $row;
+            return $row;
+        }
+
+        if ($masterType === 'lead_types') {
+            $this->db->table('lead_types')->insert([
+                'name'       => $label,
+                'color'      => '#9224CC',
+                'sort_order' => count($this->leadTypes) + 1,
+                'is_active'  => 1,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+            $id  = (int) $this->db->insertID();
+            $row = ['id' => $id, 'name' => $label, 'color' => '#9224CC', 'is_active' => 1];
+            $this->leadTypes[$norm] = $row;
+            return $row;
+        }
+
+        if ($masterType === 'products') {
+            $slug = strtoupper(preg_replace('/[^A-Za-z0-9]+/', '-', trim($label)) ?: 'PRD');
+            $code = substr($slug, 0, 12) . '-' . random_int(10, 99);
+            $this->db->table('products')->insert([
+                'product_code' => $code,
+                'name'         => $label,
+                'is_active'    => 1,
+                'created_at'   => $now,
+                'updated_at'   => $now,
+            ]);
+            $id  = (int) $this->db->insertID();
+            $row = ['id' => $id, 'product_code' => $code, 'name' => $label, 'is_active' => 1];
+            $this->products[$norm]                    = $row;
+            $this->products[mb_strtolower($code, 'UTF-8')] = $row;
+            return $row;
+        }
+
+        return null;
     }
 
     /**

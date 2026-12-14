@@ -20,7 +20,7 @@
         <span class="glx-helper-text">Only active products appear in New Lead dropdowns.</span>
     </div>
     <div class="glx-table-wrap">
-        <table class="table table-hover align-middle">
+        <table class="table table-hover align-middle glx-mobile-cards">
             <thead>
                 <tr>
                     <th>Product Code</th>

@@ -235,16 +235,16 @@ class ImportValidationService
         }
         $norm['company_name'] = $company;
 
-        // Phone normalization (libphonenumber)
+        // Phone normalization (libphonenumber) - optional
         $phoneRaw = trim((string) ($mapped['phone_number'] ?? ''));
         if ($phoneRaw === '') {
-            $errors[]             = 'Phone Number is required.';
             $norm['phone_number'] = '';
         } else {
             $pRes = $this->phoneSvc->normalize($phoneRaw);
             $warnings = array_merge($warnings, $pRes['warnings']);
             if (! $pRes['valid']) {
-                $errors = array_merge($errors, $pRes['errors']);
+                // Preserve raw phone text as warning instead of blocking import
+                $warnings[] = 'Phone number saved as text: ' . $phoneRaw;
                 $norm['phone_number'] = $phoneRaw;
             } else {
                 $norm['phone_number'] = $pRes['canonical'];
@@ -276,19 +276,17 @@ class ImportValidationService
         $norm['district_id']   = $locRes['district_id'];
         $norm['district_name'] = $locRes['district_name'];
 
-        // Lead Type (required)
+        // Lead Type (defaults to 'General' if blank; auto-created if new text)
         $ltRaw = trim((string) ($mapped['lead_type_id'] ?? ''));
         if ($ltRaw === '') {
-            $errors[]             = 'Lead Type is required.';
-            $norm['lead_type_id'] = null;
-        } else {
-            $ltRes = $this->masterSvc->matchMaster('lead_types', $ltRaw);
-            if (! $ltRes['matched']) {
-                $errors[] = $ltRes['error'] ?? 'Invalid Lead Type.';
-            }
-            $norm['lead_type_id']   = $ltRes['id'];
-            $norm['lead_type_name'] = $ltRes['label'];
+            $ltRaw = 'General';
         }
+        $ltRes = $this->masterSvc->matchMaster('lead_types', $ltRaw);
+        if (! $ltRes['matched']) {
+            $errors[] = $ltRes['error'] ?? 'Invalid Lead Type.';
+        }
+        $norm['lead_type_id']   = $ltRes['id'];
+        $norm['lead_type_name'] = $ltRes['label'];
 
         // Meeting Type
         $mtRaw = trim((string) ($mapped['meeting_type'] ?? ''));

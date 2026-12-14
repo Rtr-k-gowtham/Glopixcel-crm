@@ -409,7 +409,8 @@ class LeadService
         $builder = $this->db->table('leads l')
             ->select(
                 'l.id, l.lead_code, l.company_name, l.phone_number, l.contact_person, l.email, ' .
-                'l.meeting_type, l.created_at, l.assigned_user_id, ' .
+                'l.meeting_type, l.created_at, l.assigned_user_id, l.lead_status, l.converted_deal_id, ' .
+                'l.state_id, l.district_id, l.lead_type_id, l.volume_id, l.product_id, ' .
                 's.name AS state_name, d.name AS district_name, ' .
                 'lt.name AS lead_type_name, lt.color AS lead_type_color, ' .
                 'v.name AS volume_name, p.name AS product_name, p.product_code, ' .

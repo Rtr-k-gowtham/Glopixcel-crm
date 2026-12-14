@@ -26,7 +26,7 @@
                 serverSide: true,
                 processing: true,
                 searching: false,
-                scrollX: true,
+                autoWidth: false,
                 pageLength: defaultPageLen,
                 lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
                 order: [[1, 'desc']],
@@ -58,23 +58,23 @@
                     {
                         data: 'id',
                         orderable: false,
-                        className: 'text-center glx-col-sticky-left',
+                        className: 'text-center',
                         render: function (val) {
                             return '<input type="checkbox" class="form-check-input glx-row-chk" value="' + val + '">';
                         }
                     },
                     {
                         data: 'lead_code',
-                        className: 'text-nowrap fw-semibold glx-col-sticky-code',
+                        className: 'text-nowrap fw-semibold',
                         render: function (val, type, row) {
                             return '<a href="/leads/view/' + row.id + '" style="color:var(--glx-primary);">' + Glopixcel.escapeHtml(val) + '</a>';
                         }
                     },
                     {
                         data: 'company_name',
-                        className: 'text-nowrap fw-medium',
+                        className: 'fw-medium',
                         render: function (val, type, row) {
-                            return '<a href="/leads/view/' + row.id + '" style="color:var(--glx-text);">' + Glopixcel.escapeHtml(val) + '</a>';
+                            return '<a href="/leads/view/' + row.id + '" class="glx-cell-truncate" title="' + Glopixcel.escapeHtml(val) + '" style="color:var(--glx-text);">' + Glopixcel.escapeHtml(val) + '</a>';
                         }
                     },
                     {
@@ -84,8 +84,7 @@
                     },
                     {
                         data: 'contact_person',
-                        className: 'text-nowrap',
-                        render: val => Glopixcel.escapeHtml(val || '-')
+                        render: val => '<span class="glx-cell-truncate" title="' + Glopixcel.escapeHtml(val || '-') + '">' + Glopixcel.escapeHtml(val || '-') + '</span>'
                     },
                     {
                         data: 'state_name',
@@ -94,11 +93,13 @@
                     },
                     {
                         data: 'district_name',
+                        visible: false,
                         className: 'text-nowrap',
                         render: val => Glopixcel.escapeHtml(val || '-')
                     },
                     {
                         data: 'email',
+                        visible: false,
                         className: 'text-nowrap',
                         render: val => Glopixcel.escapeHtml(val || '-')
                     },
@@ -126,6 +127,7 @@
                     },
                     {
                         data: 'latest_note',
+                        visible: false,
                         orderable: false,
                         render: function (val) {
                             if (!val) return '<span class="glx-helper-text">-</span>';
@@ -135,28 +137,41 @@
                     },
                     {
                         data: 'volume_name',
+                        visible: false,
                         className: 'text-nowrap',
                         render: val => '<span class="glx-badge glx-badge-neutral">' + Glopixcel.escapeHtml(val || '-') + '</span>'
                     },
                     {
                         data: 'product_name',
+                        visible: false,
                         className: 'text-nowrap',
                         render: val => Glopixcel.escapeHtml(val || '-')
                     },
                     {
                         data: 'id',
                         orderable: false,
-                        className: 'text-end text-nowrap glx-col-sticky-right',
+                        className: 'text-end text-nowrap',
                         render: function (id, type, row) {
                             let html = '<div class="d-inline-flex align-items-center gap-1">' +
+                                Glopixcel.quickContactHtml(row.phone_number, row.email) +
                                 '<a href="/leads/view/' + id + '" class="btn btn-outline-secondary btn-xs" title="View"><i data-lucide="eye"></i></a>';
                             if (canEdit) {
                                 html += '<a href="/leads/edit/' + id + '" class="btn btn-outline-secondary btn-xs" title="Edit"><i data-lucide="pencil"></i></a>';
                             }
+                            if (row.converted_deal_id) {
+                                html += '<a href="/deals/view/' + row.converted_deal_id + '" class="btn btn-soft-primary btn-xs" title="View Deal"><i data-lucide="briefcase"></i></a>';
+                            } else {
+                                html += '<button type="button" class="btn btn-soft-primary btn-xs glx-act-convert" data-id="' + id + '" title="Convert to Deal"><i data-lucide="arrow-right-circle"></i></button>';
+                            }
                             html += '<div class="dropdown d-inline-block">' +
                                 '<button type="button" class="btn btn-outline-secondary btn-xs" data-bs-toggle="dropdown" title="More Actions"><i data-lucide="more-vertical"></i></button>' +
-                                '<ul class="dropdown-menu dropdown-menu-end">' +
-                                '<li><button type="button" class="dropdown-item glx-act-followup" data-id="' + id + '" data-company="' + Glopixcel.escapeHtml(row.company_name) + '"><i data-lucide="clock-4"></i> Add Follow-up</button></li>' +
+                                '<ul class="dropdown-menu dropdown-menu-end">';
+                            if (row.converted_deal_id) {
+                                html += '<li><a href="/deals/view/' + row.converted_deal_id + '" class="dropdown-item"><i data-lucide="briefcase"></i> View Deal</a></li>';
+                            } else {
+                                html += '<li><button type="button" class="dropdown-item glx-act-convert" data-id="' + id + '"><i data-lucide="arrow-right-circle"></i> Convert to Deal</button></li>';
+                            }
+                            html += '<li><button type="button" class="dropdown-item glx-act-followup" data-id="' + id + '" data-company="' + Glopixcel.escapeHtml(row.company_name) + '"><i data-lucide="clock-4"></i> Add Follow-up</button></li>' +
                                 '<li><button type="button" class="dropdown-item glx-act-meeting" data-id="' + id + '" data-company="' + Glopixcel.escapeHtml(row.company_name) + '"><i data-lucide="calendar"></i> Schedule Meeting</button></li>';
                             if (canDelete) {
                                 html += '<li><hr class="dropdown-divider my-1"></li>' +
@@ -378,6 +393,16 @@
                     }
                 });
             }
+
+            // Convert to Deal
+            tableEl.on('click', '.glx-act-convert', function () {
+                const tr = $(this).closest('tr');
+                const rowData = dt.row(tr).data();
+                if (!rowData || !window.GlopixcelConvertLead) return;
+                window.GlopixcelConvertLead(rowData, function () {
+                    dt.ajax.reload(null, false);
+                });
+            });
         }
     };
 })(window, window.jQuery);

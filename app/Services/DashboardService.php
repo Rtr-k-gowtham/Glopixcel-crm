@@ -181,14 +181,62 @@ class DashboardService
             ->get()
             ->getResultArray();
 
+        // 4. Deal Pipeline KPIs, Stage Chart & Recent Deals
+        $dealQuery = $this->db->table('deals d')
+            ->select('d.id, d.deal_code, d.title, d.company_name, d.deal_value, d.weighted_value, d.probability, d.status, d.stage_id, d.created_at, ds.name AS stage_name, ds.color AS stage_color')
+            ->join('deal_stages ds', 'ds.id = d.stage_id', 'left')
+            ->where('d.deleted_at', null);
+        $applyDate($dealQuery, 'd.created_at');
+        $allDeals = $dealQuery->orderBy('d.id', 'DESC')->get()->getResultArray();
+
+        $dealTotalVal       = 0.0;
+        $dealOpenPipeline   = 0.0;
+        $dealWeighted       = 0.0;
+        $dealWonRev         = 0.0;
+        $dealWonCount       = 0;
+        $dealLostCount      = 0;
+        foreach ($allDeals as $dl) {
+            $v = (float) $dl['deal_value'];
+            $w = (float) $dl['weighted_value'];
+            $dealTotalVal += $v;
+            if ($dl['status'] === 'won') {
+                $dealWonRev += $v;
+                $dealWonCount++;
+            } elseif ($dl['status'] === 'lost') {
+                $dealLostCount++;
+            } else {
+                $dealOpenPipeline += $v;
+                $dealWeighted     += $w;
+            }
+        }
+        $dealClosedTotal = $dealWonCount + $dealLostCount;
+        $dealWinRate     = $dealClosedTotal > 0 ? round(($dealWonCount / $dealClosedTotal) * 100, 1) : 0.0;
+
+        $stageRows = $this->db->table('deal_stages ds')
+            ->select('ds.id, ds.name, ds.color, COUNT(d.id) AS total_count, COALESCE(SUM(d.deal_value), 0) AS total_value')
+            ->join('deals d', 'd.stage_id = ds.id AND d.deleted_at IS NULL', 'left')
+            ->where('ds.is_active', 1)
+            ->groupBy('ds.id, ds.name, ds.color')
+            ->orderBy('ds.sort_order', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        $recentDeals = array_slice($allDeals, 0, 6);
+
         return [
             'kpis' => [
-                'total_leads'       => $totalLeads,
-                'hot_leads'         => $typeCounts['Hot'] ?? 0,
-                'warm_leads'        => $typeCounts['Warm'] ?? 0,
-                'cold_leads'        => $typeCounts['Cold'] ?? 0,
-                'today_followups'   => $todayFollowUps,
-                'overdue_followups' => $overdueFollowUps,
+                'total_leads'          => $totalLeads,
+                'hot_leads'            => $typeCounts['Hot'] ?? 0,
+                'warm_leads'           => $typeCounts['Warm'] ?? 0,
+                'cold_leads'           => $typeCounts['Cold'] ?? 0,
+                'today_followups'      => $todayFollowUps,
+                'overdue_followups'    => $overdueFollowUps,
+                'deal_total_count'     => count($allDeals),
+                'deal_total_value'     => round($dealTotalVal, 2),
+                'deal_open_pipeline'   => round($dealOpenPipeline, 2),
+                'deal_weighted'        => round($dealWeighted, 2),
+                'deal_won_revenue'     => round($dealWonRev, 2),
+                'deal_win_rate'        => $dealWinRate,
             ],
             'charts' => [
                 'growth' => $growthChart,
@@ -205,9 +253,16 @@ class DashboardService
                     'labels' => array_column($prodRows, 'name'),
                     'values' => array_map('intval', array_column($prodRows, 'total')),
                 ],
+                'deal_stages' => [
+                    'labels' => array_column($stageRows, 'name'),
+                    'values' => array_map('floatval', array_column($stageRows, 'total_value')),
+                    'counts' => array_map('intval', array_column($stageRows, 'total_count')),
+                    'colors' => array_column($stageRows, 'color'),
+                ],
             ],
             'widgets' => [
                 'recent_leads'       => $recentLeads,
+                'recent_deals'       => $recentDeals,
                 'upcoming_followups' => $upcomingFollowUps,
                 'today_meetings'     => $todayMeetings,
                 'recent_activities'  => $recentActivities,

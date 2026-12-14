@@ -1,16 +1,5 @@
 <?= $this->extend('layouts/app') ?>
 
-<?= $this->section('styles') ?>
-<style>
-.glx-col-sticky-left { position: sticky; left: 0; background: var(--glx-surface); z-index: 2; }
-.glx-col-sticky-code { position: sticky; left: 34px; background: var(--glx-surface); z-index: 2; }
-.glx-col-sticky-right { position: sticky; right: 0; background: var(--glx-surface); z-index: 2; box-shadow: -2px 0 4px rgba(15,23,42,0.03); }
-thead .glx-col-sticky-left,
-thead .glx-col-sticky-code,
-thead .glx-col-sticky-right { background: #F8FAFC !important; z-index: 6; }
-</style>
-<?= $this->endSection() ?>
-
 <?= $this->section('content') ?>
 <?php
 $user = crm_current_user();
@@ -116,10 +105,11 @@ $canExport = $user?->can('crm.export') ?? false;
                             5 => 'State', 6 => 'District', 7 => 'Email ID', 8 => 'Lead Type',
                             9 => 'Meeting Type', 10 => 'Follow-ups', 11 => 'Notes', 12 => 'Volume', 13 => 'Product',
                         ];
+                        $hiddenDefaultCols = [6, 7, 11, 12, 13];
                         foreach ($colLabels as $cIdx => $cLabel):
                         ?>
                         <label class="form-check d-flex align-items-center gap-2 px-1 py-1 mb-0" style="font-size:12px;cursor:pointer;">
-                            <input type="checkbox" class="form-check-input mt-0 glx-col-toggle" data-col="<?= $cIdx ?>" checked>
+                            <input type="checkbox" class="form-check-input mt-0 glx-col-toggle" data-col="<?= $cIdx ?>" <?= in_array($cIdx, $hiddenDefaultCols, true) ? '' : 'checked' ?>>
                             <span><?= esc($cLabel) ?></span>
                         </label>
                         <?php endforeach; ?>
@@ -184,7 +174,8 @@ $canExport = $user?->can('crm.export') ?? false;
 
     <!-- DataTable -->
     <div class="p-2">
-        <table id="glxLeadsTable" class="table table-hover align-middle glx-sticky-table w-100">
+        <div class="glx-table-wrap">
+            <table id="glxLeadsTable" class="table table-hover align-middle glx-sticky-table glx-leads-table glx-mobile-cards w-100">
             <thead>
                 <tr>
                     <th style="width:34px;" class="text-center"><input type="checkbox" class="form-check-input" id="glxSelectAllLeads"></th>
@@ -204,8 +195,9 @@ $canExport = $user?->can('crm.export') ?? false;
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>
-            <tbody></tbody>
-        </table>
+                <tbody></tbody>
+            </table>
+        </div>
     </div>
 </div>
 
@@ -326,6 +318,8 @@ $canExport = $user?->can('crm.export') ?? false;
         </div>
     </div>
 </div>
+
+<?= $this->include('leads/_convert_deal_modal') ?>
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>

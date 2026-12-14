@@ -30,6 +30,30 @@ $canDelete = $user?->can('crm.delete') ?? false;
     </div>
 
     <div class="d-flex align-items-center gap-2 flex-wrap">
+        <?php if (! empty($lead['phone_number'])): $waUrl = crm_whatsapp_url($lead['phone_number']); ?>
+            <a href="tel:<?= esc($lead['phone_number']) ?>" class="btn btn-outline-secondary" title="Call <?= esc($lead['phone_number']) ?>">
+                <i data-lucide="phone"></i> Call
+            </a>
+            <?php if ($waUrl !== ''): ?>
+            <a href="<?= esc($waUrl) ?>" target="_blank" rel="noopener" class="btn btn-outline-success" title="WhatsApp <?= esc($lead['phone_number']) ?>">
+                <i data-lucide="message-circle"></i> WhatsApp
+            </a>
+            <?php endif; ?>
+        <?php endif; ?>
+        <?php if (! empty($lead['email'])): ?>
+            <a href="mailto:<?= esc($lead['email']) ?>" class="btn btn-outline-secondary" title="Email <?= esc($lead['email']) ?>">
+                <i data-lucide="mail"></i> Email
+            </a>
+        <?php endif; ?>
+        <?php if (! empty($lead['converted_deal_id'])): ?>
+            <a href="/deals/view/<?= (int) $lead['converted_deal_id'] ?>" class="btn btn-soft-primary">
+                <i data-lucide="briefcase"></i> View Deal
+            </a>
+        <?php else: ?>
+            <button type="button" class="btn btn-soft-primary" id="btnConvertLeadDetail">
+                <i data-lucide="arrow-right-circle"></i> Convert to Deal
+            </button>
+        <?php endif; ?>
         <?php if ($canEdit): ?>
         <a href="/leads/edit/<?= (int) $lead['id'] ?>" class="btn btn-outline-secondary">
             <i data-lucide="pencil"></i> Edit Lead
@@ -51,6 +75,9 @@ $canDelete = $user?->can('crm.delete') ?? false;
                 <?php endif; ?>
             </ul>
         </div>
+        <?php if (($lead['lead_status'] ?? 'Open') === 'Converted'): ?>
+            <span class="glx-badge glx-badge-success">Converted</span>
+        <?php endif; ?>
     </div>
 </div>
 
@@ -380,6 +407,32 @@ $canDelete = $user?->can('crm.delete') ?? false;
         </div>
     </div>
 </div>
+<?= $this->include('leads/_convert_deal_modal') ?>
+<script>
+(function () {
+    const convBtn = document.getElementById('btnConvertLeadDetail');
+    if (convBtn && window.GlopixcelConvertLead) {
+        const leadJson = <?= json_encode([
+            'id'               => (int) $lead['id'],
+            'lead_code'        => $lead['lead_code'],
+            'company_name'     => $lead['company_name'],
+            'contact_person'   => $lead['contact_person'] ?? '',
+            'phone_number'     => $lead['phone_number'] ?? '',
+            'email'            => $lead['email'] ?? '',
+            'state_name'       => $lead['state_name'] ?? '',
+            'district_name'    => $lead['district_name'] ?? '',
+            'product_name'     => $lead['product_name'] ?? '',
+            'volume_name'      => $lead['volume_name'] ?? '',
+            'meeting_type'     => $lead['meeting_type'] ?? 'Online',
+            'assigned_user_id' => $lead['assigned_user_id'] ?? null,
+            'latest_note'      => '',
+        ]) ?>;
+        convBtn.addEventListener('click', function () {
+            window.GlopixcelConvertLead(leadJson);
+        });
+    }
+})();
+</script>
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
@@ -458,6 +511,32 @@ $canDelete = $user?->can('crm.delete') ?? false;
             Glopixcel.toast(res.data.message || 'Unable to delete lead.', 'error');
         }
     });
+})();
+</script>
+<?= $this->include('leads/_convert_deal_modal') ?>
+<script>
+(function () {
+    const convBtn = document.getElementById('btnConvertLeadDetail');
+    if (convBtn && window.GlopixcelConvertLead) {
+        const leadJson = <?= json_encode([
+            'id'               => (int) $lead['id'],
+            'lead_code'        => $lead['lead_code'],
+            'company_name'     => $lead['company_name'],
+            'contact_person'   => $lead['contact_person'] ?? '',
+            'phone_number'     => $lead['phone_number'] ?? '',
+            'email'            => $lead['email'] ?? '',
+            'state_name'       => $lead['state_name'] ?? '',
+            'district_name'    => $lead['district_name'] ?? '',
+            'product_name'     => $lead['product_name'] ?? '',
+            'volume_name'      => $lead['volume_name'] ?? '',
+            'meeting_type'     => $lead['meeting_type'] ?? 'Online',
+            'assigned_user_id' => $lead['assigned_user_id'] ?? null,
+            'latest_note'      => '',
+        ]) ?>;
+        convBtn.addEventListener('click', function () {
+            window.GlopixcelConvertLead(leadJson);
+        });
+    }
 })();
 </script>
 <?= $this->endSection() ?>

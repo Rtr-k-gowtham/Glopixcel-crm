@@ -1,0 +1,13 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct access to internal application directories and files
+    RewriteRule ^(app|writable|vendor|tests|build|builds)(/|$) - [F,L,NC]
+    RewriteRule ^(composer\.(json|lock)|spark|preload\.php|env|phpunit\.dist\.xml|README\.md|LICENSE)$ - [F,L,NC]
+
+    # Route all requests into public/
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L,QSA]
+</IfModule>

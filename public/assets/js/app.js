@@ -71,6 +71,22 @@
             return div.innerHTML;
         },
 
+        quickContactHtml: function (phone, email) {
+            const rawPhone = String(phone || '').trim();
+            const rawEmail = String(email || '').trim();
+            const digits = rawPhone.replace(/\D+/g, '');
+            const waDigits = digits.length === 10 ? ('91' + digits) : digits;
+            let out = '';
+            if (rawPhone && digits) {
+                out += '<a href="tel:' + this.escapeHtml(rawPhone) + '" class="btn btn-outline-secondary btn-xs" title="Call ' + this.escapeHtml(rawPhone) + '" onclick="event.stopPropagation();"><i data-lucide="phone"></i></a>';
+                out += '<a href="https://wa.me/' + this.escapeHtml(waDigits) + '" target="_blank" rel="noopener" class="btn btn-outline-success btn-xs" title="WhatsApp ' + this.escapeHtml(rawPhone) + '" onclick="event.stopPropagation();"><i data-lucide="message-circle"></i></a>';
+            }
+            if (rawEmail) {
+                out += '<a href="mailto:' + this.escapeHtml(rawEmail) + '" class="btn btn-outline-secondary btn-xs" title="Email ' + this.escapeHtml(rawEmail) + '" onclick="event.stopPropagation();"><i data-lucide="mail"></i></a>';
+            }
+            return out;
+        },
+
         clearFormErrors: function (form) {
             if (!form) return;
             form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
@@ -275,5 +291,73 @@
                 flatpickr(el, { enableTime: true, noCalendar: true, dateFormat: 'H:i', time_24hr: false, allowInput: true });
             });
         }
+
+        // Auto-apply data-label attributes for responsive mobile card tables
+        function syncMobileCardLabels(table) {
+            const headers = Array.from(table.querySelectorAll('thead th')).map(function (th, idx) {
+                const txt = (th.textContent || '').trim();
+                if (!txt && idx === 0 && th.querySelector('input[type="checkbox"]')) {
+                    return 'Select';
+                }
+                return txt;
+            });
+            table.querySelectorAll('tbody tr').forEach(function (tr) {
+                const cells = tr.querySelectorAll('td');
+                cells.forEach(function (td, i) {
+                    if (td.hasAttribute('colspan')) return;
+                    if (!td.hasAttribute('data-label') && headers[i]) {
+                        td.setAttribute('data-label', headers[i]);
+                    }
+                });
+            });
+        }
+
+        document.querySelectorAll('table.glx-mobile-cards').forEach(function (table) {
+            syncMobileCardLabels(table);
+            const tbody = table.querySelector('tbody');
+            if (tbody && window.MutationObserver) {
+                const obs = new MutationObserver(function () {
+                    syncMobileCardLabels(table);
+                });
+                obs.observe(tbody, { childList: true, subtree: true });
+            }
+        });
     });
+
+    // PWA Service Worker & Install Prompt Capture
+    window.GlopixcelPwa = {
+        deferredPrompt: null,
+        isInstalled: window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true
+    };
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.GlopixcelPwa.deferredPrompt = e;
+        window.dispatchEvent(new CustomEvent('glx:pwa-state'));
+    });
+
+    window.addEventListener('appinstalled', function () {
+        window.GlopixcelPwa.deferredPrompt = null;
+        window.GlopixcelPwa.isInstalled = true;
+        window.dispatchEvent(new CustomEvent('glx:pwa-state'));
+    });
+
+    window.Glopixcel.promptPwaInstall = async function () {
+        const pwa = window.GlopixcelPwa;
+        if (!pwa.deferredPrompt) return { status: 'unavailable' };
+        pwa.deferredPrompt.prompt();
+        const choice = await pwa.deferredPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+            pwa.deferredPrompt = null;
+            pwa.isInstalled = true;
+        }
+        window.dispatchEvent(new CustomEvent('glx:pwa-state'));
+        return { status: choice ? choice.outcome : 'dismissed' };
+    };
 })(window, window.jQuery);

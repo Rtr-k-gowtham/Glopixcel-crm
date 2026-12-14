@@ -147,15 +147,13 @@ class ImportService
             }
 
             $normPhone = $this->normalizePhone($phone);
-            if ($phone === '') {
-                $rowErrors[] = 'Phone Number is required';
-            } elseif (strlen($normPhone) < 10 || strlen($normPhone) > 15) {
-                $rowErrors[] = 'Invalid Phone Number format';
-            } else {
-                if (isset($existingPhones[$normPhone]) || isset($seenInFile[$normPhone])) {
-                    $isDuplicate = true;
+            if ($phone !== '') {
+                if (strlen($normPhone) >= 10 && strlen($normPhone) <= 15) {
+                    if (isset($existingPhones[$normPhone]) || isset($seenInFile[$normPhone])) {
+                        $isDuplicate = true;
+                    }
+                    $seenInFile[$normPhone] = true;
                 }
-                $seenInFile[$normPhone] = true;
             }
 
             if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
@@ -183,9 +181,13 @@ class ImportService
                 $rowErrors[] = $leadTypeName === '' ? 'Lead Type is required' : "Invalid/Inactive Lead Type '{$leadTypeName}'";
             }
 
-            $meetingNorm = ucfirst(strtolower($meetingType));
-            if (! in_array($meetingNorm, ['Online', 'Offline'], true)) {
-                $rowErrors[] = "Meeting Type must be Online or Offline";
+            $meetingLower = strtolower($meetingType);
+            if (in_array($meetingLower, ['in-person', 'in person', 'inperson', 'visit', 'offline'], true)) {
+                $meetingNorm = 'Offline';
+            } elseif ($meetingLower === 'online') {
+                $meetingNorm = 'Online';
+            } else {
+                $meetingNorm = $meetingType;
             }
 
             $volumeId = null;

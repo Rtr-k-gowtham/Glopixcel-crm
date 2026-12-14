@@ -31,24 +31,8 @@ class ImportJobService
             'retry_count'       => 0,
         ], true);
 
-        // For larger files (> 500 rows), spawn background Spark CLI worker when shell exec is available;
-        // otherwise execute chunked batches cleanly in-process.
-        if ($total > $cfg->chunkSize && function_exists('proc_open')) {
-            $php = PHP_BINARY;
-            $cmd = escapeshellarg($php) . ' ' . escapeshellarg(ROOTPATH . 'spark') . ' import:process ' . $sessionId . ' ' . $actorId . ' ' . $jobId;
-            if (DIRECTORY_SEPARATOR === '\\') {
-                @pclose(@popen('start /B "" ' . $cmd, 'r'));
-            } else {
-                @exec($cmd . ' > /dev/null 2>&1 &');
-            }
-
-            return [
-                'async'   => true,
-                'job_id'  => $jobId,
-                'session' => model(ImportSessionModel::class)->find($sessionId),
-            ];
-        }
-
+        // Execute chunked batches reliably in-process (shared hosting disables exec/proc_open).
+        @set_time_limit(300);
         $final = (new ImportExecutionService())->execute($sessionId, $actorId, $jobId);
 
         return [

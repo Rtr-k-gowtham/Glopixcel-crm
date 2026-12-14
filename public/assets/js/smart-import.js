@@ -790,17 +790,24 @@
     document.getElementById('siConfirmExecuteBtn').addEventListener('click', async function () {
         this.disabled = true;
         document.getElementById('siExecProgressBox').classList.remove('d-none');
+        document.getElementById('siExecProgressBar').style.width = '5%';
+        document.getElementById('siExecProgressPct').textContent = '5%';
+
+        clearInterval(pollTimer);
+        pollTimer = setInterval(pollProgress, 1200);
 
         const res = await Glopixcel.apiFetch('/api/import/' + sessionId + '/confirm', { method: 'POST' });
         this.disabled = false;
         if (!res.ok || !res.data?.success) {
+            clearInterval(pollTimer);
             Glopixcel.toast(res.data?.message || 'Import execution failed.', 'error');
             return;
         }
         const d = res.data.data;
-        if (d.async) {
-            pollTimer = setInterval(pollProgress, 1200);
-        } else {
+        if (!d.async) {
+            clearInterval(pollTimer);
+            document.getElementById('siExecProgressBar').style.width = '100%';
+            document.getElementById('siExecProgressPct').textContent = '100%';
             document.getElementById('siExecProgressBox').classList.add('d-none');
             renderSummary(d.session);
             goToStep(7);

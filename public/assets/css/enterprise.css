@@ -8,6 +8,8 @@ html,
 body {
     height: 100%;
     margin: 0;
+    max-width: 100%;
+    overflow-x: hidden;
     font-family: var(--glx-font);
     font-size: 13px;
     line-height: 1.45;
@@ -279,6 +281,8 @@ body.sidebar-collapsed .glx-main-wrap {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
     transition: margin-left 0.16s ease, width 0.16s ease;
 }
 
@@ -420,6 +424,8 @@ body.sidebar-collapsed .glx-main-wrap {
 .glx-content {
     padding: 20px;
     flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .glx-page-header {

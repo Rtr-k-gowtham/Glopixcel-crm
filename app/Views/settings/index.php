@@ -61,6 +61,42 @@
     </div>
 
     <div class="col-lg-5">
+        <div class="glx-card mb-3">
+            <div class="glx-card-header">
+                <h2 class="glx-section-title">External Integrations</h2>
+                <a href="/integrations" class="btn btn-soft-primary btn-sm">Open Hub</a>
+            </div>
+            <div class="glx-card-body">
+                <p class="glx-helper-text mb-0" style="font-size:12px;">
+                    Connect <strong>Meta Lead Ads</strong> (Facebook &amp; Instagram) and <strong>Google Sheets</strong> to sync leads automatically.
+                </p>
+            </div>
+        </div>
+
+        <div class="glx-card mb-3">
+            <div class="glx-card-header">
+                <h2 class="glx-section-title">Mobile &amp; Desktop App (PWA)</h2>
+                <span class="glx-badge glx-badge-neutral" id="pwaStatusBadge">Checking...</span>
+            </div>
+            <div class="glx-card-body">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <img src="/assets/images/pwa-icon-192.png" alt="Glopixcel CRM" style="width:44px;height:44px;border-radius:10px;border:1px solid var(--glx-border);">
+                    <div>
+                        <div class="fw-semibold" style="font-size:13px;">Install Glopixcel CRM</div>
+                        <div class="glx-helper-text">Launch full-screen on Android, iOS, or Desktop with quick home-screen access.</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mt-2">
+                    <button type="button" class="btn btn-primary btn-sm" id="btnPwaInstall">
+                        <i data-lucide="smartphone"></i> Install App
+                    </button>
+                </div>
+                <p class="glx-helper-text mt-2 mb-0" id="pwaInstallHint">
+                    Click <strong>Install App</strong> to add Glopixcel CRM to your device. On iPhone/iPad Safari, tap <strong>Share &rarr; Add to Home Screen</strong>.
+                </p>
+            </div>
+        </div>
+
         <div class="glx-card">
             <div class="glx-card-header">
                 <h2 class="glx-section-title">Email / SMTP Configuration</h2>
@@ -95,5 +131,48 @@ document.getElementById('settingsForm').addEventListener('submit', async functio
         Glopixcel.toast(res.data?.message || 'Unable to save settings.', 'error');
     }
 });
+
+(function () {
+    const btn = document.getElementById('btnPwaInstall');
+    const badge = document.getElementById('pwaStatusBadge');
+    const hint = document.getElementById('pwaInstallHint');
+    if (!btn || !badge) return;
+
+    function syncPwaUi() {
+        const pwa = window.GlopixcelPwa || {};
+        if (pwa.isInstalled) {
+            badge.className = 'glx-badge glx-badge-success';
+            badge.textContent = 'Installed';
+            btn.disabled = true;
+            btn.innerHTML = '<i data-lucide="check-circle-2"></i> App Installed';
+            if (hint) hint.textContent = 'Glopixcel CRM is already installed and running as an app on this device.';
+        } else if (pwa.deferredPrompt) {
+            badge.className = 'glx-badge glx-badge-primary';
+            badge.textContent = 'Ready to Install';
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="download"></i> Install App';
+            if (hint) hint.textContent = 'Click Install App to add Glopixcel CRM to your home screen or desktop.';
+        } else {
+            badge.className = 'glx-badge glx-badge-info';
+            badge.textContent = 'Browser Menu';
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="smartphone"></i> Install App';
+        }
+        if (window.Glopixcel?.refreshIcons) window.Glopixcel.refreshIcons();
+    }
+
+    btn.addEventListener('click', async function () {
+        const res = await window.Glopixcel.promptPwaInstall();
+        if (res.status === 'accepted') {
+            Glopixcel.toast('Glopixcel CRM installed!', 'success');
+        } else if (res.status === 'unavailable') {
+            Glopixcel.toast('Use your browser menu ("Install App" / "Add to Home Screen") to install.', 'warning');
+        }
+        syncPwaUi();
+    });
+
+    window.addEventListener('glx:pwa-state', syncPwaUi);
+    syncPwaUi();
+})();
 </script>
 <?= $this->endSection() ?>

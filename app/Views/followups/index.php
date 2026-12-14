@@ -58,7 +58,7 @@
     </div>
 
     <div class="glx-table-wrap">
-        <table class="table table-hover align-middle">
+        <table class="table table-hover align-middle glx-mobile-cards">
             <thead>
                 <tr>
                     <th>Company Name</th>

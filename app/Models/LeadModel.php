@@ -27,6 +27,9 @@ class LeadModel extends Model
         'product_id',
         'assigned_user_id',
         'created_by',
+        'lead_status',
+        'converted_deal_id',
+        'converted_at',
     ];
 
     /**

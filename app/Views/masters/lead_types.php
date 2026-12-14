@@ -20,7 +20,7 @@
         <span class="glx-helper-text">Inactive records remain preserved on historical leads.</span>
     </div>
     <div class="glx-table-wrap">
-        <table class="table table-hover align-middle">
+        <table class="table table-hover align-middle glx-mobile-cards">
             <thead>
                 <tr>
                     <th>Type Name</th>

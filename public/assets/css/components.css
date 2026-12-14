@@ -171,12 +171,30 @@
 .form-control,
 .form-select {
     height: 34px;
-    padding: 5px 10px;
     font-size: 13px;
     color: var(--glx-text);
     border: 1px solid var(--glx-border);
     border-radius: var(--glx-radius);
     background-color: var(--glx-surface);
+}
+
+.form-control {
+    padding: 5px 10px;
+}
+
+.form-select {
+    padding: 5px 32px 5px 10px;
+    background-position: right 10px center;
+    text-overflow: ellipsis;
+}
+
+.form-select-sm,
+.dt-length select.form-select {
+    height: 30px;
+    padding: 3px 28px 3px 8px !important;
+    font-size: 12px;
+    min-width: 68px;
+    background-position: right 8px center;
 }
 
 textarea.form-control {
@@ -205,12 +223,25 @@ textarea.form-control {
 .select2-container--bootstrap-5 .select2-selection {
     min-height: 34px !important;
     height: 34px !important;
-    padding: 3px 10px !important;
+    padding: 3px 30px 3px 10px !important;
     font-size: 13px !important;
     border: 1px solid var(--glx-border) !important;
     border-radius: var(--glx-radius) !important;
     display: flex !important;
     align-items: center !important;
+    background-position: right 10px center !important;
+}
+
+.select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    padding-right: 16px !important;
+    line-height: 26px !important;
+}
+
+.select2-container--bootstrap-5 .select2-selection--single .select2-selection__clear {
+    right: 26px !important;
 }
 
 .select2-container--bootstrap-5.select2-container--focus .select2-selection,
@@ -237,15 +268,33 @@ textarea.form-control {
 
 /* Compact Enterprise Tables */
 .glx-table-wrap {
+    width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     position: relative;
 }
 
 .table {
+    width: 100%;
     margin-bottom: 0;
     font-size: 12.5px;
     color: var(--glx-text);
     border-color: var(--glx-border);
+}
+
+.glx-leads-table th,
+.glx-leads-table td {
+    padding: 6px 8px !important;
+    font-size: 12px;
+}
+
+.glx-cell-truncate {
+    max-width: 165px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+    vertical-align: middle;
 }
 
 .table thead th {
@@ -332,7 +381,16 @@ textarea.form-control {
 .glx-tabs {
     border-bottom: 1px solid var(--glx-border);
     display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
     gap: 4px;
+}
+
+.glx-tabs::-webkit-scrollbar {
+    display: none;
 }
 
 .glx-tabs .nav-link {
@@ -344,6 +402,8 @@ textarea.form-control {
     font-weight: 500;
     color: var(--glx-text-secondary);
     background: transparent;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .glx-tabs .nav-link:hover {

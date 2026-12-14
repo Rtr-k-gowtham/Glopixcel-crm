@@ -87,3 +87,61 @@ if (! function_exists('crm_format_time')) {
         return $ts !== false ? date('h:i A', $ts) : $time;
     }
 }
+
+if (! function_exists('crm_format_inr')) {
+    /**
+     * Format a numeric amount in Indian numbering system (e.g. ₹12,50,000).
+     */
+    function crm_format_inr(float|int|string|null $amount, bool $withSymbol = true): string
+    {
+        $val = (float) ($amount ?? 0);
+        $neg = $val < 0;
+        $val = abs($val);
+        $intPart = (string) round($val);
+        $len = strlen($intPart);
+        if ($len > 3) {
+            $lastThree = substr($intPart, -3);
+            $rest = substr($intPart, 0, $len - 3);
+            $rest = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', $rest) ?? $rest;
+            $formatted = $rest . ',' . $lastThree;
+        } else {
+            $formatted = $intPart;
+        }
+
+        return ($neg ? '-' : '') . ($withSymbol ? '₹' : '') . $formatted;
+    }
+}
+
+if (! function_exists('crm_whatsapp_url')) {
+    /**
+     * Build a WhatsApp wa.me URL from a phone number (defaults 10-digit numbers to +91).
+     */
+    function crm_whatsapp_url(?string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', (string) ($phone ?? '')) ?? '';
+        if ($digits === '') {
+            return '';
+        }
+        if (strlen($digits) === 10) {
+            $digits = '91' . $digits;
+        }
+
+        return 'https://wa.me/' . $digits;
+    }
+}
+
+if (! function_exists('crm_current_tenant_id')) {
+    /**
+     * Resolve authenticated tenant/company ID from the active user session.
+     * Never trusts a tenant_id passed from frontend payloads.
+     */
+    function crm_current_tenant_id(): int
+    {
+        $user = crm_current_user();
+        if ($user !== null && isset($user->tenant_id) && (int) $user->tenant_id > 0) {
+            return (int) $user->tenant_id;
+        }
+
+        return 1;
+    }
+}

@@ -20,7 +20,7 @@
         <span class="glx-helper-text">Referenced volumes cannot be deleted; deactivate to hide from new entries.</span>
     </div>
     <div class="glx-table-wrap">
-        <table class="table table-hover align-middle">
+        <table class="table table-hover align-middle glx-mobile-cards">
             <thead>
                 <tr>
                     <th>Volume Name</th>

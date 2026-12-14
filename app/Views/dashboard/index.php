@@ -59,6 +59,32 @@ $user    = crm_current_user();
     </div>
 </div>
 
+<!-- Deal Pipeline KPI Summary Row -->
+<div class="d-flex align-items-center justify-content-between mb-2">
+    <h2 class="glx-section-title">Deal Pipeline &amp; Revenue Overview</h2>
+    <a href="/deals" style="font-size:12px;">Open Kanban Board &rarr;</a>
+</div>
+<div class="row g-2 mb-3">
+    <div class="col-6 col-md-4 col-xl-2">
+        <?= view('components/kpi_card', ['id' => 'kpiDealTotalCount', 'label' => 'Total Deals', 'value' => $kpis['deal_total_count'] ?? 0, 'icon' => 'briefcase', 'iconBg' => '#F5EDFC', 'iconColor' => '#9224CC']) ?>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <?= view('components/kpi_card', ['id' => 'kpiDealTotalValue', 'label' => 'Overall Deal Value', 'value' => crm_format_inr($kpis['deal_total_value'] ?? 0), 'icon' => 'indian-rupee', 'iconBg' => '#EFF6FF', 'iconColor' => '#2563EB']) ?>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <?= view('components/kpi_card', ['id' => 'kpiDealOpenPipeline', 'label' => 'Open Pipeline', 'value' => crm_format_inr($kpis['deal_open_pipeline'] ?? 0), 'icon' => 'layers', 'iconBg' => '#F5EDFC', 'iconColor' => '#9224CC']) ?>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <?= view('components/kpi_card', ['id' => 'kpiDealWeighted', 'label' => 'Weighted Forecast', 'value' => crm_format_inr($kpis['deal_weighted'] ?? 0), 'icon' => 'trending-up', 'iconBg' => '#FFFBEB', 'iconColor' => '#D97706']) ?>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <?= view('components/kpi_card', ['id' => 'kpiDealWonRev', 'label' => 'Closed Won', 'value' => crm_format_inr($kpis['deal_won_revenue'] ?? 0), 'icon' => 'award', 'iconBg' => '#F0FDF4', 'iconColor' => '#16A34A']) ?>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <?= view('components/kpi_card', ['id' => 'kpiDealWinRate', 'label' => 'Win Rate', 'value' => ($kpis['deal_win_rate'] ?? 0) . '%', 'icon' => 'percent', 'iconBg' => '#F0FDF4', 'iconColor' => '#16A34A']) ?>
+    </div>
+</div>
+
 <!-- 4 Charts (max height 240px) -->
 <div class="row g-3 mb-3">
     <div class="col-lg-6">
@@ -102,6 +128,17 @@ $user    = crm_current_user();
             </div>
             <div class="glx-card-body">
                 <div class="glx-chart-box"><canvas id="chartProductDist"></canvas></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-12">
+        <div class="glx-card">
+            <div class="glx-card-header">
+                <h2 class="glx-section-title">Deal Pipeline Value by Stage (&#8377;)</h2>
+                <a href="/deals" style="font-size:12px;">View Kanban</a>
+            </div>
+            <div class="glx-card-body">
+                <div class="glx-chart-box"><canvas id="chartDealStages"></canvas></div>
             </div>
         </div>
     </div>
@@ -202,6 +239,39 @@ $user    = crm_current_user();
     <div class="col-lg-6">
         <div class="glx-card h-100">
             <div class="glx-card-header">
+                <h2 class="glx-section-title">Recent Deals</h2>
+                <a href="/deals" style="font-size:12px;">View all</a>
+            </div>
+            <div class="glx-table-wrap">
+                <table class="table table-hover align-middle glx-mobile-cards">
+                    <thead>
+                        <tr>
+                            <th>Deal</th>
+                            <th>Company</th>
+                            <th>Stage</th>
+                            <th class="text-end">Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($widgets['recent_deals'])): ?>
+                            <tr><td colspan="4" class="text-center glx-helper-text py-3">No deals created yet.</td></tr>
+                        <?php else: foreach ($widgets['recent_deals'] as $rd): ?>
+                            <tr>
+                                <td><a href="/deals/view/<?= (int) $rd['id'] ?>" class="fw-semibold"><?= esc($rd['deal_code']) ?></a></td>
+                                <td><?= esc($rd['company_name']) ?></td>
+                                <td><span class="glx-badge" style="background:<?= esc($rd['stage_color'] ?? '#9224CC') ?>18;color:<?= esc($rd['stage_color'] ?? '#9224CC') ?>;"><?= esc($rd['stage_name'] ?? '-') ?></span></td>
+                                <td class="text-end fw-semibold"><?= esc(crm_format_inr($rd['deal_value'])) ?></td>
+                            </tr>
+                        <?php endforeach; endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="glx-card h-100">
+            <div class="glx-card-header">
                 <h2 class="glx-section-title">Recent Activities</h2>
                 <span class="glx-helper-text">Audit stream</span>
             </div>
@@ -223,13 +293,14 @@ $user    = crm_current_user();
     Chart.defaults.font.size = 11;
     Chart.defaults.color = textColor;
 
-    let growthChart, typeChart, volChart, prodChart;
+    let growthChart, typeChart, volChart, prodChart, dealStageChart;
 
     function renderCharts(charts) {
         if (growthChart) growthChart.destroy();
         if (typeChart) typeChart.destroy();
         if (volChart) volChart.destroy();
         if (prodChart) prodChart.destroy();
+        if (dealStageChart) dealStageChart.destroy();
 
         growthChart = new Chart(document.getElementById('chartLeadGrowth'), {
             type: 'line',
@@ -323,6 +394,31 @@ $user    = crm_current_user();
                 }
             }
         });
+
+        if (charts.deal_stages && document.getElementById('chartDealStages')) {
+            dealStageChart = new Chart(document.getElementById('chartDealStages'), {
+                type: 'bar',
+                data: {
+                    labels: charts.deal_stages.labels,
+                    datasets: [{
+                        label: 'Deal Value (₹)',
+                        data: charts.deal_stages.values,
+                        backgroundColor: charts.deal_stages.colors.length ? charts.deal_stages.colors : '#9224CC',
+                        borderRadius: 4,
+                        barThickness: 28
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { beginAtZero: true, grid: { color: gridColor } }
+                    }
+                }
+            });
+        }
     }
 
     renderCharts(initialCharts);
@@ -349,6 +445,17 @@ $user    = crm_current_user();
         document.getElementById('kpiColdLeads').textContent = d.kpis.cold_leads;
         document.getElementById('kpiTodayFollowups').textContent = d.kpis.today_followups;
         document.getElementById('kpiOverdueFollowups').textContent = d.kpis.overdue_followups;
+        const fmtInr = (v) => {
+            const n = Math.round(Number(v || 0));
+            const s = String(Math.abs(n));
+            return (n < 0 ? '-' : '') + '₹' + (s.length > 3 ? s.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + s.slice(-3) : s);
+        };
+        document.getElementById('kpiDealTotalCount').textContent = d.kpis.deal_total_count ?? 0;
+        document.getElementById('kpiDealTotalValue').textContent = fmtInr(d.kpis.deal_total_value);
+        document.getElementById('kpiDealOpenPipeline').textContent = fmtInr(d.kpis.deal_open_pipeline);
+        document.getElementById('kpiDealWeighted').textContent = fmtInr(d.kpis.deal_weighted);
+        document.getElementById('kpiDealWonRev').textContent = fmtInr(d.kpis.deal_won_revenue);
+        document.getElementById('kpiDealWinRate').textContent = (d.kpis.deal_win_rate ?? 0) + '%';
         renderCharts(d.charts);
     }
 

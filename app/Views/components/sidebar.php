@@ -28,6 +28,11 @@ $canMasters   = $user?->can('masters.manage') ?? false;
             <span class="glx-nav-text">Lead Management</span>
         </a>
 
+        <a href="/deals" class="glx-nav-item <?= str_starts_with($path, '/deals') ? 'active' : '' ?>" title="Deals & Pipeline">
+            <i data-lucide="briefcase"></i>
+            <span class="glx-nav-text">Deals</span>
+        </a>
+
         <a href="/follow-ups" class="glx-nav-item <?= str_starts_with($path, '/follow-ups') ? 'active' : '' ?>" title="Follow-ups">
             <i data-lucide="clock-4"></i>
             <span class="glx-nav-text">Follow-ups</span>
@@ -80,6 +85,10 @@ $canMasters   = $user?->can('masters.manage') ?? false;
         <?php endif; ?>
 
         <?php if ($canMasters): ?>
+        <a href="/integrations" class="glx-nav-item <?= str_starts_with($path, '/integrations') ? 'active' : '' ?>" title="Integrations">
+            <i data-lucide="plug"></i>
+            <span class="glx-nav-text">Integrations</span>
+        </a>
         <a href="/settings" class="glx-nav-item <?= str_starts_with($path, '/settings') ? 'active' : '' ?>" title="Settings">
             <i data-lucide="settings"></i>
             <span class="glx-nav-text">Settings</span>

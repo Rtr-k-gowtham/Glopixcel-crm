@@ -16,6 +16,10 @@ $routes->post('forgot-password', 'AuthController::sendResetLink', ['filter' => '
 $routes->get('reset-password', 'AuthController::resetPasswordView');
 $routes->post('reset-password', 'AuthController::performPasswordReset', ['filter' => 'crm.rate']);
 
+// Public Webhook Endpoints (signature-verified, CSRF-exempt)
+$routes->get('api/webhooks/meta', 'Integrations::metaWebhookVerify');
+$routes->post('api/webhooks/meta', 'Integrations::metaWebhookReceive');
+
 // Protected CRM Routes
 $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $routes): void {
     $routes->get('logout', 'AuthController::logout');
@@ -35,6 +39,10 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
     $routes->get('leads/view/(:num)', 'Leads::view/$1', ['filter' => 'crm.perm:crm.view']);
     $routes->get('leads/edit/(:num)', 'Leads::editForm/$1', ['filter' => 'crm.perm:crm.edit']);
     $routes->get('leads/export', 'Leads::export', ['filter' => 'crm.perm:crm.export']);
+
+    // Deals & Pipeline Pages
+    $routes->get('deals', 'Deals::index', ['filter' => 'crm.perm:crm.view']);
+    $routes->get('deals/view/(:num)', 'Deals::view/$1', ['filter' => 'crm.perm:crm.view']);
 
     // Follow-ups & Meetings Pages
     $routes->get('follow-ups', 'FollowUps::index', ['filter' => 'crm.perm:crm.view']);
@@ -61,6 +69,7 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
     // Users & Settings
     $routes->get('users', 'Users::index', ['filter' => 'crm.perm:users.manage']);
     $routes->get('settings', 'Settings::index', ['filter' => 'crm.perm:masters.manage']);
+    $routes->get('integrations', 'Integrations::index', ['filter' => 'crm.perm:masters.manage']);
 
     // AJAX API Endpoints
     $routes->group('api', static function (RouteCollection $routes): void {
@@ -78,6 +87,23 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
         $routes->put('leads/(:num)', 'Leads::updateApi/$1', ['filter' => 'crm.perm:crm.edit']);
         $routes->delete('leads/(:num)', 'Leads::deleteApi/$1', ['filter' => 'crm.perm:crm.delete']);
         $routes->post('leads/(:num)/notes', 'Leads::addNoteApi/$1', ['filter' => 'crm.perm:crm.edit']);
+        $routes->post('leads/(:num)/convert', 'Deals::convertLeadApi/$1', ['filter' => 'crm.perm:crm.create']);
+
+        // Deals API
+        $routes->get('deals', 'Deals::listApi', ['filter' => 'crm.perm:crm.view']);
+        $routes->post('deals', 'Deals::createApi', ['filter' => 'crm.perm:crm.create']);
+        $routes->get('deals/(:num)', 'Deals::showApi/$1', ['filter' => 'crm.perm:crm.view']);
+        $routes->patch('deals/(:num)', 'Deals::updateApi/$1', ['filter' => 'crm.perm:crm.edit']);
+        $routes->put('deals/(:num)', 'Deals::updateApi/$1', ['filter' => 'crm.perm:crm.edit']);
+        $routes->patch('deals/(:num)/stage', 'Deals::stageApi/$1', ['filter' => 'crm.perm:crm.edit']);
+        $routes->post('deals/(:num)/stage', 'Deals::stageApi/$1', ['filter' => 'crm.perm:crm.edit']);
+        $routes->post('deals/(:num)/close', 'Deals::closeApi/$1', ['filter' => 'crm.perm:crm.edit']);
+        $routes->post('deals/(:num)/reopen', 'Deals::reopenApi/$1', ['filter' => 'crm.perm:users.manage']);
+        $routes->post('deals/(:num)/activities', 'Deals::addActivityApi/$1', ['filter' => 'crm.perm:crm.edit']);
+        $routes->post('deals/(:num)/activities/(:num)/toggle', 'Deals::toggleActivityApi/$1/$2', ['filter' => 'crm.perm:crm.edit']);
+        $routes->post('deals/(:num)/items', 'Deals::addItemApi/$1', ['filter' => 'crm.perm:crm.edit']);
+        $routes->delete('deals/(:num)/items/(:num)', 'Deals::deleteItemApi/$1/$2', ['filter' => 'crm.perm:crm.edit']);
+        $routes->post('deals/(:num)/attachments', 'Deals::uploadAttachmentApi/$1', ['filter' => 'crm.perm:crm.edit']);
 
         // Follow-ups API
         $routes->get('follow-ups', 'FollowUps::listApi', ['filter' => 'crm.perm:crm.view']);
@@ -157,6 +183,37 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
         $routes->post('users', 'Users::createApi', ['filter' => 'crm.perm:users.manage']);
         $routes->put('users/(:num)', 'Users::updateApi/$1', ['filter' => 'crm.perm:users.manage']);
         $routes->post('users/(:num)/toggle', 'Users::toggleApi/$1', ['filter' => 'crm.perm:users.manage']);
+
+        // Integrations API
+        $routes->get('integrations', 'Integrations::dashboardApi', ['filter' => 'crm.perm:masters.manage']);
+        $routes->get('integrations/accounts', 'Integrations::accountsApi', ['filter' => 'crm.perm:masters.manage']);
+        $routes->post('integrations/accounts/(:num)/rename', 'Integrations::renameAccountApi/$1', ['filter' => 'crm.perm:masters.manage']);
+        $routes->post('integrations/accounts/(:num)/toggle', 'Integrations::toggleAccountApi/$1', ['filter' => 'crm.perm:masters.manage']);
+        $routes->post('integrations/accounts/(:num)/disconnect', 'Integrations::disconnectAccountApi/$1', ['filter' => 'crm.perm:masters.manage']);
+        $routes->post('integrations/accounts/(:num)/settings', 'Integrations::saveAccountSettingsApi/$1', ['filter' => 'crm.perm:masters.manage']);
+        $routes->post('integrations/sources/(:num)/toggle', 'Integrations::toggleSourceApi/$1', ['filter' => 'crm.perm:masters.manage']);
+
+        $routes->post('integrations/meta/connect', 'Integrations::metaConnectApi', ['filter' => 'crm.perm:masters.manage']);
+        $routes->get('integrations/meta/callback', 'Integrations::metaCallback', ['filter' => 'crm.perm:masters.manage']);
+        $routes->get('integrations/meta/pages', 'Integrations::metaPagesApi', ['filter' => 'crm.perm:masters.manage']);
+        $routes->get('integrations/meta/forms', 'Integrations::metaFormsApi', ['filter' => 'crm.perm:masters.manage']);
+        $routes->post('integrations/meta/configure', 'Integrations::metaConfigureApi', ['filter' => 'crm.perm:masters.manage']);
+        $routes->post('integrations/meta/sync', 'Integrations::metaSyncApi', ['filter' => 'crm.perm:masters.manage']);
+        $routes->post('integrations/meta/test', 'Integrations::metaTestApi', ['filter' => 'crm.perm:masters.manage']);
+
+        $routes->post('integrations/google/connect', 'Integrations::googleConnectApi', ['filter' => 'crm.perm:masters.manage']);
+        $routes->get('integrations/google/callback', 'Integrations::googleCallback', ['filter' => 'crm.perm:masters.manage']);
+        $routes->get('integrations/google/spreadsheets', 'Integrations::googleSpreadsheetsApi', ['filter' => 'crm.perm:masters.manage']);
+        $routes->get('integrations/google/worksheets', 'Integrations::googleWorksheetsApi', ['filter' => 'crm.perm:masters.manage']);
+        $routes->post('integrations/google/configure', 'Integrations::googleConfigureApi', ['filter' => 'crm.perm:masters.manage']);
+        $routes->post('integrations/google/sync', 'Integrations::googleSyncApi', ['filter' => 'crm.perm:masters.manage']);
+
+        $routes->get('integrations/field-mappings', 'Integrations::getMappingsApi', ['filter' => 'crm.perm:masters.manage']);
+        $routes->post('integrations/field-mappings', 'Integrations::saveMappingsApi', ['filter' => 'crm.perm:masters.manage']);
+
+        $routes->get('integrations/sync-logs', 'Integrations::syncLogsApi', ['filter' => 'crm.perm:masters.manage']);
+        $routes->get('integrations/sync-logs/export', 'Integrations::exportLogsApi', ['filter' => 'crm.perm:masters.manage']);
+        $routes->post('integrations/sync-logs/(:num)/retry', 'Integrations::retryLogApi/$1', ['filter' => 'crm.perm:masters.manage']);
 
         // Settings API
         $routes->post('settings', 'Settings::saveApi', ['filter' => 'crm.perm:masters.manage']);
