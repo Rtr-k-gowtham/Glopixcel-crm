@@ -21,7 +21,7 @@ $isTmTime     = str_starts_with($path, '/tm/timesheets');
 $isTmWorkspace= str_starts_with($path, '/tm/workspace');
 
 $isAnalyticsSection = str_starts_with($path, '/reports') || str_starts_with($path, '/tm/reports');
-$isSettingsSection  = $isMasters || str_starts_with($path, '/users') || str_starts_with($path, '/integrations') || str_starts_with($path, '/settings') || str_starts_with($path, '/tm/settings') || str_starts_with($path, '/tm/templates') || str_starts_with($path, '/tm/automation') || str_starts_with($path, '/tm/archive');
+$isSettingsSection  = $isMasters || str_starts_with($path, '/users') || str_starts_with($path, '/integrations') || str_starts_with($path, '/settings') || str_starts_with($path, '/bulk-upload') || str_starts_with($path, '/smart-import') || str_starts_with($path, '/tm/settings') || str_starts_with($path, '/tm/templates') || str_starts_with($path, '/tm/automation') || str_starts_with($path, '/tm/archive');
 $isTmSection        = ! $isAnalyticsSection && ! $isSettingsSection && (str_starts_with($path, '/tm') || $isTmProjects || $isTmTasks || $isTmPlanning);
 $isCrmSection       = ! $isTmSection && ! $isAnalyticsSection && ! $isSettingsSection;
 ?>
@@ -51,11 +51,10 @@ $isCrmSection       = ! $isTmSection && ! $isAnalyticsSection && ! $isSettingsSe
                 <a href="/dashboard" class="glx-nav-subitem <?= $path === '/dashboard' ? 'active' : '' ?>">Dashboard</a>
                 <a href="/leads" class="glx-nav-subitem <?= str_starts_with($path, '/leads') ? 'active' : '' ?>">Lead Management</a>
                 <a href="/deals" class="glx-nav-subitem <?= str_starts_with($path, '/deals') ? 'active' : '' ?>">Deals &amp; Pipeline</a>
+                <a href="/sales" class="glx-nav-subitem <?= str_starts_with($path, '/sales') ? 'active' : '' ?>">Sales Orders</a>
+                <a href="/invoices" class="glx-nav-subitem <?= str_starts_with($path, '/invoices') ? 'active' : '' ?>">Invoices</a>
                 <a href="/follow-ups" class="glx-nav-subitem <?= str_starts_with($path, '/follow-ups') ? 'active' : '' ?>">Follow-ups</a>
                 <a href="/meetings" class="glx-nav-subitem <?= str_starts_with($path, '/meetings') ? 'active' : '' ?>">Meetings</a>
-                <?php if ($canImport): ?>
-                <a href="/bulk-upload" class="glx-nav-subitem <?= (str_starts_with($path, '/bulk-upload') || str_starts_with($path, '/smart-import')) ? 'active' : '' ?>">Smart Import</a>
-                <?php endif; ?>
             </div>
         </div>
 
@@ -114,7 +113,7 @@ $isCrmSection       = ! $isTmSection && ! $isAnalyticsSection && ! $isSettingsSe
         </div>
 
         <!-- 4. All Settings & Masters -->
-        <?php if ($canMasters || $canUsers || $canTmSet): ?>
+        <?php if ($canMasters || $canUsers || $canTmSet || $canImport): ?>
         <div class="glx-nav-group-label mt-2">Settings</div>
         <div>
             <button type="button"
@@ -139,6 +138,9 @@ $isCrmSection       = ! $isTmSection && ! $isAnalyticsSection && ! $isSettingsSe
                 <?php if ($canMasters): ?>
                 <a href="/integrations" class="glx-nav-subitem <?= str_starts_with($path, '/integrations') ? 'active' : '' ?>">Integrations</a>
                 <a href="/settings" class="glx-nav-subitem <?= str_starts_with($path, '/settings') ? 'active' : '' ?>">CRM Settings</a>
+                <?php endif; ?>
+                <?php if ($canImport): ?>
+                <a href="/bulk-upload" class="glx-nav-subitem <?= (str_starts_with($path, '/bulk-upload') || str_starts_with($path, '/smart-import')) ? 'active' : '' ?>">Smart Import</a>
                 <?php endif; ?>
                 <?php if ($canTmSet): ?>
                 <a href="/tm/settings" class="glx-nav-subitem <?= str_starts_with($path, '/tm/settings') ? 'active' : '' ?>">Task Mgmt Settings</a>

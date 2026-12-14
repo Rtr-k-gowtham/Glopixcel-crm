@@ -90,8 +90,11 @@ $today    = date('Y-m-d');
             </a>
         <?php endif; ?>
         <a href="/deals" class="btn btn-outline-secondary"><i data-lucide="arrow-left"></i> Pipeline</a>
+        <?php if (! empty($salesOrder)): ?>
+            <a href="/sales/view/<?= (int) $salesOrder['id'] ?>" class="btn btn-primary"><i data-lucide="shopping-bag"></i> Sales Order (<?= esc($salesOrder['order_code']) ?>)</a>
+        <?php endif; ?>
         <?php if (! $isLocked): ?>
-            <button type="button" class="btn btn-success" id="btnDetailWon"><i data-lucide="check-circle-2"></i> Close Won</button>
+            <button type="button" class="btn btn-success" id="btnDetailWon"><i data-lucide="check-circle-2"></i> Convert to Sales (Won)</button>
             <button type="button" class="btn btn-outline-danger" id="btnDetailLost"><i data-lucide="x-circle"></i> Close Lost</button>
         <?php elseif ($isAdmin): ?>
             <button type="button" class="btn btn-outline-secondary" id="btnReopenDeal"><i data-lucide="unlock"></i> Reopen Deal</button>

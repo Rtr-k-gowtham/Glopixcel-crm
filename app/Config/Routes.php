@@ -44,6 +44,13 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
     $routes->get('deals', 'Deals::index', ['filter' => 'crm.perm:crm.view']);
     $routes->get('deals/view/(:num)', 'Deals::view/$1', ['filter' => 'crm.perm:crm.view']);
 
+    // Sales Orders & Invoices Pages
+    $routes->get('sales', 'Sales::index', ['filter' => 'crm.perm:crm.view']);
+    $routes->get('sales/view/(:num)', 'Sales::viewOrder/$1', ['filter' => 'crm.perm:crm.view']);
+    $routes->get('invoices', 'Sales::invoicesIndex', ['filter' => 'crm.perm:crm.view']);
+    $routes->get('invoices/view/(:num)', 'Sales::viewInvoice/$1', ['filter' => 'crm.perm:crm.view']);
+    $routes->get('invoices/pdf/(:num)', 'Sales::downloadInvoicePdf/$1', ['filter' => 'crm.perm:crm.view']);
+
     // Follow-ups & Meetings Pages
     $routes->get('follow-ups', 'FollowUps::index', ['filter' => 'crm.perm:crm.view']);
     $routes->get('meetings', 'Meetings::index', ['filter' => 'crm.perm:crm.view']);
@@ -104,6 +111,12 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
         $routes->post('deals/(:num)/items', 'Deals::addItemApi/$1', ['filter' => 'crm.perm:crm.edit']);
         $routes->delete('deals/(:num)/items/(:num)', 'Deals::deleteItemApi/$1/$2', ['filter' => 'crm.perm:crm.edit']);
         $routes->post('deals/(:num)/attachments', 'Deals::uploadAttachmentApi/$1', ['filter' => 'crm.perm:crm.edit']);
+
+        // Sales & Invoices API
+        $routes->post('sales/(:num)/payments', 'Sales::recordPaymentApi/$1', ['filter' => 'crm.perm:crm.edit']);
+        $routes->post('sales/(:num)/status', 'Sales::updateOrderStatusApi/$1', ['filter' => 'crm.perm:crm.edit']);
+        $routes->post('sales/(:num)/invoice', 'Sales::createInvoiceFromOrderApi/$1', ['filter' => 'crm.perm:crm.create']);
+        $routes->post('invoices', 'Sales::createInvoiceApi', ['filter' => 'crm.perm:crm.create']);
 
         // Follow-ups API
         $routes->get('follow-ups', 'FollowUps::listApi', ['filter' => 'crm.perm:crm.view']);
