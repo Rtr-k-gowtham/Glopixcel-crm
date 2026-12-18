@@ -54,6 +54,15 @@ $canDelete = $user?->can('crm.delete') ?? false;
                 <i data-lucide="arrow-right-circle"></i> Convert to Deal
             </button>
         <?php endif; ?>
+        <?php if (! empty($lead['converted_client_id'])): ?>
+            <a href="/clients/view/<?= (int) $lead['converted_client_id'] ?>" class="btn btn-outline-primary">
+                <i data-lucide="building-2"></i> View Client
+            </a>
+        <?php else: ?>
+            <button type="button" class="btn btn-outline-primary" id="btnConvertLeadClient">
+                <i data-lucide="building-2"></i> Convert to Client
+            </button>
+        <?php endif; ?>
         <?php if ($canEdit): ?>
         <a href="/leads/edit/<?= (int) $lead['id'] ?>" class="btn btn-outline-secondary">
             <i data-lucide="pencil"></i> Edit Lead
@@ -437,6 +446,27 @@ $canDelete = $user?->can('crm.delete') ?? false;
             window.GlopixcelConvertLead(leadJson);
         });
     }
+
+    document.getElementById('btnConvertLeadClient')?.addEventListener('click', async function () {
+        this.disabled = true;
+        try {
+            const res = await fetch('/api/leads/<?= (int) $lead['id'] ?>/convert-client', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({})
+            });
+            const json = await res.json();
+            if (!res.ok || !json.status) {
+                alert(json.message || 'Could not convert to client.');
+                this.disabled = false;
+                return;
+            }
+            window.location.href = '/clients/view/' + json.data.id;
+        } catch (err) {
+            alert('Network error converting to client.');
+            this.disabled = false;
+        }
+    });
 })();
 </script>
 <?= $this->endSection() ?>
@@ -543,6 +573,27 @@ $canDelete = $user?->can('crm.delete') ?? false;
             window.GlopixcelConvertLead(leadJson);
         });
     }
+
+    document.getElementById('btnConvertLeadClient')?.addEventListener('click', async function () {
+        this.disabled = true;
+        try {
+            const res = await fetch('/api/leads/<?= (int) $lead['id'] ?>/convert-client', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({})
+            });
+            const json = await res.json();
+            if (!res.ok || !json.status) {
+                alert(json.message || 'Could not convert to client.');
+                this.disabled = false;
+                return;
+            }
+            window.location.href = '/clients/view/' + json.data.id;
+        } catch (err) {
+            alert('Network error converting to client.');
+            this.disabled = false;
+        }
+    });
 })();
 </script>
 <?= $this->endSection() ?>

@@ -21,10 +21,11 @@ class ProjectService
     {
         $db = Database::connect();
         $builder = $db->table('tm_projects p')
-            ->select('p.*, u.full_name as manager_name, d.name as department_name, c.name as company_name')
+            ->select('p.*, u.full_name as manager_name, d.name as department_name, c.name as company_name, cl.company_name as client_name, cl.client_code')
             ->join('users u', 'u.id = p.manager_id', 'left')
             ->join('tm_departments d', 'd.id = p.department_id', 'left')
             ->join('tm_companies c', 'c.id = p.company_id', 'left')
+            ->join('clients cl', 'cl.id = p.client_id', 'left')
             ->where('p.tenant_id', $tenantId)
             ->where('p.deleted_at', null);
 
@@ -65,6 +66,13 @@ class ProjectService
         $db = Database::connect();
         $db->transStart();
 
+        $clientId = ! empty($data['client_id']) ? (int) $data['client_id'] : null;
+        $customerName = trim((string) ($data['customer_name'] ?? ''));
+        if ($clientId !== null && $customerName === '') {
+            $clRow = $db->table('clients')->select('company_name')->where('id', $clientId)->get()->getRowArray();
+            $customerName = (string) ($clRow['company_name'] ?? '');
+        }
+
         $code = $this->sequences->nextCode('PRJ', $tenantId);
         $insert = [
             'tenant_id'         => $tenantId,
@@ -74,7 +82,8 @@ class ProjectService
             'project_type'      => $data['project_type'] ?? 'Client',
             'lead_id'           => ! empty($data['lead_id']) ? (int) $data['lead_id'] : null,
             'deal_id'           => ! empty($data['deal_id']) ? (int) $data['deal_id'] : null,
-            'customer_name'     => $data['customer_name'] ?? null,
+            'client_id'         => $clientId,
+            'customer_name'     => $customerName !== '' ? $customerName : null,
             'company_id'        => ! empty($data['company_id']) ? (int) $data['company_id'] : null,
             'branch_id'         => ! empty($data['branch_id']) ? (int) $data['branch_id'] : null,
             'department_id'     => ! empty($data['department_id']) ? (int) $data['department_id'] : null,

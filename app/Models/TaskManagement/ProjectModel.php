@@ -15,7 +15,7 @@ class ProjectModel extends Model
     protected $useSoftDeletes = true;
     protected $allowedFields  = [
         'tenant_id', 'project_code', 'name', 'description', 'project_type',
-        'lead_id', 'deal_id', 'customer_name', 'company_id', 'branch_id',
+        'lead_id', 'deal_id', 'client_id', 'customer_name', 'company_id', 'branch_id',
         'department_id', 'manager_id', 'start_date', 'expected_end_date',
         'actual_end_date', 'estimated_hours', 'budget', 'priority', 'status',
         'progress_percent', 'billing_type', 'tags_text', 'settings_json',

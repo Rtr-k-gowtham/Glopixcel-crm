@@ -90,6 +90,11 @@ $today    = date('Y-m-d');
             </a>
         <?php endif; ?>
         <a href="/deals" class="btn btn-outline-secondary"><i data-lucide="arrow-left"></i> Pipeline</a>
+        <?php if (! empty($deal['converted_client_id'])): ?>
+            <a href="/clients/view/<?= (int) $deal['converted_client_id'] ?>" class="btn btn-outline-primary"><i data-lucide="building-2"></i> View Client</a>
+        <?php else: ?>
+            <button type="button" class="btn btn-outline-primary" id="btnConvertDealClient"><i data-lucide="building-2"></i> Convert to Client</button>
+        <?php endif; ?>
         <?php if (! empty($salesOrder)): ?>
             <a href="/sales/view/<?= (int) $salesOrder['id'] ?>" class="btn btn-primary"><i data-lucide="shopping-bag"></i> Sales Order (<?= esc($salesOrder['order_code']) ?>)</a>
         <?php endif; ?>
@@ -516,6 +521,27 @@ $today    = date('Y-m-d');
                 window.location.reload();
             }
         });
+    });
+
+    document.getElementById('btnConvertDealClient')?.addEventListener('click', async function () {
+        this.disabled = true;
+        try {
+            const res = await fetch('/api/deals/' + dealId + '/convert-client', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({})
+            });
+            const json = await res.json();
+            if (!res.ok || !json.status) {
+                alert(json.message || 'Could not convert deal to client.');
+                this.disabled = false;
+                return;
+            }
+            window.location.href = '/clients/view/' + json.data.id;
+        } catch (err) {
+            alert('Network error converting deal to client.');
+            this.disabled = false;
+        }
     });
 
     document.getElementById('dealAttachForm')?.addEventListener('submit', async function (e) {

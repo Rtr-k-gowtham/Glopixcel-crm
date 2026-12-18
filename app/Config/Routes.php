@@ -51,6 +51,10 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
     $routes->get('invoices/view/(:num)', 'Sales::viewInvoice/$1', ['filter' => 'crm.perm:crm.view']);
     $routes->get('invoices/pdf/(:num)', 'Sales::downloadInvoicePdf/$1', ['filter' => 'crm.perm:crm.view']);
 
+    // Client Master Pages
+    $routes->get('clients', 'Clients::index', ['filter' => 'crm.perm:crm.view']);
+    $routes->get('clients/view/(:num)', 'Clients::view/$1', ['filter' => 'crm.perm:crm.view']);
+
     // Follow-ups & Meetings Pages
     $routes->get('follow-ups', 'FollowUps::index', ['filter' => 'crm.perm:crm.view']);
     $routes->get('meetings', 'Meetings::index', ['filter' => 'crm.perm:crm.view']);
@@ -96,6 +100,7 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
         $routes->delete('leads/(:num)', 'Leads::deleteApi/$1', ['filter' => 'crm.perm:crm.delete']);
         $routes->post('leads/(:num)/notes', 'Leads::addNoteApi/$1', ['filter' => 'crm.perm:crm.edit']);
         $routes->post('leads/(:num)/convert', 'Deals::convertLeadApi/$1', ['filter' => 'crm.perm:crm.create']);
+        $routes->post('leads/(:num)/convert-client', 'Clients::convertLeadApi/$1', ['filter' => 'crm.perm:crm.create']);
 
         // Deals API
         $routes->get('deals', 'Deals::listApi', ['filter' => 'crm.perm:crm.view']);
@@ -106,12 +111,19 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
         $routes->patch('deals/(:num)/stage', 'Deals::stageApi/$1', ['filter' => 'crm.perm:crm.edit']);
         $routes->post('deals/(:num)/stage', 'Deals::stageApi/$1', ['filter' => 'crm.perm:crm.edit']);
         $routes->post('deals/(:num)/close', 'Deals::closeApi/$1', ['filter' => 'crm.perm:crm.edit']);
+        $routes->post('deals/(:num)/convert-client', 'Clients::convertDealApi/$1', ['filter' => 'crm.perm:crm.create']);
         $routes->post('deals/(:num)/reopen', 'Deals::reopenApi/$1', ['filter' => 'crm.perm:users.manage']);
         $routes->post('deals/(:num)/activities', 'Deals::addActivityApi/$1', ['filter' => 'crm.perm:crm.edit']);
         $routes->post('deals/(:num)/activities/(:num)/toggle', 'Deals::toggleActivityApi/$1/$2', ['filter' => 'crm.perm:crm.edit']);
         $routes->post('deals/(:num)/items', 'Deals::addItemApi/$1', ['filter' => 'crm.perm:crm.edit']);
         $routes->delete('deals/(:num)/items/(:num)', 'Deals::deleteItemApi/$1/$2', ['filter' => 'crm.perm:crm.edit']);
         $routes->post('deals/(:num)/attachments', 'Deals::uploadAttachmentApi/$1', ['filter' => 'crm.perm:crm.edit']);
+
+        // Clients API
+        $routes->get('clients', 'Clients::listApi', ['filter' => 'crm.perm:crm.view']);
+        $routes->post('clients', 'Clients::createApi', ['filter' => 'crm.perm:crm.create']);
+        $routes->put('clients/(:num)', 'Clients::updateApi/$1', ['filter' => 'crm.perm:crm.edit']);
+        $routes->delete('clients/(:num)', 'Clients::deleteApi/$1', ['filter' => 'crm.perm:crm.delete']);
 
         // Sales & Invoices API
         $routes->post('sales', 'Sales::createOrderApi', ['filter' => 'crm.perm:crm.create']);

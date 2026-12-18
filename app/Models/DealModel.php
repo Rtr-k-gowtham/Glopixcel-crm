@@ -16,6 +16,7 @@ class DealModel extends Model
     protected $allowedFields  = [
         'deal_code',
         'lead_id',
+        'converted_client_id',
         'title',
         'company_name',
         'contact_person',

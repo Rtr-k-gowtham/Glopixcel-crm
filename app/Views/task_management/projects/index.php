@@ -78,7 +78,7 @@
                     <td class="fw-semibold text-nowrap"><a href="/projects/<?= (int) $p['id'] ?>"><?= esc($p['project_code']) ?></a></td>
                     <td>
                         <a href="/projects/<?= (int) $p['id'] ?>" class="text-decoration-none fw-medium" style="color:var(--glx-text);"><?= esc($p['name']) ?></a>
-                        <?php if (! empty($p['customer_name'])): ?><div class="glx-helper-text"><?= esc($p['customer_name']) ?></div><?php endif; ?>
+                        <?php $dispClient = $p['client_name'] ?: ($p['customer_name'] ?? ''); if ($dispClient !== ''): ?><div class="glx-helper-text"><?= esc($dispClient) ?></div><?php endif; ?>
                     </td>
                     <td><span class="glx-badge <?= $p['project_type'] === 'Client' ? 'glx-badge-primary' : 'glx-badge-neutral' ?>"><?= esc($p['project_type']) ?></span></td>
                     <td><?= esc($p['manager_name'] ?? '-') ?></td>
@@ -123,7 +123,16 @@
                     </div>
                 </div>
                 <div class="row g-2 mb-2">
-                    <div class="col-md-4"><label class="form-label">Customer Name</label><input type="text" name="customer_name" class="form-control"></div>
+                    <div class="col-md-4">
+                        <label class="form-label">Client (from Client Master)</label>
+                        <select name="client_id" id="prjClientSelect" class="form-select" onchange="const opt=this.options[this.selectedIndex]; if(opt&&opt.dataset.name){document.getElementById('prjCustomerName').value=opt.dataset.name;}">
+                            <option value="">-- Select Client --</option>
+                            <?php foreach ($clients ?? [] as $cl): ?>
+                                <option value="<?= (int) $cl['id'] ?>" data-name="<?= esc($cl['company_name']) ?>"><?= esc($cl['client_code'] . ' — ' . $cl['company_name']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-4"><label class="form-label">Customer Name</label><input type="text" name="customer_name" id="prjCustomerName" class="form-control"></div>
                     <div class="col-md-4">
                         <label class="form-label">Department</label>
                         <select name="department_id" class="form-select">
@@ -131,6 +140,8 @@
                             <?php foreach ($departments as $d): ?><option value="<?= (int) $d['id'] ?>"><?= esc($d['name']) ?></option><?php endforeach; ?>
                         </select>
                     </div>
+                </div>
+                <div class="row g-2 mb-2">
                     <div class="col-md-4">
                         <label class="form-label">Project Manager</label>
                         <select name="manager_id" class="form-select">

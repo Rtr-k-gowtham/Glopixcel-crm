@@ -86,6 +86,7 @@ abstract class BaseTmController extends BaseController
             'tags'      => $db->table('tm_tags')->where('tenant_id', $tenantId)->orderBy('name', 'ASC')->get()->getResultArray(),
             'leads'     => $db->table('leads')->select('id, lead_code, company_name')->where('tenant_id', $tenantId)->where('deleted_at', null)->orderBy('id', 'DESC')->limit(50)->get()->getResultArray(),
             'deals'     => $db->table('deals')->select('id, deal_code, title, company_name')->where('deleted_at', null)->orderBy('id', 'DESC')->limit(50)->get()->getResultArray(),
+            'clients'   => $db->table('clients')->select('id, client_code, company_name')->where('tenant_id', $tenantId)->where('deleted_at', null)->where('status', 'Active')->orderBy('company_name', 'ASC')->get()->getResultArray(),
         ];
     }
 }

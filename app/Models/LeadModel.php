@@ -29,6 +29,7 @@ class LeadModel extends Model
         'created_by',
         'lead_status',
         'converted_deal_id',
+        'converted_client_id',
         'converted_at',
     ];
 
