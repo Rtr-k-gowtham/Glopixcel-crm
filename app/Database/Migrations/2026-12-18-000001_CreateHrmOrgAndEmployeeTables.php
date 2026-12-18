@@ -154,7 +154,7 @@ class CreateHrmOrgAndEmployeeTables extends Migration
         $this->forge->addField([
             'id'                     => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'auto_increment' => true],
             'tenant_id'              => ['type' => 'INT', 'constraint' => 11, 'default' => 1],
-            'user_id'                => ['type' => 'INT', 'constraint' => 11, 'unsigned' => true, 'null' => true],
+            'user_id'                => ['type' => 'INT', 'constraint' => 11, 'null' => true],
             'employee_code'          => ['type' => 'VARCHAR', 'constraint' => 30],
             'first_name'             => ['type' => 'VARCHAR', 'constraint' => 80],
             'last_name'              => ['type' => 'VARCHAR', 'constraint' => 80, 'null' => true],
