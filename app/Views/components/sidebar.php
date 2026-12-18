@@ -13,6 +13,10 @@ $canTmSet     = $user?->can('tm.settings') ?? false;
 $canTmAuto    = $user?->can('tm.automation') ?? false;
 $canTmArchive = $user?->can('tm.archive') ?? false;
 $canTmTs      = $user?->can('tm.timesheets') ?? false;
+$canHrView    = $user?->can('hr.view') ?? false;
+$canHrEss     = $user?->can('hr.ess') ?? false;
+$canHrPayroll = $user?->can('hr.payroll_process') ?? false;
+$canHrConf    = $user?->can('hr.configure') ?? false;
 
 $isTmProjects = str_starts_with($path, '/projects') || str_starts_with($path, '/milestones');
 $isTmTasks    = str_starts_with($path, '/tasks') || str_starts_with($path, '/tm/recurrence');
@@ -20,10 +24,11 @@ $isTmPlanning = str_starts_with($path, '/calendar') || str_starts_with($path, '/
 $isTmTime     = str_starts_with($path, '/tm/timesheets');
 $isTmWorkspace= str_starts_with($path, '/tm/workspace');
 
-$isAnalyticsSection = str_starts_with($path, '/reports') || str_starts_with($path, '/tm/reports');
-$isSettingsSection  = $isMasters || str_starts_with($path, '/users') || str_starts_with($path, '/integrations') || str_starts_with($path, '/settings') || str_starts_with($path, '/bulk-upload') || str_starts_with($path, '/smart-import') || str_starts_with($path, '/tm/settings') || str_starts_with($path, '/tm/templates') || str_starts_with($path, '/tm/automation') || str_starts_with($path, '/tm/archive');
-$isTmSection        = ! $isAnalyticsSection && ! $isSettingsSection && (str_starts_with($path, '/tm') || $isTmProjects || $isTmTasks || $isTmPlanning);
-$isCrmSection       = ! $isTmSection && ! $isAnalyticsSection && ! $isSettingsSection;
+$isAnalyticsSection = str_starts_with($path, '/reports') || str_starts_with($path, '/tm/reports') || str_starts_with($path, '/hr/reports');
+$isSettingsSection  = $isMasters || str_starts_with($path, '/users') || str_starts_with($path, '/integrations') || str_starts_with($path, '/settings') || str_starts_with($path, '/bulk-upload') || str_starts_with($path, '/smart-import') || str_starts_with($path, '/tm/settings') || str_starts_with($path, '/tm/templates') || str_starts_with($path, '/tm/automation') || str_starts_with($path, '/tm/archive') || str_starts_with($path, '/hr/settings');
+$isHrSection        = ! $isAnalyticsSection && ! $isSettingsSection && str_starts_with($path, '/hr');
+$isTmSection        = ! $isAnalyticsSection && ! $isSettingsSection && ! $isHrSection && (str_starts_with($path, '/tm') || $isTmProjects || $isTmTasks || $isTmPlanning);
+$isCrmSection       = ! $isTmSection && ! $isHrSection && ! $isAnalyticsSection && ! $isSettingsSection;
 ?>
 <aside class="glx-sidebar" id="glxSidebar">
     <div class="glx-sidebar-brand">
@@ -91,6 +96,53 @@ $isCrmSection       = ! $isTmSection && ! $isAnalyticsSection && ! $isSettingsSe
         </div>
         <?php endif; ?>
 
+        <!-- 3. HR Management -->
+        <?php if ($canHrView || $canHrEss): ?>
+        <div>
+            <button type="button"
+                    class="glx-nav-item glx-nav-parent <?= $isHrSection ? 'active' : '' ?>"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#glxHrModuleSub"
+                    aria-expanded="<?= $isHrSection ? 'true' : 'false' ?>"
+                    title="HR Management">
+                <i data-lucide="id-card"></i>
+                <span class="glx-nav-text">HR Management</span>
+                <i data-lucide="chevron-right" class="glx-nav-chevron"></i>
+            </button>
+            <div class="collapse glx-nav-submenu <?= $isHrSection ? 'show' : '' ?>" id="glxHrModuleSub">
+                <?php if ($canHrEss): ?>
+                <a href="/hr/ess" class="glx-nav-subitem <?= str_starts_with($path, '/hr/ess') ? 'active' : '' ?>">Self-Service (ESS)</a>
+                <?php endif; ?>
+                <?php if ($canHrView): ?>
+                <a href="/hr/dashboard" class="glx-nav-subitem <?= ($path === '/hr' || $path === '/hr/dashboard') ? 'active' : '' ?>">HR Dashboard</a>
+                <a href="/hr/employees" class="glx-nav-subitem <?= str_starts_with($path, '/hr/employees') ? 'active' : '' ?>">Employees</a>
+                <a href="/hr/documents" class="glx-nav-subitem <?= str_starts_with($path, '/hr/documents') ? 'active' : '' ?>">Documents</a>
+                <a href="/hr/exit" class="glx-nav-subitem <?= str_starts_with($path, '/hr/exit') ? 'active' : '' ?>">Employee Exit</a>
+                <a href="/hr/onboarding" class="glx-nav-subitem <?= str_starts_with($path, '/hr/onboarding') ? 'active' : '' ?>">Onboarding</a>
+                <a href="/hr/probation" class="glx-nav-subitem <?= str_starts_with($path, '/hr/probation') ? 'active' : '' ?>">Probation</a>
+                <a href="/hr/attendance/daily" class="glx-nav-subitem <?= str_starts_with($path, '/hr/attendance/daily') ? 'active' : '' ?>">Daily Attendance</a>
+                <a href="/hr/attendance/monthly" class="glx-nav-subitem <?= str_starts_with($path, '/hr/attendance/monthly') ? 'active' : '' ?>">Monthly Matrix</a>
+                <a href="/hr/attendance/regularization" class="glx-nav-subitem <?= str_starts_with($path, '/hr/attendance/regularization') ? 'active' : '' ?>">Regularization</a>
+                <a href="/hr/attendance/shifts" class="glx-nav-subitem <?= str_starts_with($path, '/hr/attendance/shifts') ? 'active' : '' ?>">Shifts &amp; Allocation</a>
+                <a href="/hr/leave" class="glx-nav-subitem <?= $path === '/hr/leave' ? 'active' : '' ?>">Leave Requests</a>
+                <a href="/hr/leave/balances" class="glx-nav-subitem <?= str_starts_with($path, '/hr/leave/balances') ? 'active' : '' ?>">Leave Balances</a>
+                <?php endif; ?>
+                <?php if ($canHrEss): ?>
+                <a href="/hr/leave/calendar" class="glx-nav-subitem <?= str_starts_with($path, '/hr/leave/calendar') ? 'active' : '' ?>">Leave Calendar &amp; Comp-Off</a>
+                <a href="/hr/holidays" class="glx-nav-subitem <?= str_starts_with($path, '/hr/holidays') ? 'active' : '' ?>">Holidays</a>
+                <?php endif; ?>
+                <?php if ($canHrPayroll): ?>
+                <a href="/hr/payroll" class="glx-nav-subitem <?= $path === '/hr/payroll' ? 'active' : '' ?>">Payroll Runs</a>
+                <a href="/hr/payroll/components" class="glx-nav-subitem <?= str_starts_with($path, '/hr/payroll/components') ? 'active' : '' ?>">Salary Setup</a>
+                <a href="/hr/payroll/loans" class="glx-nav-subitem <?= str_starts_with($path, '/hr/payroll/loans') ? 'active' : '' ?>">Loans &amp; Advances</a>
+                <?php endif; ?>
+                <?php if ($canHrEss): ?>
+                <a href="/hr/payroll/payslips" class="glx-nav-subitem <?= str_starts_with($path, '/hr/payroll/payslips') ? 'active' : '' ?>">Payslips</a>
+                <?php endif; ?>
+            </div>
+        </div>
+        <?php endif; ?>
+
         <!-- 3. Analytics & Reports -->
         <div class="glx-nav-group-label mt-2">Analytics</div>
         <div>
@@ -108,6 +160,9 @@ $isCrmSection       = ! $isTmSection && ! $isAnalyticsSection && ! $isSettingsSe
                 <a href="/reports" class="glx-nav-subitem <?= str_starts_with($path, '/reports') ? 'active' : '' ?>">CRM Reports</a>
                 <?php if ($canTmReports): ?>
                 <a href="/tm/reports" class="glx-nav-subitem <?= str_starts_with($path, '/tm/reports') ? 'active' : '' ?>">Task &amp; Project Reports</a>
+                <?php endif; ?>
+                <?php if ($canHrView): ?>
+                <a href="/hr/reports" class="glx-nav-subitem <?= str_starts_with($path, '/hr/reports') ? 'active' : '' ?>">HR Reports</a>
                 <?php endif; ?>
             </div>
         </div>
@@ -145,6 +200,11 @@ $isCrmSection       = ! $isTmSection && ! $isAnalyticsSection && ! $isSettingsSe
                 <?php endif; ?>
                 <?php if ($canTmSet): ?>
                 <a href="/tm/settings" class="glx-nav-subitem <?= str_starts_with($path, '/tm/settings') ? 'active' : '' ?>">Task Mgmt Settings</a>
+                <?php endif; ?>
+                <?php if ($canHrConf): ?>
+                <a href="/hr/masters" class="glx-nav-subitem <?= str_starts_with($path, '/hr/masters') ? 'active' : '' ?>">HR Masters</a>
+                <a href="/hr/onboarding/templates" class="glx-nav-subitem <?= str_starts_with($path, '/hr/onboarding/templates') ? 'active' : '' ?>">Onboarding Templates</a>
+                <a href="/hr/settings" class="glx-nav-subitem <?= str_starts_with($path, '/hr/settings') ? 'active' : '' ?>">HR Settings &amp; Import</a>
                 <?php endif; ?>
                 <a href="/tm/templates" class="glx-nav-subitem <?= str_starts_with($path, '/tm/templates') ? 'active' : '' ?>">Templates</a>
                 <?php if ($canTmAuto): ?>

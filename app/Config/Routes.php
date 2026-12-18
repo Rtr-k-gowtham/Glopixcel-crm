@@ -323,4 +323,89 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
     $routes->get('tm/settings', 'TaskManagement\ApprovalsController::settings', ['filter' => 'crm.perm:tm.settings']);
     $routes->post('tm/settings', 'TaskManagement\ApprovalsController::saveSettings', ['filter' => 'crm.perm:tm.settings']);
     $routes->get('tm/archive', 'TaskManagement\ApprovalsController::archive', ['filter' => 'crm.perm:tm.archive']);
+
+    // =========================================================================
+    // Enterprise Human Resource Management (HRM) Module
+    // =========================================================================
+    $routes->get('hr', 'Hrm\DashboardController::index', ['filter' => 'crm.perm:hr.view']);
+    $routes->get('hr/dashboard', 'Hrm\DashboardController::index', ['filter' => 'crm.perm:hr.view']);
+
+    // Employees & Masters & Exit
+    $routes->get('hr/employees', 'Hrm\EmployeesController::index', ['filter' => 'crm.perm:hr.view']);
+    $routes->get('hr/employees/new', 'Hrm\EmployeesController::createForm', ['filter' => 'crm.perm:hr.create']);
+    $routes->post('hr/employees', 'Hrm\EmployeesController::create', ['filter' => 'crm.perm:hr.create']);
+    $routes->get('hr/employees/(:num)', 'Hrm\EmployeesController::show/$1', ['filter' => 'crm.perm:hr.view']);
+    $routes->patch('hr/employees/(:num)', 'Hrm\EmployeesController::update/$1', ['filter' => 'crm.perm:hr.edit']);
+    $routes->post('hr/employees/(:num)/archive', 'Hrm\EmployeesController::archive/$1', ['filter' => 'crm.perm:hr.archive']);
+    $routes->get('hr/documents', 'Hrm\EmployeesController::documents', ['filter' => 'crm.perm:hr.view']);
+    $routes->post('hr/employees/(:num)/documents', 'Hrm\EmployeesController::uploadDocument/$1', ['filter' => 'crm.perm:hr.edit']);
+    $routes->get('hr/documents/(:num)/download', 'Hrm\EmployeesController::downloadDocument/$1', ['filter' => 'crm.perm:hr.ess']);
+    $routes->post('hr/documents/(:num)/verify', 'Hrm\EmployeesController::verifyDocument/$1', ['filter' => 'crm.perm:hr.approve']);
+    $routes->get('hr/masters', 'Hrm\EmployeesController::masters', ['filter' => 'crm.perm:hr.configure']);
+    $routes->post('hr/masters', 'Hrm\EmployeesController::saveMaster', ['filter' => 'crm.perm:hr.configure']);
+    $routes->get('hr/exit', 'Hrm\EmployeesController::exits', ['filter' => 'crm.perm:hr.view']);
+    $routes->post('hr/exit', 'Hrm\EmployeesController::initiateExit', ['filter' => 'crm.perm:hr.edit']);
+    $routes->post('hr/exit/(:num)/approve', 'Hrm\EmployeesController::approveExit/$1', ['filter' => 'crm.perm:hr.approve']);
+
+    // Onboarding & Probation
+    $routes->get('hr/onboarding', 'Hrm\OnboardingController::index', ['filter' => 'crm.perm:hr.view']);
+    $routes->post('hr/onboarding/start', 'Hrm\OnboardingController::start', ['filter' => 'crm.perm:hr.create']);
+    $routes->get('hr/onboarding/templates', 'Hrm\OnboardingController::templates', ['filter' => 'crm.perm:hr.configure']);
+    $routes->post('hr/onboarding/templates', 'Hrm\OnboardingController::createTemplate', ['filter' => 'crm.perm:hr.configure']);
+    $routes->get('hr/onboarding/tasks', 'Hrm\OnboardingController::tasks', ['filter' => 'crm.perm:hr.view']);
+    $routes->post('hr/onboarding/tasks/(:num)/complete', 'Hrm\OnboardingController::completeTask/$1', ['filter' => 'crm.perm:hr.edit']);
+    $routes->get('hr/probation', 'Hrm\OnboardingController::probation', ['filter' => 'crm.perm:hr.view']);
+    $routes->post('hr/probation/(:num)/decide', 'Hrm\OnboardingController::decideProbation/$1', ['filter' => 'crm.perm:hr.approve']);
+
+    // Attendance & Shifts
+    $routes->get('hr/attendance/daily', 'Hrm\AttendanceController::daily', ['filter' => 'crm.perm:hr.view']);
+    $routes->get('hr/attendance/monthly', 'Hrm\AttendanceController::monthly', ['filter' => 'crm.perm:hr.view']);
+    $routes->post('hr/attendance/check-in', 'Hrm\AttendanceController::checkIn', ['filter' => 'crm.perm:hr.ess']);
+    $routes->post('hr/attendance/check-out', 'Hrm\AttendanceController::checkOut', ['filter' => 'crm.perm:hr.ess']);
+    $routes->post('hr/attendance/manual', 'Hrm\AttendanceController::manualSave', ['filter' => 'crm.perm:hr.edit']);
+    $routes->get('hr/attendance/regularization', 'Hrm\AttendanceController::regularization', ['filter' => 'crm.perm:hr.view']);
+    $routes->post('hr/attendance/regularization', 'Hrm\AttendanceController::submitRegularization', ['filter' => 'crm.perm:hr.ess']);
+    $routes->post('hr/attendance/regularization/(:num)/decide', 'Hrm\AttendanceController::decideRegularization/$1', ['filter' => 'crm.perm:hr.approve']);
+    $routes->get('hr/attendance/shifts', 'Hrm\AttendanceController::shifts', ['filter' => 'crm.perm:hr.view']);
+    $routes->post('hr/attendance/shifts', 'Hrm\AttendanceController::saveShift', ['filter' => 'crm.perm:hr.configure']);
+    $routes->post('hr/attendance/shift-allocation', 'Hrm\AttendanceController::assignShift', ['filter' => 'crm.perm:hr.edit']);
+
+    // Leave & Holidays
+    $routes->get('hr/leave', 'Hrm\LeaveController::index', ['filter' => 'crm.perm:hr.view']);
+    $routes->get('hr/leave/requests', 'Hrm\LeaveController::index', ['filter' => 'crm.perm:hr.view']);
+    $routes->post('hr/leave/apply', 'Hrm\LeaveController::apply', ['filter' => 'crm.perm:hr.ess']);
+    $routes->post('hr/leave/(:num)/decide', 'Hrm\LeaveController::decide/$1', ['filter' => 'crm.perm:hr.approve']);
+    $routes->get('hr/leave/balances', 'Hrm\LeaveController::balances', ['filter' => 'crm.perm:hr.view']);
+    $routes->post('hr/leave/types', 'Hrm\LeaveController::saveLeaveType', ['filter' => 'crm.perm:hr.configure']);
+    $routes->get('hr/leave/calendar', 'Hrm\LeaveController::calendar', ['filter' => 'crm.perm:hr.ess']);
+    $routes->post('hr/leave/comp-off', 'Hrm\LeaveController::requestCompOff', ['filter' => 'crm.perm:hr.ess']);
+    $routes->get('hr/holidays', 'Hrm\LeaveController::holidays', ['filter' => 'crm.perm:hr.ess']);
+    $routes->post('hr/holidays', 'Hrm\LeaveController::createHoliday', ['filter' => 'crm.perm:hr.configure']);
+    $routes->post('hr/holidays/copy', 'Hrm\LeaveController::copyHolidays', ['filter' => 'crm.perm:hr.configure']);
+
+    // Payroll & Payslips & Loans
+    $routes->get('hr/payroll', 'Hrm\PayrollController::index', ['filter' => 'crm.perm:hr.payroll_process']);
+    $routes->get('hr/payroll/components', 'Hrm\PayrollController::components', ['filter' => 'crm.perm:hr.statutory_manage']);
+    $routes->post('hr/payroll/components', 'Hrm\PayrollController::saveComponent', ['filter' => 'crm.perm:hr.statutory_manage']);
+    $routes->post('hr/payroll/assign-salary', 'Hrm\PayrollController::assignSalary', ['filter' => 'crm.perm:hr.salary_view']);
+    $routes->post('hr/payroll/process', 'Hrm\PayrollController::process', ['filter' => 'crm.perm:hr.payroll_process']);
+    $routes->get('hr/payroll/runs/(:num)', 'Hrm\PayrollController::showRun/$1', ['filter' => 'crm.perm:hr.payroll_process']);
+    $routes->post('hr/payroll/items/(:num)/adjust', 'Hrm\PayrollController::adjustItem/$1', ['filter' => 'crm.perm:hr.payroll_process']);
+    $routes->post('hr/payroll/runs/(:num)/approve', 'Hrm\PayrollController::approveRun/$1', ['filter' => 'crm.perm:hr.approve']);
+    $routes->post('hr/payroll/runs/(:num)/finalize', 'Hrm\PayrollController::finalizeRun/$1', ['filter' => 'crm.perm:hr.payroll_finalize']);
+    $routes->post('hr/payroll/runs/(:num)/pay', 'Hrm\PayrollController::payRun/$1', ['filter' => 'crm.perm:hr.payroll_finalize']);
+    $routes->get('hr/payroll/payslips', 'Hrm\PayrollController::payslips', ['filter' => 'crm.perm:hr.ess']);
+    $routes->get('hr/payroll/payslips/(:num)/pdf', 'Hrm\PayrollController::downloadPayslip/$1', ['filter' => 'crm.perm:hr.ess']);
+    $routes->get('hr/payroll/loans', 'Hrm\PayrollController::loans', ['filter' => 'crm.perm:hr.payroll_process']);
+    $routes->post('hr/payroll/loans', 'Hrm\PayrollController::saveLoan', ['filter' => 'crm.perm:hr.payroll_process']);
+
+    // Employee Self-Service, HR Reports, Settings & Bulk Import
+    $routes->get('hr/ess', 'Hrm\EssController::index', ['filter' => 'crm.perm:hr.ess']);
+    $routes->post('hr/ess/correction', 'Hrm\EssController::requestProfileCorrection', ['filter' => 'crm.perm:hr.ess']);
+    $routes->get('hr/reports', 'Hrm\DashboardController::reports', ['filter' => 'crm.perm:hr.view']);
+    $routes->get('hr/reports/export', 'Hrm\DashboardController::exportReport', ['filter' => 'crm.perm:hr.export']);
+    $routes->get('hr/settings', 'Hrm\DashboardController::settings', ['filter' => 'crm.perm:hr.configure']);
+    $routes->post('hr/settings', 'Hrm\DashboardController::saveSettings', ['filter' => 'crm.perm:hr.configure']);
+    $routes->post('hr/import/preview', 'Hrm\DashboardController::importPreview', ['filter' => 'crm.perm:hr.import']);
+    $routes->post('hr/import/confirm', 'Hrm\DashboardController::importConfirm', ['filter' => 'crm.perm:hr.import']);
 });
