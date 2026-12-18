@@ -259,11 +259,37 @@ textarea.form-control {
 .select2-container--bootstrap-5 .select2-dropdown .select2-results__option--selected {
     background-color: var(--glx-primary-light) !important;
     color: var(--glx-primary) !important;
+    font-weight: 500;
 }
 
 .select2-container--bootstrap-5 .select2-dropdown .select2-results__option--highlighted {
     background-color: var(--glx-primary) !important;
     color: #FFFFFF !important;
+}
+
+.select2-container--open {
+    z-index: 1082 !important;
+}
+
+.select2-container--bootstrap-5 .select2-dropdown {
+    z-index: 1082 !important;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.10) !important;
+}
+
+select.form-select-sm + .select2-container--bootstrap-5 .select2-selection {
+    min-height: 30px !important;
+    height: 30px !important;
+    padding: 2px 28px 2px 8px !important;
+    font-size: 12px !important;
+}
+
+select.form-select-sm + .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+    line-height: 24px !important;
+}
+
+.input-group > .select2-container--bootstrap-5 {
+    flex: 1 1 auto !important;
+    width: 1% !important;
 }
 
 /* Compact Enterprise Tables */

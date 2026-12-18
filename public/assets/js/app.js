@@ -227,6 +227,96 @@
             scope.querySelectorAll('input[type="time"], .glx-timepicker').forEach(el => attachPicker(el, 'time'));
         },
 
+        // Initialize Select2 globally across all standard select dropdowns
+        initSelects: function (root) {
+            if (!window.jQuery || !window.jQuery.fn || !window.jQuery.fn.select2) return;
+            const $jq = window.jQuery;
+            const scope = root && root.querySelectorAll ? root : document;
+            const selector = 'select.form-select, select.glx-select2';
+            const valueDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+
+            const attachSelect = function (el) {
+                if (!el || el.tagName !== 'SELECT') return;
+                if (el.dataset.glxSelectInit === '1' || el.dataset.noSelect2 === '1') return;
+                if (el.classList.contains('select2-hidden-accessible') || el.classList.contains('si-dest-select')) return;
+                if (el.closest('.flatpickr-calendar, .dataTables_wrapper, .dt-container, .fc')) return;
+
+                const $el = $jq(el);
+                if ($el.data('select2')) {
+                    el.dataset.glxSelectInit = '1';
+                    return;
+                }
+                el.dataset.glxSelectInit = '1';
+
+                const parentModal = $el.closest('.modal, .offcanvas');
+                const allowClearAttr = $el.data('allow-clear') === true || $el.data('allow-clear') === 'true';
+                const firstEmptyOpt = el.querySelector('option[value=""]');
+                const placeholder = $el.data('placeholder') || (firstEmptyOpt ? (firstEmptyOpt.textContent || 'Select...').trim() : 'Select...');
+
+                $el.select2({
+                    theme: 'bootstrap-5',
+                    width: '100%',
+                    allowClear: allowClearAttr && !!firstEmptyOpt,
+                    placeholder: placeholder,
+                    dropdownParent: parentModal.length ? parentModal : undefined,
+                    templateResult: function (data) {
+                        if (data.element && (data.element.hidden || data.element.style.display === 'none')) {
+                            return null;
+                        }
+                        return data.text;
+                    }
+                });
+
+                // Keep Select2 display synced when scripts set el.value = '...' or $(el).val('...')
+                if (valueDesc && valueDesc.get && valueDesc.set && !el.dataset.glxValHook) {
+                    el.dataset.glxValHook = '1';
+                    let syncing = false;
+                    Object.defineProperty(el, 'value', {
+                        configurable: true,
+                        get: function () {
+                            return valueDesc.get.call(this);
+                        },
+                        set: function (v) {
+                            valueDesc.set.call(this, v);
+                            if (!syncing) {
+                                syncing = true;
+                                try {
+                                    $el.trigger('change.select2');
+                                } finally {
+                                    syncing = false;
+                                }
+                            }
+                        }
+                    });
+                }
+
+                // Refresh Select2 if options are dynamically replaced (e.g., AJAX cascading dropdowns)
+                if (window.MutationObserver && !el.dataset.glxOptObs) {
+                    el.dataset.glxOptObs = '1';
+                    const optObs = new MutationObserver(function () {
+                        $el.trigger('change.select2');
+                    });
+                    optObs.observe(el, { childList: true });
+                }
+
+                if (el.form && el.form.dataset.glxS2Reset !== '1') {
+                    el.form.dataset.glxS2Reset = '1';
+                    el.form.addEventListener('reset', function () {
+                        requestAnimationFrame(function () {
+                            el.form.querySelectorAll('select[data-glx-select-init="1"]').forEach(function (sel) {
+                                $jq(sel).trigger('change.select2');
+                            });
+                        });
+                    });
+                }
+            };
+
+            if (scope.matches && scope.matches(selector)) {
+                attachSelect(scope);
+            }
+            scope.querySelectorAll(selector).forEach(attachSelect);
+        },
+
         refreshIcons: function () {
             if (window.lucide) {
                 window.lucide.createIcons();
@@ -359,41 +449,34 @@
             });
         }
 
-        // Initialize Select2 globally where marked
-        if ($ && $.fn.select2) {
-            $('.glx-select2').each(function () {
-                const $el = $(this);
-                const parentModal = $el.closest('.modal, .offcanvas');
-                $el.select2({
-                    theme: 'bootstrap-5',
-                    width: '100%',
-                    allowClear: $el.data('allow-clear') === true || $el.data('allow-clear') === 'true',
-                    placeholder: $el.data('placeholder') || 'Select...',
-                    dropdownParent: parentModal.length ? parentModal : undefined
-                });
-            });
+        // Initialize Select2 globally across all dropdowns and dynamically added nodes
+        if (window.Glopixcel && window.Glopixcel.initSelects) {
+            window.Glopixcel.initSelects(document);
         }
 
         // Initialize Flatpickr globally across all date/datetime/time inputs (and dynamically added nodes)
         if (window.Glopixcel && window.Glopixcel.initPickers) {
             window.Glopixcel.initPickers(document);
             document.addEventListener('focusin', function (e) {
-                if (e.target && e.target.closest && e.target.closest('.flatpickr-calendar')) {
+                if (e.target && e.target.closest && e.target.closest('.flatpickr-calendar, .select2-container')) {
                     e.stopImmediatePropagation();
                 }
             }, true);
-            if (window.MutationObserver && document.body) {
-                const fpObs = new MutationObserver(function (mutations) {
-                    mutations.forEach(function (m) {
-                        m.addedNodes.forEach(function (node) {
-                            if (node && node.nodeType === 1) {
-                                window.Glopixcel.initPickers(node);
-                            }
-                        });
+        }
+
+        if (window.MutationObserver && document.body && window.Glopixcel) {
+            const uiObs = new MutationObserver(function (mutations) {
+                mutations.forEach(function (m) {
+                    m.addedNodes.forEach(function (node) {
+                        if (node && node.nodeType === 1) {
+                            if (node.closest && (node.closest('.flatpickr-calendar') || node.closest('.select2-container'))) return;
+                            if (window.Glopixcel.initPickers) window.Glopixcel.initPickers(node);
+                            if (window.Glopixcel.initSelects) window.Glopixcel.initSelects(node);
+                        }
                     });
                 });
-                fpObs.observe(document.body, { childList: true, subtree: true });
-            }
+            });
+            uiObs.observe(document.body, { childList: true, subtree: true });
         }
 
         // Auto-apply data-label attributes for responsive mobile card tables

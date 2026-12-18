@@ -60,12 +60,12 @@ window.GlopixcelTM = (function () {
             $('#tmQuickMilestoneId option').each(function () {
                 const optProj = $(this).data('project');
                 if (!optProj || !pid || String(optProj) === String(pid)) {
-                    $(this).show();
+                    $(this).prop('disabled', false).show();
                 } else {
-                    $(this).hide();
+                    $(this).prop('disabled', true).hide();
                 }
             });
-            $('#tmQuickMilestoneId').val('');
+            $('#tmQuickMilestoneId').val('').trigger('change.select2');
         });
 
         // Suggest Best Employee
