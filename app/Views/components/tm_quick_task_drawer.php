@@ -4,7 +4,8 @@ $tmTenantId = crm_current_tenant_id();
 $tmProjRows = $tmDb->table('tm_projects')->select('id, project_code, name')->where('tenant_id', $tmTenantId)->where('deleted_at', null)->where('status !=', 'Archived')->orderBy('name', 'ASC')->get()->getResultArray();
 $tmMlsRows  = $tmDb->table('tm_milestones')->select('id, project_id, milestone_code, name')->where('tenant_id', $tmTenantId)->where('deleted_at', null)->orderBy('sort_order', 'ASC')->get()->getResultArray();
 $tmDeptRows = $tmDb->table('tm_departments')->select('id, name')->where('tenant_id', $tmTenantId)->where('status', 'Active')->orderBy('name', 'ASC')->get()->getResultArray();
-$tmEmpRows  = $tmDb->table('users')->select('id, full_name, username')->where('tenant_id', $tmTenantId)->where('active', 1)->orderBy('full_name', 'ASC')->get()->getResultArray();
+$tmEmpRows    = $tmDb->table('users')->select('id, full_name, username')->where('tenant_id', $tmTenantId)->where('active', 1)->orderBy('full_name', 'ASC')->get()->getResultArray();
+$tmClientRows = $tmDb->table('clients')->select('id, client_code, company_name')->where('tenant_id', $tmTenantId)->where('deleted_at', null)->where('status', 'Active')->orderBy('company_name', 'ASC')->get()->getResultArray();
 ?>
 <div class="offcanvas offcanvas-end" tabindex="-1" id="tmQuickTaskDrawer" style="width:460px;">
     <div class="offcanvas-header py-2 px-3 border-bottom">
@@ -35,6 +36,7 @@ $tmEmpRows  = $tmDb->table('users')->select('id, full_name, username')->where('t
                         <option value="Department Task">Department Task</option>
                         <option value="Personal Task">Personal Task</option>
                         <option value="CRM Lead Task">CRM Lead Task</option>
+                        <option value="Client Task">Client Task</option>
                     </select>
                 </div>
                 <div class="col-6">
@@ -91,6 +93,16 @@ $tmEmpRows  = $tmDb->table('users')->select('id, full_name, username')->where('t
                         <?php endforeach; ?>
                     </select>
                 </div>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label">Client (Optional — from Client Master)</label>
+                <select id="tmQuickClientId" class="form-select" onchange="const ct=document.getElementById('tmQuickCrmType'), ci=document.getElementById('tmQuickCrmId'); if(this.value){ct.value='client'; ci.value=this.value;}else if(ct.value==='client'){ct.value=''; ci.value='';}">
+                    <option value="">-- No Client Linked --</option>
+                    <?php foreach ($tmClientRows as $cl): ?>
+                        <option value="<?= (int) $cl['id'] ?>"><?= esc($cl['client_code'] . ' — ' . $cl['company_name']) ?></option>
+                    <?php endforeach; ?>
+                </select>
             </div>
 
             <div id="tmRecommendBox" class="alert alert-light border p-2 mb-2 d-none" style="font-size:11px;"></div>

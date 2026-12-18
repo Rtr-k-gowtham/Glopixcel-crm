@@ -138,7 +138,7 @@ class ProjectService
         }
 
         $fields = [
-            'name', 'description', 'project_type', 'customer_name', 'company_id',
+            'name', 'description', 'project_type', 'client_id', 'customer_name', 'company_id',
             'branch_id', 'department_id', 'manager_id', 'start_date', 'expected_end_date',
             'actual_end_date', 'estimated_hours', 'budget', 'priority', 'status',
             'billing_type', 'tags_text', 'is_template',
@@ -147,6 +147,12 @@ class ProjectService
         foreach ($fields as $f) {
             if (array_key_exists($f, $data)) {
                 $update[$f] = $data[$f] === '' ? null : $data[$f];
+            }
+        }
+        if (! empty($update['client_id']) && empty(trim((string) ($update['customer_name'] ?? '')))) {
+            $clRow = Database::connect()->table('clients')->select('company_name')->where('id', (int) $update['client_id'])->get()->getRowArray();
+            if ($clRow) {
+                $update['customer_name'] = $clRow['company_name'];
             }
         }
         $this->projects->update($projectId, $update);
@@ -225,11 +231,12 @@ class ProjectService
     {
         $db = Database::connect();
         $project = $db->table('tm_projects p')
-            ->select('p.*, u.full_name as manager_name, d.name as department_name, c.name as company_name, b.name as branch_name')
+            ->select('p.*, u.full_name as manager_name, d.name as department_name, c.name as company_name, b.name as branch_name, cl.company_name as client_name, cl.client_code')
             ->join('users u', 'u.id = p.manager_id', 'left')
             ->join('tm_departments d', 'd.id = p.department_id', 'left')
             ->join('tm_companies c', 'c.id = p.company_id', 'left')
             ->join('tm_branches b', 'b.id = p.branch_id', 'left')
+            ->join('clients cl', 'cl.id = p.client_id', 'left')
             ->where('p.tenant_id', $tenantId)
             ->where('p.id', $projectId)
             ->where('p.deleted_at', null)

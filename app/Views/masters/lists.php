@@ -24,6 +24,9 @@
     <li class="nav-item" role="presentation">
         <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabLmLocations" type="button">States &amp; Districts (<?= count($districts) ?>)</button>
     </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabLmClients" type="button">Clients (<?= count($clients ?? []) ?>)</button>
+    </li>
 </ul>
 
 <div class="tab-content">
@@ -101,6 +104,39 @@
                                 <td><?= esc($d['name']) ?></td>
                             </tr>
                         <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clients -->
+    <div class="tab-pane fade" id="tabLmClients">
+        <div class="glx-card">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <h6 class="mb-0 fw-semibold">Clients Master</h6>
+                    <input type="text" id="lmClientSearch" class="form-control form-control-sm" style="width:220px;" placeholder="Filter clients...">
+                </div>
+                <a href="/clients" class="btn btn-primary btn-sm"><i data-lucide="external-link"></i> Manage Clients</a>
+            </div>
+            <div class="glx-table-wrap">
+                <table class="table table-hover align-middle glx-mobile-cards">
+                    <thead><tr><th>Code</th><th>Company</th><th>Contact</th><th>Location</th><th>GSTIN</th><th>Status</th><th class="text-end">View</th></tr></thead>
+                    <tbody id="lmClientsBody">
+                        <?php if (empty($clients)): ?>
+                            <tr><td colspan="7" class="text-center glx-helper-text py-3">No clients yet. <a href="/clients">Add a Client in Client Master</a>.</td></tr>
+                        <?php else: foreach ($clients as $cl): ?>
+                            <tr data-cl-q="<?= esc(strtolower(trim(($cl['client_code'] ?? '') . ' ' . ($cl['company_name'] ?? '') . ' ' . ($cl['contact_person'] ?? '') . ' ' . ($cl['phone_number'] ?? '') . ' ' . ($cl['gstin'] ?? '')))) ?>">
+                                <td class="fw-semibold"><a href="/clients/view/<?= (int) $cl['id'] ?>"><?= esc($cl['client_code']) ?></a></td>
+                                <td><strong><?= esc($cl['company_name']) ?></strong><?php if (! empty($cl['industry'])): ?><div class="glx-helper-text"><?= esc($cl['industry']) ?></div><?php endif; ?></td>
+                                <td><?= esc($cl['contact_person'] ?: '-') ?><?php if (! empty($cl['phone_number'])): ?><div class="glx-helper-text"><?= esc($cl['phone_number']) ?></div><?php endif; ?></td>
+                                <td><?= esc(trim(($cl['district_name'] ?? '') . (! empty($cl['state_name']) ? ', ' . $cl['state_name'] : ''), ', ') ?: '-') ?></td>
+                                <td><?= esc($cl['gstin'] ?: '-') ?></td>
+                                <td><span class="glx-badge <?= ($cl['status'] ?? 'Active') === 'Active' ? 'glx-badge-success' : 'glx-badge-neutral' ?>"><?= esc($cl['status'] ?? 'Active') ?></span></td>
+                                <td class="text-end"><a href="/clients/view/<?= (int) $cl['id'] ?>" class="btn btn-outline-secondary btn-xs">Open</a></td>
+                            </tr>
+                        <?php endforeach; endif; ?>
                     </tbody>
                 </table>
             </div>
@@ -249,6 +285,12 @@ function filterDistricts() {
 }
 document.getElementById('lmStateFilter').addEventListener('change', filterDistricts);
 document.getElementById('lmDistSearch').addEventListener('input', filterDistricts);
+document.getElementById('lmClientSearch')?.addEventListener('input', function () {
+    const q = this.value.trim().toLowerCase();
+    document.querySelectorAll('#lmClientsBody tr[data-cl-q]').forEach(tr => {
+        tr.style.display = (!q || tr.dataset.clQ.includes(q)) ? '' : 'none';
+    });
+});
 
 refreshAllLm();
 </script>

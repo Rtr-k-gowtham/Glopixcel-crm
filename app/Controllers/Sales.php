@@ -26,6 +26,7 @@ class Sales extends BaseController
         $products = $db->table('products')->where('is_active', 1)->orderBy('name', 'ASC')->get()->getResultArray();
         $users    = $db->table('users')->select('id, full_name, username')->where('deleted_at', null)->orderBy('full_name', 'ASC')->get()->getResultArray();
         $leads    = $db->table('leads')->select('id, lead_code, company_name, contact_person, phone_number, email, product_id')->where('deleted_at', null)->orderBy('id', 'DESC')->limit(200)->get()->getResultArray();
+        $clients  = $db->table('clients')->select('id, client_code, company_name, contact_person, phone_number, email, source_lead_id')->where('tenant_id', crm_current_tenant_id())->where('deleted_at', null)->where('status', 'Active')->orderBy('company_name', 'ASC')->get()->getResultArray();
 
         return view('sales/index', [
             'title'       => 'Sales Orders & Billing',
@@ -35,6 +36,7 @@ class Sales extends BaseController
             'products'    => $products,
             'users'       => $users,
             'leads'       => $leads,
+            'clients'     => $clients,
         ]);
     }
 

@@ -141,6 +141,12 @@
                         </select>
                     </div>
                     <div class="col-md-4">
+                        <label class="form-label">District</label>
+                        <select name="district_id" id="clDistrict" class="form-select">
+                            <option value="">-- Select District --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
                         <label class="form-label">Owner</label>
                         <select name="owner_id" id="clOwner" class="form-select">
                             <?php $uid = (int) auth('session')->id(); foreach ($users as $u): ?>
@@ -186,12 +192,21 @@ function openClientModal(row = null) {
     document.getElementById('clGstin').value    = row?.gstin || '';
     document.getElementById('clIndustry').value = row?.industry || '';
     document.getElementById('clState').value    = row?.state_id || '';
+    if (window.Glopixcel?.loadDistricts) {
+        Glopixcel.loadDistricts(row?.state_id || '', document.getElementById('clDistrict'), row?.district_id || '');
+    }
     document.getElementById('clOwner').value    = row?.owner_id || '<?= (int) auth('session')->id() ?>';
     document.getElementById('clAddress').value  = row?.billing_address || '';
     document.getElementById('clStatus').value   = row?.status || 'Active';
     document.getElementById('clNotes').value    = row?.notes || '';
     bootstrap.Modal.getOrCreateInstance(document.getElementById('clientModal')).show();
 }
+
+document.getElementById('clState')?.addEventListener('change', function () {
+    if (window.Glopixcel?.loadDistricts) {
+        Glopixcel.loadDistricts(this.value, document.getElementById('clDistrict'));
+    }
+});
 
 document.getElementById('clientForm').addEventListener('submit', async function (e) {
     e.preventDefault();
@@ -207,13 +222,14 @@ document.getElementById('clientForm').addEventListener('submit', async function 
             body: data
         });
         if (!json.success) {
-            alert(json.message || 'Save failed.');
+            Glopixcel.toast(json.message || 'Save failed.', 'error');
             btn.disabled = false;
             return;
         }
-        window.location.reload();
+        Glopixcel.toast(json.message || 'Client saved.', 'success');
+        setTimeout(() => window.location.reload(), 300);
     } catch (err) {
-        alert('Network error saving client.');
+        Glopixcel.toast('Network error saving client.', 'error');
         btn.disabled = false;
     }
 });
@@ -222,10 +238,11 @@ async function deleteClient(id) {
     if (!confirm('Delete this client?')) return;
     const json = await Glopixcel.callJson('/api/clients/' + id, { method: 'DELETE' });
     if (!json.success) {
-        alert(json.message || 'Failed to delete client.');
+        Glopixcel.toast(json.message || 'Failed to delete client.', 'error');
         return;
     }
-    window.location.reload();
+    Glopixcel.toast('Client deleted.', 'success');
+    setTimeout(() => window.location.reload(), 300);
 }
 </script>
 <?= $this->endSection() ?>

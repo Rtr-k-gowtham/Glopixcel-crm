@@ -89,7 +89,23 @@
             <form id="newSalesOrderForm">
                 <div class="modal-body">
                     <div class="row g-2">
-                        <div class="col-12">
+                        <div class="col-md-6">
+                            <label class="form-label">Link Client (from Client Master)</label>
+                            <select id="soClientSelect" class="form-select">
+                                <option value="">-- Select Client --</option>
+                                <?php foreach ($clients ?? [] as $cl): ?>
+                                    <option value="<?= (int) $cl['id'] ?>"
+                                        data-company="<?= esc($cl['company_name']) ?>"
+                                        data-contact="<?= esc($cl['contact_person'] ?? '') ?>"
+                                        data-phone="<?= esc($cl['phone_number'] ?? '') ?>"
+                                        data-email="<?= esc($cl['email'] ?? '') ?>"
+                                        data-lead="<?= (int) ($cl['source_lead_id'] ?? 0) ?>">
+                                        <?= esc($cl['client_code'] . ' — ' . $cl['company_name']) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
                             <label class="form-label">Link Existing Lead (Optional)</label>
                             <select name="lead_id" id="soLeadSelect" class="form-select">
                                 <option value="">-- Standalone / Walk-in Customer --</option>
@@ -178,6 +194,18 @@
 
 <?= $this->section('scripts') ?>
 <script>
+document.getElementById('soClientSelect')?.addEventListener('change', function () {
+    const opt = this.options[this.selectedIndex];
+    if (!opt || !opt.value) return;
+    document.getElementById('soCompany').value = opt.dataset.company || '';
+    document.getElementById('soContact').value = opt.dataset.contact || '';
+    document.getElementById('soPhone').value   = opt.dataset.phone || '';
+    document.getElementById('soEmail').value   = opt.dataset.email || '';
+    if (opt.dataset.lead && opt.dataset.lead !== '0') {
+        document.getElementById('soLeadSelect').value = opt.dataset.lead;
+    }
+});
+
 document.getElementById('soLeadSelect')?.addEventListener('change', function () {
     const opt = this.options[this.selectedIndex];
     if (!opt || !opt.value) return;

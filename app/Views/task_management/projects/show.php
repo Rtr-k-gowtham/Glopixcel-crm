@@ -51,6 +51,7 @@
                 <div class="col-md-4">
                     <div class="p-3 border rounded bg-light-subtle">
                         <h3 class="glx-section-title mb-2">Project Summary</h3>
+                        <div class="glx-kv-row"><span class="glx-kv-label">Client</span><span class="glx-kv-value"><?php if (! empty($p['client_id'])): ?><a href="/clients/view/<?= (int) $p['client_id'] ?>"><?= esc(($p['client_code'] ?? '') . ' — ' . ($p['client_name'] ?? $p['customer_name'] ?? 'Client')) ?></a><?php else: ?><?= esc($p['customer_name'] ?: '-') ?><?php endif; ?></span></div>
                         <div class="glx-kv-row"><span class="glx-kv-label">Start Date</span><span class="glx-kv-value"><?= esc($p['start_date'] ?: '-') ?></span></div>
                         <div class="glx-kv-row"><span class="glx-kv-label">Target Completion</span><span class="glx-kv-value"><?= esc($p['expected_end_date'] ?: '-') ?></span></div>
                         <div class="glx-kv-row"><span class="glx-kv-label">Estimated Hours</span><span class="glx-kv-value"><?= esc((string) $p['estimated_hours']) ?>h</span></div>
@@ -164,6 +165,15 @@
         <div class="tab-pane fade" id="prjSettings">
             <form id="prjSettingsForm" class="row g-2" style="max-width:650px;">
                 <div class="col-md-6"><label class="form-label">Project Name</label><input type="text" name="name" class="form-control" value="<?= esc($p['name']) ?>"></div>
+                <div class="col-md-6">
+                    <label class="form-label">Client (from Client Master)</label>
+                    <select name="client_id" class="form-select">
+                        <option value="">-- None / Internal --</option>
+                        <?php foreach ($clients ?? [] as $cl): ?>
+                            <option value="<?= (int) $cl['id'] ?>" <?= (int) ($p['client_id'] ?? 0) === (int) $cl['id'] ? 'selected' : '' ?>><?= esc($cl['client_code'] . ' — ' . $cl['company_name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
                 <div class="col-md-3">
                     <label class="form-label">Status</label>
                     <select name="status" class="form-select">

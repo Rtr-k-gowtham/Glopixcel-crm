@@ -242,15 +242,35 @@ $currUid   = (int) (auth('session')->id() ?? 0);
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form id="newDealForm">
+                <input type="hidden" name="converted_client_id" id="dlConvertedClientId">
+                <input type="hidden" name="lead_id" id="dlSourceLeadId">
                 <div class="modal-body">
+                    <div class="mb-2">
+                        <label class="form-label">Client (Optional — from Client Master)</label>
+                        <select id="dlClientSelect" class="form-select">
+                            <option value="">-- New / Standalone Deal --</option>
+                            <?php foreach ($clients ?? [] as $cl): ?>
+                                <option value="<?= (int) $cl['id'] ?>"
+                                    data-company="<?= esc($cl['company_name']) ?>"
+                                    data-contact="<?= esc($cl['contact_person'] ?? '') ?>"
+                                    data-phone="<?= esc($cl['phone_number'] ?? '') ?>"
+                                    data-email="<?= esc($cl['email'] ?? '') ?>"
+                                    data-state="<?= (int) ($cl['state_id'] ?? 0) ?>"
+                                    data-district="<?= (int) ($cl['district_id'] ?? 0) ?>"
+                                    data-lead="<?= (int) ($cl['source_lead_id'] ?? 0) ?>">
+                                    <?= esc($cl['client_code'] . ' — ' . $cl['company_name']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
                     <div class="row g-2 mb-2">
                         <div class="col-md-7">
                             <label class="form-label">Deal Title <span class="text-danger">*</span></label>
-                            <input type="text" name="title" class="form-control" placeholder="e.g. Acme Corp - CIVIL ERP" required>
+                            <input type="text" name="title" id="dlTitleInput" class="form-control" placeholder="e.g. Acme Corp - CIVIL ERP" required>
                         </div>
                         <div class="col-md-5">
                             <label class="form-label">Company Name <span class="text-danger">*</span></label>
-                            <input type="text" name="company_name" class="form-control" required>
+                            <input type="text" name="company_name" id="dlCompanyInput" class="form-control" required>
                         </div>
                     </div>
                     <div class="row g-2 mb-2">
@@ -274,15 +294,15 @@ $currUid   = (int) (auth('session')->id() ?? 0);
                     <div class="row g-2 mb-2">
                         <div class="col-md-4">
                             <label class="form-label">Contact Person</label>
-                            <input type="text" name="contact_person" class="form-control">
+                            <input type="text" name="contact_person" id="dlContactInput" class="form-control">
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Phone Number</label>
-                            <input type="text" name="phone_number" class="form-control">
+                            <input type="text" name="phone_number" id="dlPhoneInput" class="form-control">
                         </div>
                         <div class="col-md-4">
                             <label class="form-label">Email ID</label>
-                            <input type="email" name="email" class="form-control">
+                            <input type="email" name="email" id="dlEmailInput" class="form-control">
                         </div>
                     </div>
                     <div class="row g-2 mb-2">
@@ -362,6 +382,34 @@ $currUid   = (int) (auth('session')->id() ?? 0);
 GlopixcelDeals.initIndex({
     canEdit: <?= json_encode($canEdit) ?>,
     stages: <?= json_encode($stages) ?>
+});
+
+document.getElementById('dlClientSelect')?.addEventListener('change', async function () {
+    const opt = this.options[this.selectedIndex];
+    const cid = this.value;
+    document.getElementById('dlConvertedClientId').value = cid || '';
+    if (!cid || !opt) {
+        document.getElementById('dlSourceLeadId').value = '';
+        return;
+    }
+    document.getElementById('dlCompanyInput').value = opt.dataset.company || '';
+    if (!document.getElementById('dlTitleInput').value.trim()) {
+        document.getElementById('dlTitleInput').value = opt.dataset.company || '';
+    }
+    document.getElementById('dlContactInput').value = opt.dataset.contact || '';
+    document.getElementById('dlPhoneInput').value   = opt.dataset.phone || '';
+    document.getElementById('dlEmailInput').value   = opt.dataset.email || '';
+    document.getElementById('dlSourceLeadId').value = (opt.dataset.lead && opt.dataset.lead !== '0') ? opt.dataset.lead : '';
+    const stId = opt.dataset.state && opt.dataset.state !== '0' ? opt.dataset.state : '';
+    const distId = opt.dataset.district && opt.dataset.district !== '0' ? opt.dataset.district : '';
+    const stEl = document.getElementById('newDealState');
+    const dtEl = document.getElementById('newDealDistrict');
+    if (stEl) {
+        stEl.value = stId;
+        if (stId && dtEl && window.Glopixcel?.loadDistricts) {
+            await Glopixcel.loadDistricts(stId, dtEl, distId);
+        }
+    }
 });
 </script>
 <?= $this->endSection() ?>

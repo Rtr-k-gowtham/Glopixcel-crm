@@ -246,6 +246,7 @@ class DealService
             $dealData = [
                 'deal_code'           => $dealCode,
                 'lead_id'             => ! empty($input['lead_id']) ? (int) $input['lead_id'] : null,
+                'converted_client_id' => ! empty($input['converted_client_id']) ? (int) $input['converted_client_id'] : null,
                 'title'               => trim((string) $input['title']),
                 'company_name'        => trim((string) $input['company_name']),
                 'contact_person'      => trim((string) ($input['contact_person'] ?? '')) ?: null,

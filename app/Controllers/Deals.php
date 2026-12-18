@@ -32,6 +32,14 @@ class Deals extends BaseController
         $states    = model(StateModel::class)->where('is_active', 1)->orderBy('name', 'ASC')->findAll();
         $districts = model(DistrictModel::class)->where('is_active', 1)->orderBy('name', 'ASC')->findAll();
         $users     = model(UserModel::class)->getActiveAssignees();
+        $clients   = db_connect()->table('clients')
+            ->select('id, client_code, company_name, contact_person, phone_number, email, state_id, district_id, source_lead_id')
+            ->where('tenant_id', crm_current_tenant_id())
+            ->where('deleted_at', null)
+            ->where('status', 'Active')
+            ->orderBy('company_name', 'ASC')
+            ->get()
+            ->getResultArray();
 
         return view('deals/index', [
             'title'       => 'Deals & Pipeline',
@@ -42,6 +50,7 @@ class Deals extends BaseController
             'states'      => $states,
             'districts'   => $districts,
             'users'       => $users,
+            'clients'     => $clients,
         ]);
     }
 

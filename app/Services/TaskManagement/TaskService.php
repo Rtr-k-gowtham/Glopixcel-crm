@@ -107,6 +107,11 @@ class TaskService
             if (! $deal) {
                 return ['ok' => false, 'message' => 'Referenced CRM deal was not found.'];
             }
+        } elseif ($crmType === 'client' && $crmId !== null) {
+            $client = $db->table('clients')->where('id', $crmId)->where('tenant_id', $tenantId)->where('deleted_at', null)->get()->getRowArray();
+            if (! $client) {
+                return ['ok' => false, 'message' => 'Referenced CRM client was not found.'];
+            }
         }
 
         $primaryAssignee = ! empty($data['primary_assignee_id']) ? (int) $data['primary_assignee_id'] : null;
