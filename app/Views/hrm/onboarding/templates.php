@@ -30,7 +30,7 @@
 $('#newObTplForm').on('submit', async function (e) {
     e.preventDefault();
     const tasks = $(this).find('[name="lines"]').val().split('\n').map((s, i) => ({ title: s.trim(), due_offset_days: i + 1 })).filter(x => x.title);
-    const res = await Glopixcel.apiFetch('/hr/onboarding/templates', { method: 'POST', body: { name: $(this).find('[name="name"]').val(), tasks } });
+    const res = await Glopixcel.callJson('/hr/onboarding/templates', { method: 'POST', body: { name: $(this).find('[name="name"]').val(), tasks } });
     if (res.success) window.location.reload();
 });
 </script>

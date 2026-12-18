@@ -17,5 +17,5 @@
 </div>
 <?= $this->endSection() ?>
 <?= $this->section('scripts') ?>
-<script>$('#ltForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.apiFetch('/hr/leave/types', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) window.location.reload(); });</script>
+<script>$('#ltForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.callJson('/hr/leave/types', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) window.location.reload(); });</script>
 <?= $this->endSection() ?>

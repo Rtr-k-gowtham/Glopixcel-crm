@@ -55,12 +55,12 @@
 <script>
 $('#applyLeaveForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch('/hr/leave/apply', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson('/hr/leave/apply', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success) window.location.reload();
     else Glopixcel.toast(res.message || 'Leave error', 'error');
 });
 async function hrDecideLeave(id, decision) {
-    const res = await Glopixcel.apiFetch(`/hr/leave/${id}/decide`, { method: 'POST', body: { decision } });
+    const res = await Glopixcel.callJson(`/hr/leave/${id}/decide`, { method: 'POST', body: { decision } });
     if (res.success) window.location.reload();
     else Glopixcel.toast(res.message || 'Error', 'error');
 }

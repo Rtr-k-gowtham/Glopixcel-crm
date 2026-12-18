@@ -140,23 +140,23 @@
 const empId = <?= (int) $e['id'] ?>;
 $('#hrEmpUpdateForm').on('submit', async function (ev) {
     ev.preventDefault();
-    const res = await Glopixcel.apiFetch(`/hr/employees/${empId}`, { method: 'PATCH', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson(`/hr/employees/${empId}`, { method: 'PATCH', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success) Glopixcel.toast('Employee updated', 'success');
 });
 $('#hrDocUploadForm').on('submit', async function (ev) {
     ev.preventDefault();
     const fd = new FormData(this);
-    fd.append($('meta[name="csrf-token-name"]').attr('content'), $('meta[name="csrf-token-value"]').attr('content'));
-    const r = await fetch(`/hr/employees/${empId}/documents`, { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-    const res = await r.json();
+    const csrf = Glopixcel.getCsrf();
+    fd.append(csrf.name, csrf.hash);
+    const res = await Glopixcel.callJson(`/hr/employees/${empId}/documents`, { method: 'POST', body: fd });
     if (res.success) window.location.reload();
 });
 async function hrVerifyDoc(docId) {
-    const res = await Glopixcel.apiFetch(`/hr/documents/${docId}/verify`, { method: 'POST', body: { status: 'Verified' } });
+    const res = await Glopixcel.callJson(`/hr/documents/${docId}/verify`, { method: 'POST', body: { status: 'Verified' } });
     if (res.success) window.location.reload();
 }
 async function hrArchiveEmp(id) {
-    const res = await Glopixcel.apiFetch(`/hr/employees/${id}/archive`, { method: 'POST', body: {} });
+    const res = await Glopixcel.callJson(`/hr/employees/${id}/archive`, { method: 'POST', body: {} });
     if (res.success) { Glopixcel.toast(res.message, 'success'); window.location.reload(); }
 }
 </script>

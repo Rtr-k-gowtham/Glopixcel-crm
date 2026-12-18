@@ -45,7 +45,7 @@
 <script>
 $('#runPayrollForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch('/hr/payroll/process', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson('/hr/payroll/process', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success && res.data && res.data.run_id) window.location.href = `/hr/payroll/runs/${res.data.run_id}`;
     else Glopixcel.toast(res.message || 'Payroll validation error', 'error');
 });

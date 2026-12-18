@@ -58,11 +58,11 @@
 <?= $this->section('scripts') ?>
 <script>
 async function tmRestoreProject(id) {
-    const res = await Glopixcel.apiFetch(`/projects/${id}/restore`, { method: 'POST', body: {} });
+    const res = await Glopixcel.callJson(`/projects/${id}/restore`, { method: 'POST', body: {} });
     if (res.success) window.location.reload();
 }
 async function tmRestoreTask(id) {
-    const res = await Glopixcel.apiFetch(`/tasks/${id}`, { method: 'PATCH', body: { is_archived: 0 } });
+    const res = await Glopixcel.callJson(`/tasks/${id}`, { method: 'PATCH', body: { is_archived: 0 } });
     if (res.success) window.location.reload();
 }
 </script>

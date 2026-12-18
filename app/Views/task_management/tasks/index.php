@@ -238,7 +238,7 @@ async function tmExecBulk(action) {
     const payload = { task_ids: ids, action: action };
     if (action === 'status') payload.status = $('#tmBulkStatus').val();
     if (action === 'priority') payload.priority = $('#tmBulkPriority').val();
-    const res = await Glopixcel.apiFetch('/tasks/bulk', { method: 'POST', body: payload });
+    const res = await Glopixcel.callJson('/tasks/bulk', { method: 'POST', body: payload });
     if (res.success) {
         Glopixcel.toast(res.message, 'success');
         setTimeout(() => window.location.reload(), 400);
@@ -251,7 +251,7 @@ $('#tmSaveViewBtn').on('click', async function () {
     const { value: viewName } = await Swal.fire({ title: 'Save Custom View', input: 'text', inputPlaceholder: 'e.g., Critical Client Tasks', showCancelButton: true });
     if (viewName) {
         const filters = Object.fromEntries(new FormData(document.getElementById('tmFilterForm')).entries());
-        const res = await Glopixcel.apiFetch('/tasks/saved-views', { method: 'POST', body: { name: viewName, filters } });
+        const res = await Glopixcel.callJson('/tasks/saved-views', { method: 'POST', body: { name: viewName, filters } });
         if (res.success) Glopixcel.toast('View saved', 'success');
     }
 });
@@ -262,13 +262,10 @@ $('#tmImportFile').on('change', async function () {
     if (!file) return;
     const fd = new FormData();
     fd.append('file', file);
-    const csrfName = $('meta[name="csrf-token-name"]').attr('content');
-    const csrfVal = $('meta[name="csrf-token-value"]').attr('content');
-    fd.append(csrfName, csrfVal);
+    const csrf = Glopixcel.getCsrf();
+    fd.append(csrf.name, csrf.hash);
 
-    const resp = await fetch('/tasks/import/preview', { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-    const res = await resp.json();
-    if (res.csrf_token) $('meta[name="csrf-token-value"]').attr('content', res.csrf_token);
+    const res = await Glopixcel.callJson('/tasks/import/preview', { method: 'POST', body: fd });
     if (!res.success) {
         Glopixcel.toast(res.message || 'Parse error', 'error');
         return;
@@ -290,7 +287,7 @@ $('#tmImportFile').on('change', async function () {
 $('#tmConfirmImportBtn').on('click', async function () {
     const map = {};
     $('.tm-imp-col').each(function () { map[$(this).data('idx')] = $(this).val(); });
-    const res = await Glopixcel.apiFetch('/tasks/import/confirm', { method: 'POST', body: { token: tmImportToken, column_map: map } });
+    const res = await Glopixcel.callJson('/tasks/import/confirm', { method: 'POST', body: { token: tmImportToken, column_map: map } });
     if (res.success) {
         Glopixcel.toast(res.message, 'success');
         setTimeout(() => window.location.reload(), 500);

@@ -69,12 +69,12 @@
 <script>
 $('#tmDeptForm, #tmHolidayForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch('/tm/settings', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson('/tm/settings', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success) window.location.reload();
 });
 $('#tmPolicyForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch('/tm/settings', { method: 'POST', body: { settings: Object.fromEntries(new FormData(this).entries()) } });
+    const res = await Glopixcel.callJson('/tm/settings', { method: 'POST', body: { settings: Object.fromEntries(new FormData(this).entries()) } });
     if (res.success) Glopixcel.toast('Settings saved', 'success');
 });
 </script>

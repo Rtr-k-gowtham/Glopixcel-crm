@@ -79,8 +79,8 @@
 <script src="/assets/vendor/fullcalendar/index.global.min.js"></script>
 <script src="/assets/vendor/sortablejs/Sortable.min.js"></script>
 <script src="/assets/vendor/lucide/lucide.min.js"></script>
-<script src="/assets/js/app.js"></script>
-<script src="/assets/js/tm-app.js"></script>
+<script src="/assets/js/app.js?v=<?= @filemtime(FCPATH . 'assets/js/app.js') ?: '1' ?>"></script>
+<script src="/assets/js/tm-app.js?v=<?= @filemtime(FCPATH . 'assets/js/tm-app.js') ?: '1' ?>"></script>
 <?= $this->renderSection('scripts') ?>
 </body>
 </html>

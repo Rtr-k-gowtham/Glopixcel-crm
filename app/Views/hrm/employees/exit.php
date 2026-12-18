@@ -47,11 +47,11 @@
 <script>
 $('#newExitForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch('/hr/exit', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson('/hr/exit', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success) window.location.reload();
 });
 async function hrApproveExit(id, stage) {
-    const res = await Glopixcel.apiFetch(`/hr/exit/${id}/approve`, { method: 'POST', body: { stage } });
+    const res = await Glopixcel.callJson(`/hr/exit/${id}/approve`, { method: 'POST', body: { stage } });
     if (res.success) window.location.reload();
 }
 </script>

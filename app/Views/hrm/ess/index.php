@@ -59,9 +59,9 @@
 <?= $this->section('scripts') ?>
 <script>
 async function hrEssPunch(act) {
-    const res = await Glopixcel.apiFetch(`/hr/attendance/${act}`, { method: 'POST', body: {} });
+    const res = await Glopixcel.callJson(`/hr/attendance/${act}`, { method: 'POST', body: {} });
     if (res.success) { Glopixcel.toast(res.message, 'success'); window.location.reload(); } else Glopixcel.toast(res.message, 'error');
 }
-$('#essCorrectionForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.apiFetch('/hr/ess/correction', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) { Glopixcel.toast(res.message, 'success'); window.location.reload(); } });
+$('#essCorrectionForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.callJson('/hr/ess/correction', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) { Glopixcel.toast(res.message, 'success'); window.location.reload(); } });
 </script>
 <?= $this->endSection() ?>

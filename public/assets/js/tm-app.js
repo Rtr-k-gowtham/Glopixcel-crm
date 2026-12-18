@@ -22,7 +22,7 @@ window.GlopixcelTM = (function () {
     }
 
     async function timerAction(taskId, action) {
-        const res = await Glopixcel.apiFetch(`/tasks/${taskId}/timer/${action}`, { method: 'POST', body: {} });
+        const res = await Glopixcel.callJson(`/tasks/${taskId}/timer/${action}`, { method: 'POST', body: {} });
         if (res.success) {
             Glopixcel.toast(res.message || `Timer ${action}ed`, 'success');
             if (typeof window.onTmRefresh === 'function') {
@@ -36,7 +36,7 @@ window.GlopixcelTM = (function () {
     }
 
     async function changeStatus(taskId, status, reason) {
-        const res = await Glopixcel.apiFetch(`/tasks/${taskId}/status`, {
+        const res = await Glopixcel.callJson(`/tasks/${taskId}/status`, {
             method: 'POST',
             body: { status: status, reason: reason || '' }
         });
@@ -72,7 +72,7 @@ window.GlopixcelTM = (function () {
         $('#tmBtnRecommendAssignee').on('click', async function () {
             const dept = $('#tmQuickTaskForm [name="department_id"]').val();
             const due = $('#tmQuickTaskForm [name="due_date"]').val();
-            const res = await Glopixcel.apiFetch(`/tasks/recommendations?department_id=${dept || ''}&due_date=${due || ''}`);
+            const res = await Glopixcel.callJson(`/tasks/recommendations?department_id=${dept || ''}&due_date=${due || ''}`);
             if (res.success && res.data && res.data.employees) {
                 const top = res.data.employees.slice(0, 3);
                 const html = top.map(e =>
@@ -97,7 +97,7 @@ window.GlopixcelTM = (function () {
             const payload = Object.fromEntries(fd.entries());
             payload.approval_required = $('#tmQuickApproval').is(':checked') ? 1 : 0;
 
-            const res = await Glopixcel.apiFetch('/tasks', { method: 'POST', body: payload });
+            const res = await Glopixcel.callJson('/tasks', { method: 'POST', body: payload });
             if (res.success) {
                 Glopixcel.toast(`Created ${res.data.task_code}`, 'success');
                 if (submitMode === 'another') {

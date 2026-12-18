@@ -81,7 +81,7 @@
 $('#tmRedistributeForm').on('submit', async function (e) {
     e.preventDefault();
     const taskIds = $(this).find('[name="task_ids[]"]').val() || [];
-    const res = await Glopixcel.apiFetch('/workload/redistribute', {
+    const res = await Glopixcel.callJson('/workload/redistribute', {
         method: 'POST',
         body: { task_ids: taskIds, to_user_id: $(this).find('[name="to_user_id"]').val(), reason: $(this).find('[name="reason"]').val() }
     });

@@ -28,11 +28,17 @@
                 'X-CSRF-TOKEN': csrf.hash
             }, options.headers || {});
 
-            if (options.body && !(options.body instanceof FormData) && !headers['Content-Type']) {
-                headers['Content-Type'] = 'application/json';
+            let fetchOptions = Object.assign({}, options);
+            if (fetchOptions.body && !(fetchOptions.body instanceof FormData)) {
+                if (typeof fetchOptions.body === 'object' && typeof fetchOptions.body !== 'string') {
+                    fetchOptions.body = JSON.stringify(fetchOptions.body);
+                }
+                if (!headers['Content-Type']) {
+                    headers['Content-Type'] = 'application/json';
+                }
             }
 
-            const response = await fetch(url, Object.assign({}, options, { headers }));
+            const response = await fetch(url, Object.assign(fetchOptions, { headers }));
             let payload = null;
             try {
                 payload = await response.json();
@@ -45,6 +51,14 @@
             }
 
             return { status: response.status, ok: response.ok, data: payload };
+        },
+
+        callJson: async function (url, options = {}) {
+            const res = await this.apiFetch(url, options);
+            if (res.data && typeof res.data === 'object') {
+                return res.data;
+            }
+            return { success: res.ok, message: res.ok ? 'Success' : 'Unexpected server response.' };
         },
 
         toast: function (message, type = 'success') {

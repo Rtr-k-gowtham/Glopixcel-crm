@@ -45,11 +45,11 @@ $('#regForm').on('submit', async function (e) {
     const d = Object.fromEntries(new FormData(this).entries());
     if (d.requested_check_in) d.requested_check_in = d.requested_check_in.replace('T', ' ') + ':00';
     if (d.requested_check_out) d.requested_check_out = d.requested_check_out.replace('T', ' ') + ':00';
-    const res = await Glopixcel.apiFetch('/hr/attendance/regularization', { method: 'POST', body: d });
+    const res = await Glopixcel.callJson('/hr/attendance/regularization', { method: 'POST', body: d });
     if (res.success) window.location.reload();
 });
 async function hrDecideReg(id, decision) {
-    const res = await Glopixcel.apiFetch(`/hr/attendance/regularization/${id}/decide`, { method: 'POST', body: { decision } });
+    const res = await Glopixcel.callJson(`/hr/attendance/regularization/${id}/decide`, { method: 'POST', body: { decision } });
     if (res.success) window.location.reload();
 }
 </script>

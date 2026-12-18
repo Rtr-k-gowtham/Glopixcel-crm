@@ -29,7 +29,7 @@
 <?= $this->endSection() ?>
 <?= $this->section('scripts') ?>
 <script>
-$('#compForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.apiFetch('/hr/payroll/components', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) window.location.reload(); else Glopixcel.toast(res.message, 'error'); });
-$('#assignSalForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.apiFetch('/hr/payroll/assign-salary', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) window.location.reload(); else Glopixcel.toast(res.message, 'error'); });
+$('#compForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.callJson('/hr/payroll/components', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) window.location.reload(); else Glopixcel.toast(res.message, 'error'); });
+$('#assignSalForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.callJson('/hr/payroll/assign-salary', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) window.location.reload(); else Glopixcel.toast(res.message, 'error'); });
 </script>
 <?= $this->endSection() ?>

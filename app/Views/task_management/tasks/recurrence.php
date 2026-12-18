@@ -85,11 +85,11 @@
 <script>
 $('#newRecurrenceForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch('/tm/recurrence', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson('/tm/recurrence', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success) window.location.reload();
 });
 async function tmToggleRec(id, status) {
-    const res = await Glopixcel.apiFetch(`/tm/recurrence/${id}/status`, { method: 'POST', body: { status } });
+    const res = await Glopixcel.callJson(`/tm/recurrence/${id}/status`, { method: 'POST', body: { status } });
     if (res.success) window.location.reload();
 }
 </script>

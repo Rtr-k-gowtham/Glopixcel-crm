@@ -19,6 +19,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const evs = <?= json_encode(array_map(static fn ($r) => ['title' => $r['full_name'] . ' (' . $r['leave_name'] . ')', 'start' => $r['start_date'], 'end' => date('Y-m-d', strtotime($r['end_date'] . ' +1 day')), 'backgroundColor' => $r['status'] === 'Approved' ? '#9224CC' : '#D97706'], $events)) ?>;
     new FullCalendar.Calendar(document.getElementById('hrLeaveCal'), { initialView: 'dayGridMonth', height: 500, events: evs }).render();
 });
-$('#compOffForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.apiFetch('/hr/leave/comp-off', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) window.location.reload(); });
+$('#compOffForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.callJson('/hr/leave/comp-off', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) window.location.reload(); });
 </script>
 <?= $this->endSection() ?>

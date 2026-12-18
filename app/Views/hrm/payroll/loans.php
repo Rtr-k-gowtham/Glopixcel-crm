@@ -26,5 +26,5 @@
 </div>
 <?= $this->endSection() ?>
 <?= $this->section('scripts') ?>
-<script>$('#loanForm, #advForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.apiFetch('/hr/payroll/loans', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) window.location.reload(); });</script>
+<script>$('#loanForm, #advForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.callJson('/hr/payroll/loans', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) window.location.reload(); });</script>
 <?= $this->endSection() ?>

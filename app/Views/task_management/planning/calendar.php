@@ -136,7 +136,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             const newStart = info.event.startStr.substring(0, 10);
             const newEnd = info.event.endStr ? info.event.endStr.substring(0, 10) : newStart;
-            let res = await Glopixcel.apiFetch(`/tasks/${info.event.id}/schedule`, {
+            let res = await Glopixcel.callJson(`/tasks/${info.event.id}/schedule`, {
                 method: 'POST',
                 body: { planned_start_date: newStart, due_date: newEnd }
             });
@@ -150,7 +150,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     showCancelButton: true
                 });
                 if (!reason) { info.revert(); return; }
-                res = await Glopixcel.apiFetch(`/tasks/${info.event.id}/schedule`, {
+                res = await Glopixcel.callJson(`/tasks/${info.event.id}/schedule`, {
                     method: 'POST',
                     body: { planned_start_date: newStart, due_date: newEnd, override_reason: reason }
                 });

@@ -43,7 +43,7 @@
 <script>
 $('.hr-master-form').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch('/hr/masters', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson('/hr/masters', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success) window.location.reload();
 });
 </script>

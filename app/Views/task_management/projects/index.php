@@ -170,7 +170,7 @@
 <script>
 $('#newProjectForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch('/projects', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson('/projects', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success) {
         Glopixcel.toast('Project created', 'success');
         window.location.href = `/projects/${res.data.id}`;
@@ -180,7 +180,7 @@ $('#newProjectForm').on('submit', async function (e) {
 });
 
 async function tmDuplicateProject(id) {
-    const res = await Glopixcel.apiFetch(`/projects/${id}/duplicate`, { method: 'POST', body: {} });
+    const res = await Glopixcel.callJson(`/projects/${id}/duplicate`, { method: 'POST', body: {} });
     if (res.success) {
         Glopixcel.toast('Project duplicated', 'success');
         setTimeout(() => window.location.reload(), 400);

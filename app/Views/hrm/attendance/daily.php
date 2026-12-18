@@ -49,7 +49,7 @@
 <?= $this->section('scripts') ?>
 <script>
 async function hrWebPunch(action) {
-    const res = await Glopixcel.apiFetch(`/hr/attendance/${action}`, { method: 'POST', body: {} });
+    const res = await Glopixcel.callJson(`/hr/attendance/${action}`, { method: 'POST', body: {} });
     if (res.success) { Glopixcel.toast(res.message, 'success'); window.location.reload(); }
     else Glopixcel.toast(res.message || 'Punch failed', 'error');
 }
@@ -58,7 +58,7 @@ $('#manualAttForm').on('submit', async function (e) {
     const d = Object.fromEntries(new FormData(this).entries());
     if (d.check_in_at) d.check_in_at = d.check_in_at.replace('T', ' ') + ':00';
     if (d.check_out_at) d.check_out_at = d.check_out_at.replace('T', ' ') + ':00';
-    const res = await Glopixcel.apiFetch('/hr/attendance/manual', { method: 'POST', body: d });
+    const res = await Glopixcel.callJson('/hr/attendance/manual', { method: 'POST', body: d });
     if (res.success) window.location.reload();
 });
 </script>

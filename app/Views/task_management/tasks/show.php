@@ -308,54 +308,54 @@ $('#tmDetailStatus').on('change', async function () {
 
 $('#tmPropsForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch(`/tasks/${taskId}`, { method: 'PATCH', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson(`/tasks/${taskId}`, { method: 'PATCH', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success) Glopixcel.toast('Properties updated', 'success');
     else Glopixcel.toast(res.message || 'Update failed', 'error');
 });
 
 $('#tmAddChecklistForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch(`/tasks/${taskId}/checklists`, { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson(`/tasks/${taskId}/checklists`, { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success) window.location.reload();
 });
 
 $('.tm-chk-toggle').on('change', async function () {
-    await Glopixcel.apiFetch(`/tasks/${taskId}/checklists/${$(this).data('id')}`, { method: 'PATCH', body: { is_completed: $(this).is(':checked') ? 1 : 0 } });
+    await Glopixcel.callJson(`/tasks/${taskId}/checklists/${$(this).data('id')}`, { method: 'PATCH', body: { is_completed: $(this).is(':checked') ? 1 : 0 } });
 });
 
 $('#tmAddSubtaskForm').on('submit', async function (e) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(this).entries());
     data.parent_task_id = taskId;
-    const res = await Glopixcel.apiFetch('/tasks', { method: 'POST', body: data });
+    const res = await Glopixcel.callJson('/tasks', { method: 'POST', body: data });
     if (res.success) window.location.reload();
     else Glopixcel.toast(res.message || 'Failed', 'error');
 });
 
 $('#tmAddDepForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch(`/tasks/${taskId}/dependencies`, { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson(`/tasks/${taskId}/dependencies`, { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success) window.location.reload();
     else Glopixcel.toast(res.message || 'Failed', 'error');
 });
 
 async function tmRemoveDep(depId) {
-    const res = await Glopixcel.apiFetch(`/tasks/${taskId}/dependencies/${depId}`, { method: 'DELETE', body: {} });
+    const res = await Glopixcel.callJson(`/tasks/${taskId}/dependencies/${depId}`, { method: 'DELETE', body: {} });
     if (res.success) window.location.reload();
 }
 
 $('#tmCommentForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch(`/tasks/${taskId}/comments`, { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson(`/tasks/${taskId}/comments`, { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success) window.location.reload();
 });
 
 $('#tmUploadForm').on('submit', async function (e) {
     e.preventDefault();
     const fd = new FormData(this);
-    fd.append($('meta[name="csrf-token-name"]').attr('content'), $('meta[name="csrf-token-value"]').attr('content'));
-    const r = await fetch(`/tasks/${taskId}/attachments`, { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-    const res = await r.json();
+    const csrf = Glopixcel.getCsrf();
+    fd.append(csrf.name, csrf.hash);
+    const res = await Glopixcel.callJson(`/tasks/${taskId}/attachments`, { method: 'POST', body: fd });
     if (res.success) window.location.reload();
     else Glopixcel.toast(res.message || 'Upload failed', 'error');
 });
@@ -364,26 +364,26 @@ $('#tmManualTimeForm').on('submit', async function (e) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(this).entries());
     data.task_id = taskId;
-    const res = await Glopixcel.apiFetch('/tm/timesheets/manual', { method: 'POST', body: data });
+    const res = await Glopixcel.callJson('/tm/timesheets/manual', { method: 'POST', body: data });
     if (res.success) window.location.reload();
     else Glopixcel.toast(res.message || 'Error', 'error');
 });
 
 $('#tmSubmitReviewForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch(`/tasks/${taskId}/submit`, { method: 'POST', body: { completion_notes: $(this).find('[name="completion_notes"]').val(), reviewer_ids: [$(this).find('select').val()] } });
+    const res = await Glopixcel.callJson(`/tasks/${taskId}/submit`, { method: 'POST', body: { completion_notes: $(this).find('[name="completion_notes"]').val(), reviewer_ids: [$(this).find('select').val()] } });
     if (res.success) window.location.reload();
     else Glopixcel.toast(res.message || 'Error', 'error');
 });
 
 $('#tmExtForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch(`/tasks/${taskId}/extension-request`, { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson(`/tasks/${taskId}/extension-request`, { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success) { Glopixcel.toast('Extension requested', 'success'); window.location.reload(); }
 });
 
 async function tmAckTask(id) {
-    const res = await Glopixcel.apiFetch(`/tasks/${id}/acknowledge`, { method: 'POST', body: {} });
+    const res = await Glopixcel.callJson(`/tasks/${id}/acknowledge`, { method: 'POST', body: {} });
     if (res.success) window.location.reload();
 }
 
@@ -394,13 +394,13 @@ async function tmReviewDecision(id, action) {
         if (!value) return;
         comments = value;
     }
-    const res = await Glopixcel.apiFetch(`/tasks/${id}/${action}`, { method: 'POST', body: { comments } });
+    const res = await Glopixcel.callJson(`/tasks/${id}/${action}`, { method: 'POST', body: { comments } });
     if (res.success) window.location.reload();
     else Glopixcel.toast(res.message || 'Error', 'error');
 }
 
 async function tmDupTask(id) {
-    const res = await Glopixcel.apiFetch(`/tasks/${id}/duplicate`, { method: 'POST', body: {} });
+    const res = await Glopixcel.callJson(`/tasks/${id}/duplicate`, { method: 'POST', body: {} });
     if (res.success) window.location.href = `/tasks/${res.data.id}`;
 }
 </script>

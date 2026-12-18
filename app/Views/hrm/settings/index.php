@@ -28,16 +28,15 @@
 <?= $this->endSection() ?>
 <?= $this->section('scripts') ?>
 <script>
-$('#hrSettingsForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.apiFetch('/hr/settings', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) Glopixcel.toast('Settings saved', 'success'); });
+$('#hrSettingsForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.callJson('/hr/settings', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) Glopixcel.toast('Settings saved', 'success'); });
 let hrImpToken = '', hrImpOrig = '';
 $('#hrImpFile').on('change', async function () {
     const f = this.files[0]; if (!f) return;
     const fd = new FormData();
     fd.append('file', f); fd.append('import_type', $('#hrImpType').val());
-    fd.append($('meta[name="csrf-token-name"]').attr('content'), $('meta[name="csrf-token-value"]').attr('content'));
-    const r = await fetch('/hr/import/preview', { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-    const res = await r.json();
-    if (res.csrf_token) $('meta[name="csrf-token-value"]').attr('content', res.csrf_token);
+    const csrf = Glopixcel.getCsrf();
+    fd.append(csrf.name, csrf.hash);
+    const res = await Glopixcel.callJson('/hr/import/preview', { method: 'POST', body: fd });
     if (!res.success) return Glopixcel.toast(res.message, 'error');
     hrImpToken = res.data.token; hrImpOrig = res.data.original_name;
     let html = `<div class="glx-helper-text mb-2">Header row #${res.data.header_row}, ${res.data.total_rows} rows</div><div class="row g-2">`;
@@ -52,7 +51,7 @@ $('#hrImpFile').on('change', async function () {
 });
 $('#hrImpConfirmBtn').on('click', async function () {
     const map = {}; $('.hr-imp-col').each(function () { map[$(this).data('idx')] = $(this).val(); });
-    const res = await Glopixcel.apiFetch('/hr/import/confirm', { method: 'POST', body: { token: hrImpToken, original_name: hrImpOrig, import_type: $('#hrImpType').val(), mode: $('#hrImpMode').val(), column_map: map } });
+    const res = await Glopixcel.callJson('/hr/import/confirm', { method: 'POST', body: { token: hrImpToken, original_name: hrImpOrig, import_type: $('#hrImpType').val(), mode: $('#hrImpMode').val(), column_map: map } });
     if (res.success) { Glopixcel.toast(res.message, 'success'); window.location.reload(); }
 });
 </script>

@@ -47,7 +47,7 @@
 <script>
 const runId = <?= (int) $run['id'] ?>;
 async function hrPayrollAct(act) {
-    const res = await Glopixcel.apiFetch(`/hr/payroll/runs/${runId}/${act}`, { method: 'POST', body: {} });
+    const res = await Glopixcel.callJson(`/hr/payroll/runs/${runId}/${act}`, { method: 'POST', body: {} });
     if (res.success) { Glopixcel.toast(res.message, 'success'); window.location.reload(); }
     else Glopixcel.toast(res.message || 'Action failed', 'error');
 }
@@ -56,7 +56,7 @@ async function hrAdjItem(itemId) {
     if (amt === undefined || amt === '') return;
     const { value: reason } = await Swal.fire({ title: 'Adjustment Reason (Mandatory)', input: 'text', showCancelButton: true });
     if (!reason) return;
-    const res = await Glopixcel.apiFetch(`/hr/payroll/items/${itemId}/adjust`, { method: 'POST', body: { adjustment_amount: amt, reason } });
+    const res = await Glopixcel.callJson(`/hr/payroll/items/${itemId}/adjust`, { method: 'POST', body: { adjustment_amount: amt, reason } });
     if (res.success) window.location.reload();
 }
 </script>

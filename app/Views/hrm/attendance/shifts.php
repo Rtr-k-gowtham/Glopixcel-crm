@@ -32,7 +32,7 @@
 <?= $this->endSection() ?>
 <?= $this->section('scripts') ?>
 <script>
-$('#shiftForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.apiFetch('/hr/attendance/shifts', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) window.location.reload(); });
-$('#assignShiftForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.apiFetch('/hr/attendance/shift-allocation', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) window.location.reload(); });
+$('#shiftForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.callJson('/hr/attendance/shifts', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) window.location.reload(); });
+$('#assignShiftForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.callJson('/hr/attendance/shift-allocation', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) window.location.reload(); });
 </script>
 <?= $this->endSection() ?>

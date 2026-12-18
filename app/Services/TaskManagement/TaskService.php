@@ -110,8 +110,9 @@ class TaskService
         }
 
         $primaryAssignee = ! empty($data['primary_assignee_id']) ? (int) $data['primary_assignee_id'] : null;
-        $publishAt       = ! empty($data['scheduled_publish_at']) ? $data['scheduled_publish_at'] : null;
-        $isFuture        = $publishAt !== null && strtotime((string) $publishAt) > time();
+        $rawPublishAt    = ! empty($data['scheduled_publish_at']) ? strtotime((string) $data['scheduled_publish_at']) : false;
+        $publishAt       = $rawPublishAt !== false ? date('Y-m-d H:i:s', $rawPublishAt) : null;
+        $isFuture        = $publishAt !== null && strtotime($publishAt) > time();
 
         $defaultStatus = $isFuture ? 'Scheduled' : ($primaryAssignee !== null ? 'Assigned' : 'Draft');
         $status        = ! empty($data['status']) ? (string) $data['status'] : $defaultStatus;

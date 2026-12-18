@@ -30,7 +30,7 @@
 <?= $this->endSection() ?>
 <?= $this->section('scripts') ?>
 <script>
-$('#newHolidayForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.apiFetch('/hr/holidays', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) window.location.reload(); else Glopixcel.toast(res.message, 'error'); });
-async function hrCopyHolidays() { const res = await Glopixcel.apiFetch('/hr/holidays/copy', { method: 'POST', body: { from_year: <?= (int) $year ?>, to_year: <?= (int) $year + 1 ?> } }); if (res.success) Glopixcel.toast(res.message, 'success'); }
+$('#newHolidayForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.callJson('/hr/holidays', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) window.location.reload(); else Glopixcel.toast(res.message, 'error'); });
+async function hrCopyHolidays() { const res = await Glopixcel.callJson('/hr/holidays/copy', { method: 'POST', body: { from_year: <?= (int) $year ?>, to_year: <?= (int) $year + 1 ?> } }); if (res.success) Glopixcel.toast(res.message, 'success'); }
 </script>
 <?= $this->endSection() ?>

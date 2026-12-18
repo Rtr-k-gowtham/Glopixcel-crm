@@ -126,4 +126,13 @@ class Session extends BaseConfig
      * seconds.
      */
     public int $lockMaxRetries = 300;
+
+    public function __construct()
+    {
+        parent::__construct();
+        if (env('database.default.DBDriver') === 'SQLite3' && $this->driver === DatabaseHandler::class) {
+            $this->driver   = FileHandler::class;
+            $this->savePath = WRITEPATH . 'session';
+        }
+    }
 }

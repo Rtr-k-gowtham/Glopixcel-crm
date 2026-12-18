@@ -172,7 +172,7 @@ $('#hrEmpWizardForm').on('submit', async function (e) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(this).entries());
     data.create_crm_user = $('#hrCreateCrmUser').is(':checked') ? 1 : 0;
-    const res = await Glopixcel.apiFetch('/hr/employees', { method: 'POST', body: data });
+    const res = await Glopixcel.callJson('/hr/employees', { method: 'POST', body: data });
     if (res.success) {
         Glopixcel.toast('Employee created successfully', 'success');
         window.location.href = `/hr/employees/${res.data.id}`;

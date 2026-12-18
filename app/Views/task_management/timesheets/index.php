@@ -115,12 +115,12 @@
 <script>
 $('#tmLogTimeForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch('/tm/timesheets/manual', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson('/tm/timesheets/manual', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success) window.location.reload();
     else Glopixcel.toast(res.message || 'Error', 'error');
 });
 async function tmSubmitSheet(id) {
-    const res = await Glopixcel.apiFetch(`/tm/timesheets/${id}/submit`, { method: 'POST', body: {} });
+    const res = await Glopixcel.callJson(`/tm/timesheets/${id}/submit`, { method: 'POST', body: {} });
     if (res.success) window.location.reload();
 }
 async function tmDecideSheet(id, decision) {
@@ -130,7 +130,7 @@ async function tmDecideSheet(id, decision) {
         if (!value) return;
         comments = value;
     }
-    const res = await Glopixcel.apiFetch(`/tm/timesheets/${id}/decide`, { method: 'POST', body: { decision, comments } });
+    const res = await Glopixcel.callJson(`/tm/timesheets/${id}/decide`, { method: 'POST', body: { decision, comments } });
     if (res.success) window.location.reload();
 }
 </script>

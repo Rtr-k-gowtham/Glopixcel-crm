@@ -25,13 +25,13 @@
 <?= $this->section('scripts') ?>
 <script>
 async function hrDecideProb(id, decision) {
-    const res = await Glopixcel.apiFetch(`/hr/probation/${id}/decide`, { method: 'POST', body: { decision } });
+    const res = await Glopixcel.callJson(`/hr/probation/${id}/decide`, { method: 'POST', body: { decision } });
     if (res.success) window.location.reload();
 }
 async function hrExtendProb(id) {
     const { value: d } = await Swal.fire({ title: 'Extend Until (YYYY-MM-DD)', input: 'text', inputValue: '<?= date('Y-m-d', strtotime('+3 months')) ?>', showCancelButton: true });
     if (d) {
-        const res = await Glopixcel.apiFetch(`/hr/probation/${id}/decide`, { method: 'POST', body: { decision: 'Extended', extended_until: d } });
+        const res = await Glopixcel.callJson(`/hr/probation/${id}/decide`, { method: 'POST', body: { decision: 'Extended', extended_until: d } });
         if (res.success) window.location.reload();
     }
 }

@@ -400,4 +400,39 @@ final class TaskManagementTest extends CIUnitTestCase
             $res->assertOK();
         }
     }
+
+    public function testJsonTaskCreationEndpoint(): void
+    {
+        $admin = $this->adminUser();
+
+        // Empty JSON payload returns 422 validation error with CSRF token
+        $emptyRes = $this->actingAs($admin)
+            ->withHeaders([
+                'X-Requested-With' => 'XMLHttpRequest',
+                'X-CSRF-TOKEN'     => csrf_hash(),
+                'Content-Type'     => 'application/json',
+            ])
+            ->withBodyFormat('json')
+            ->post('/tasks', ['title' => '']);
+        $emptyRes->assertStatus(422);
+        $emptyRes->assertJSONFragment(['success' => false]);
+
+        // Valid JSON payload creates task cleanly and returns task_code
+        $okRes = $this->actingAs($admin)
+            ->withHeaders([
+                'X-Requested-With' => 'XMLHttpRequest',
+                'X-CSRF-TOKEN'     => csrf_hash(),
+                'Content-Type'     => 'application/json',
+            ])
+            ->withBodyFormat('json')
+            ->post('/tasks', [
+                'title'               => 'JSON Quick Task Verification',
+                'task_type'           => 'Independent Task',
+                'priority'            => 'High',
+                'primary_assignee_id' => (int) $admin->id,
+                'estimated_hours'     => 2.5,
+            ]);
+        $okRes->assertStatus(201);
+        $okRes->assertJSONFragment(['success' => true]);
+    }
 }

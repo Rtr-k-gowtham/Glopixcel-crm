@@ -211,7 +211,7 @@
 <script>
 $('#newMilestoneForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch('/projects/<?= (int) $p['id'] ?>/milestones', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson('/projects/<?= (int) $p['id'] ?>/milestones', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success) {
         Glopixcel.toast('Milestone created', 'success');
         setTimeout(() => window.location.reload(), 400);
@@ -222,7 +222,7 @@ $('#newMilestoneForm').on('submit', async function (e) {
 
 $('#prjSettingsForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch('/projects/<?= (int) $p['id'] ?>', { method: 'PATCH', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson('/projects/<?= (int) $p['id'] ?>', { method: 'PATCH', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success) {
         Glopixcel.toast('Project updated', 'success');
         setTimeout(() => window.location.reload(), 400);
@@ -230,7 +230,7 @@ $('#prjSettingsForm').on('submit', async function (e) {
 });
 
 async function tmArchiveProject(id, archive) {
-    const res = await Glopixcel.apiFetch(`/projects/${id}/${archive ? 'archive' : 'restore'}`, { method: 'POST', body: {} });
+    const res = await Glopixcel.callJson(`/projects/${id}/${archive ? 'archive' : 'restore'}`, { method: 'POST', body: {} });
     if (res.success) {
         Glopixcel.toast(archive ? 'Project archived' : 'Project restored', 'success');
         setTimeout(() => window.location.reload(), 400);

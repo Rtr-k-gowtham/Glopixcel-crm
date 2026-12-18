@@ -89,14 +89,14 @@ function tmOpenApplyTpl(id, name) {
 $('#applyTplForm').on('submit', async function (e) {
     e.preventDefault();
     const id = $('#applyTplId').val();
-    const res = await Glopixcel.apiFetch(`/tm/templates/${id}/apply`, { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
+    const res = await Glopixcel.callJson(`/tm/templates/${id}/apply`, { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) });
     if (res.success) { Glopixcel.toast(res.message, 'success'); window.location.href = '/tasks'; }
 });
 $('#newTplForm').on('submit', async function (e) {
     e.preventDefault();
     const lines = $(this).find('[name="items_text"]').val().split('\n').map(s => s.trim()).filter(Boolean);
     const items = lines.map((t, i) => ({ title: t, priority: 'Medium', estimated_hours: 2, start_offset_days: i, due_offset_days: i + 2 }));
-    const res = await Glopixcel.apiFetch('/tm/templates', {
+    const res = await Glopixcel.callJson('/tm/templates', {
         method: 'POST',
         body: { name: $(this).find('[name="name"]').val(), category: $(this).find('[name="category"]').val(), items }
     });

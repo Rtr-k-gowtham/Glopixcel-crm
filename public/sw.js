@@ -1,10 +1,11 @@
-const CACHE_NAME = 'glopixcel-crm-v4';
+const CACHE_NAME = 'glopixcel-crm-v5';
 const STATIC_ASSETS = [
   '/assets/css/variables.css',
   '/assets/css/enterprise.css',
   '/assets/css/components.css',
   '/assets/css/responsive.css',
   '/assets/js/app.js',
+  '/assets/js/tm-app.js',
   '/assets/images/glopixcel-logo-wordmark.png',
   '/assets/images/glopixcel-mark.png',
   '/assets/images/pwa-icon-192.png',
@@ -36,21 +37,18 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Static assets: cache-first with background refresh
+  // Static assets: network-first so deployed JS/CSS updates apply immediately
   if (url.pathname.startsWith('/assets/')) {
     event.respondWith(
-      caches.match(req).then((cached) => {
-        const fetchPromise = fetch(req)
-          .then((res) => {
-            if (res && res.status === 200) {
-              const clone = res.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-            }
-            return res;
-          })
-          .catch(() => cached);
-        return cached || fetchPromise;
-      })
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
     );
     return;
   }

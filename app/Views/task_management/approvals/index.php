@@ -77,13 +77,13 @@ async function tmDecideApproval(taskId, action) {
         if (!value) return;
         comments = value;
     }
-    const res = await Glopixcel.apiFetch(`/tasks/${taskId}/${action}`, { method: 'POST', body: { comments } });
+    const res = await Glopixcel.callJson(`/tasks/${taskId}/${action}`, { method: 'POST', body: { comments } });
     if (res.success) window.location.reload();
     else Glopixcel.toast(res.message || 'Error', 'error');
 }
 
 async function tmDecideExt(id, decision) {
-    const res = await Glopixcel.apiFetch(`/tm/extensions/${id}/decide`, { method: 'POST', body: { decision } });
+    const res = await Glopixcel.callJson(`/tm/extensions/${id}/decide`, { method: 'POST', body: { decision } });
     if (res.success) window.location.reload();
 }
 </script>

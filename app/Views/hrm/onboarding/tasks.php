@@ -20,7 +20,7 @@
 <?= $this->section('scripts') ?>
 <script>
 async function hrCompObTask(id) {
-    const res = await Glopixcel.apiFetch(`/hr/onboarding/tasks/${id}/complete`, { method: 'POST', body: {} });
+    const res = await Glopixcel.callJson(`/hr/onboarding/tasks/${id}/complete`, { method: 'POST', body: {} });
     if (res.success) window.location.reload();
 }
 </script>

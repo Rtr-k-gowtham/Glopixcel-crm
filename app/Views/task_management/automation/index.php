@@ -90,7 +90,7 @@
 <script>
 $('#newAutoForm').on('submit', async function (e) {
     e.preventDefault();
-    const res = await Glopixcel.apiFetch('/tm/automation', {
+    const res = await Glopixcel.callJson('/tm/automation', {
         method: 'POST',
         body: {
             name: $(this).find('[name="name"]').val(),
@@ -102,7 +102,7 @@ $('#newAutoForm').on('submit', async function (e) {
     if (res.success) window.location.reload();
 });
 async function tmToggleAuto(id) {
-    const res = await Glopixcel.apiFetch(`/tm/automation/${id}/toggle`, { method: 'POST', body: {} });
+    const res = await Glopixcel.callJson(`/tm/automation/${id}/toggle`, { method: 'POST', body: {} });
     if (res.success) window.location.reload();
 }
 </script>
