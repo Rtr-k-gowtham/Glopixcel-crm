@@ -127,4 +127,26 @@ class Clients extends BaseController
             return crm_json_error($e->getMessage(), [], 422);
         }
     }
+
+    private function getPayload(): array
+    {
+        $contentType = strtolower($this->request->getHeaderLine('Content-Type'));
+        if (str_contains($contentType, 'application/json')) {
+            try {
+                $json = $this->request->getJSON(true);
+                if (is_array($json)) {
+                    return $json;
+                }
+            } catch (\Throwable) {
+            }
+        }
+
+        $post = $this->request->getPost();
+        if (is_array($post) && $post !== []) {
+            return $post;
+        }
+
+        $raw = $this->request->getRawInput();
+        return is_array($raw) ? $raw : [];
+    }
 }

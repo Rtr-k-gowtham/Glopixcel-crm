@@ -434,5 +434,33 @@ final class TaskManagementTest extends CIUnitTestCase
             ]);
         $okRes->assertStatus(201);
         $okRes->assertJSONFragment(['success' => true]);
+
+        // Project creation via JSON endpoint
+        $prjRes = $this->actingAs($admin)
+            ->withHeaders([
+                'X-Requested-With' => 'XMLHttpRequest',
+                'X-CSRF-TOKEN'     => csrf_hash(),
+                'Content-Type'     => 'application/json',
+            ])
+            ->withBodyFormat('json')
+            ->post('/projects', [
+                'name'              => 'JSON Project Creation Check',
+                'project_type'      => 'Client',
+                'client_id'         => '',
+                'customer_name'     => 'Apex Infra',
+                'department_id'     => '',
+                'manager_id'        => (int) $admin->id,
+                'start_date'        => date('Y-m-d'),
+                'expected_end_date' => '',
+                'estimated_hours'   => 40,
+                'priority'          => 'Medium',
+                'description'       => '',
+            ]);
+        $prjRes->assertStatus(201);
+        $prjJson = json_decode($prjRes->getJSON(), true);
+        $this->assertTrue($prjJson['success']);
+        $projectId = (int) ($prjJson['data']['id'] ?? 0);
+        $this->assertGreaterThan(0, $projectId);
+        $this->actingAs($admin)->get('/projects/' . $projectId)->assertOK();
     }
 }

@@ -171,4 +171,52 @@ final class CrmFeatureTest extends CIUnitTestCase
         $pdf->assertOK();
         $this->assertStringStartsWith('%PDF', $pdf->response()->getBody());
     }
+
+    public function testClientCrudJsonEndpoints(): void
+    {
+        $user = model(UserModel::class)->findByCredentials(['email' => 'admin@glopixcel.local']);
+
+        $create = $this->actingAs($user)
+            ->withHeaders([
+                'X-Requested-With' => 'XMLHttpRequest',
+                'X-CSRF-TOKEN'     => csrf_hash(),
+                'Content-Type'     => 'application/json',
+            ])
+            ->withBodyFormat('json')
+            ->post('/api/clients', [
+                'company_name'   => 'Apex Infra Solutions',
+                'contact_person' => 'Karthik',
+                'phone_number'   => '9876501234',
+                'email'          => 'karthik@apexinfra.example',
+                'status'         => 'Active',
+            ]);
+        $create->assertStatus(201);
+        $createdJson = json_decode($create->getJSON(), true);
+        $this->assertTrue($createdJson['success']);
+        $clientId = (int) ($createdJson['data']['id'] ?? 0);
+        $this->assertGreaterThan(0, $clientId);
+
+        $update = $this->actingAs($user)
+            ->withHeaders([
+                'X-Requested-With' => 'XMLHttpRequest',
+                'X-CSRF-TOKEN'     => csrf_hash(),
+                'Content-Type'     => 'application/json',
+            ])
+            ->withBodyFormat('json')
+            ->put('/api/clients/' . $clientId, [
+                'company_name' => 'Apex Infra Pvt Ltd',
+                'status'       => 'Active',
+            ]);
+        $update->assertOK();
+        $this->assertTrue(json_decode($update->getJSON(), true)['success']);
+
+        $del = $this->actingAs($user)
+            ->withHeaders([
+                'X-Requested-With' => 'XMLHttpRequest',
+                'X-CSRF-TOKEN'     => csrf_hash(),
+            ])
+            ->delete('/api/clients/' . $clientId);
+        $del->assertOK();
+        $this->assertTrue(json_decode($del->getJSON(), true)['success']);
+    }
 }
