@@ -450,13 +450,11 @@ $canDelete = $user?->can('crm.delete') ?? false;
     document.getElementById('btnConvertLeadClient')?.addEventListener('click', async function () {
         this.disabled = true;
         try {
-            const res = await fetch('/api/leads/<?= (int) $lead['id'] ?>/convert-client', {
+            const json = await Glopixcel.callJson('/api/leads/<?= (int) $lead['id'] ?>/convert-client', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                body: JSON.stringify({})
+                body: {}
             });
-            const json = await res.json();
-            if (!res.ok || !json.status) {
+            if (!json.success) {
                 alert(json.message || 'Could not convert to client.');
                 this.disabled = false;
                 return;
@@ -577,13 +575,11 @@ $canDelete = $user?->can('crm.delete') ?? false;
     document.getElementById('btnConvertLeadClient')?.addEventListener('click', async function () {
         this.disabled = true;
         try {
-            const res = await fetch('/api/leads/<?= (int) $lead['id'] ?>/convert-client', {
+            const json = await Glopixcel.callJson('/api/leads/<?= (int) $lead['id'] ?>/convert-client', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                body: JSON.stringify({})
+                body: {}
             });
-            const json = await res.json();
-            if (!res.ok || !json.status) {
+            if (!json.success) {
                 alert(json.message || 'Could not convert to client.');
                 this.disabled = false;
                 return;

@@ -526,13 +526,11 @@ $today    = date('Y-m-d');
     document.getElementById('btnConvertDealClient')?.addEventListener('click', async function () {
         this.disabled = true;
         try {
-            const res = await fetch('/api/deals/' + dealId + '/convert-client', {
+            const json = await Glopixcel.callJson('/api/deals/' + dealId + '/convert-client', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                body: JSON.stringify({})
+                body: {}
             });
-            const json = await res.json();
-            if (!res.ok || !json.status) {
+            if (!json.success) {
                 alert(json.message || 'Could not convert deal to client.');
                 this.disabled = false;
                 return;

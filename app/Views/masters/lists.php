@@ -210,13 +210,11 @@ document.getElementById('lmForm').addEventListener('submit', async function (e) 
     }
     const url = id ? `${LM_API[kind]}/${id}` : LM_API[kind];
     const method = id ? 'PUT' : 'POST';
-    const res = await fetch(url, {
+    const json = await Glopixcel.callJson(url, {
         method,
-        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-        body: JSON.stringify(payload)
+        body: payload
     });
-    const json = await res.json();
-    if (!res.ok || !json.status) {
+    if (!json.success) {
         alert(json.message || 'Save failed.');
         return;
     }
@@ -226,9 +224,8 @@ document.getElementById('lmForm').addEventListener('submit', async function (e) 
 
 async function deleteLm(kind, id) {
     if (!confirm('Delete this item?')) return;
-    const res = await fetch(`${LM_API[kind]}/${id}`, { method: 'DELETE', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-    const json = await res.json();
-    if (!res.ok || !json.status) {
+    const json = await Glopixcel.callJson(`${LM_API[kind]}/${id}`, { method: 'DELETE' });
+    if (!json.success) {
         alert(json.message || 'Cannot delete item (may be in use).');
         return;
     }

@@ -202,13 +202,11 @@ document.getElementById('clientForm').addEventListener('submit', async function 
     const url = id ? ('/api/clients/' + id) : '/api/clients';
     const method = id ? 'PUT' : 'POST';
     try {
-        const res = await fetch(url, {
+        const json = await Glopixcel.callJson(url, {
             method,
-            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-            body: JSON.stringify(data)
+            body: data
         });
-        const json = await res.json();
-        if (!res.ok || !json.status) {
+        if (!json.success) {
             alert(json.message || 'Save failed.');
             btn.disabled = false;
             return;
@@ -222,9 +220,8 @@ document.getElementById('clientForm').addEventListener('submit', async function 
 
 async function deleteClient(id) {
     if (!confirm('Delete this client?')) return;
-    const res = await fetch('/api/clients/' + id, { method: 'DELETE', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-    const json = await res.json();
-    if (!res.ok || !json.status) {
+    const json = await Glopixcel.callJson('/api/clients/' + id, { method: 'DELETE' });
+    if (!json.success) {
         alert(json.message || 'Failed to delete client.');
         return;
     }

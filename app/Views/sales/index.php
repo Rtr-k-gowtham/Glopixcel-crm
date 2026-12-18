@@ -196,13 +196,11 @@ document.getElementById('newSalesOrderForm')?.addEventListener('submit', async f
     btn.disabled = true;
     const data = Object.fromEntries(new FormData(this).entries());
     try {
-        const res = await fetch('/api/sales', {
+        const json = await Glopixcel.callJson('/api/sales', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-            body: JSON.stringify(data)
+            body: data
         });
-        const json = await res.json();
-        if (!res.ok || !json.status) {
+        if (!json.success) {
             alert(json.message || 'Failed to create Sales Order.');
             btn.disabled = false;
             return;
