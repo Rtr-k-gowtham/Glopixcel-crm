@@ -1,4 +1,4 @@
-const CACHE_NAME = 'glopixcel-crm-v5';
+const CACHE_NAME = 'glopixcel-crm-v6';
 const STATIC_ASSETS = [
   '/assets/css/variables.css',
   '/assets/css/enterprise.css',

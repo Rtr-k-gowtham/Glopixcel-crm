@@ -149,6 +149,84 @@
             $dist.prop('disabled', false).trigger('change');
         },
 
+        // Initialize Flatpickr globally for all date, datetime-local, time, and marked inputs
+        initPickers: function (root) {
+            if (!window.flatpickr) return;
+            const scope = root && root.querySelectorAll ? root : document;
+            const prevSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
+            const nextSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+
+            const attachPicker = function (el, kind) {
+                if (!el || el.dataset.glxPickerInit === '1' || el.dataset.noFlatpickr === '1') return;
+                el.dataset.glxPickerInit = '1';
+
+                const rawVal = (el.value || '').trim();
+                if (kind === 'datetime' && rawVal.indexOf('T') !== -1) {
+                    el.value = rawVal.replace('T', ' ');
+                }
+                if (el.tagName === 'INPUT' && el.type !== 'text') {
+                    el.dataset.glxOrigType = el.type;
+                    el.type = 'text';
+                }
+
+                if (kind === 'date') el.classList.add('glx-fp-date');
+                else if (kind === 'datetime') el.classList.add('glx-fp-datetime');
+                else if (kind === 'time') el.classList.add('glx-fp-time');
+
+                const opts = {
+                    allowInput: true,
+                    disableMobile: true,
+                    prevArrow: prevSvg,
+                    nextArrow: nextSvg,
+                    onOpen: function (_dates, _str, instance) {
+                        const v = (el.value || '').trim();
+                        if (!v) {
+                            if (instance.selectedDates.length) instance.clear(false);
+                        } else {
+                            instance.setDate(v.replace('T', ' '), false);
+                        }
+                    }
+                };
+
+                if (kind === 'time') {
+                    Object.assign(opts, { enableTime: true, noCalendar: true, dateFormat: 'H:i', time_24hr: false });
+                    if (!el.placeholder) el.placeholder = 'HH:MM';
+                } else if (kind === 'datetime') {
+                    Object.assign(opts, { enableTime: true, dateFormat: 'Y-m-d H:i', time_24hr: false });
+                    if (!el.placeholder) el.placeholder = 'YYYY-MM-DD HH:MM';
+                } else {
+                    Object.assign(opts, { dateFormat: 'Y-m-d' });
+                    if (!el.placeholder) el.placeholder = 'YYYY-MM-DD';
+                }
+
+                const fp = flatpickr(el, opts);
+                if (el.form && el.form.dataset.glxFpReset !== '1') {
+                    el.form.dataset.glxFpReset = '1';
+                    el.form.addEventListener('reset', function () {
+                        requestAnimationFrame(function () {
+                            el.form.querySelectorAll('[data-glx-picker-init="1"]').forEach(function (inp) {
+                                if (inp._flatpickr) {
+                                    const val = (inp.value || '').trim();
+                                    if (val) inp._flatpickr.setDate(val.replace('T', ' '), false);
+                                    else inp._flatpickr.clear(false);
+                                }
+                            });
+                        });
+                    });
+                }
+                return fp;
+            };
+
+            if (scope.matches) {
+                if (scope.matches('input[type="date"], .glx-datepicker')) attachPicker(scope, 'date');
+                if (scope.matches('input[type="datetime-local"], .glx-datetimepicker')) attachPicker(scope, 'datetime');
+                if (scope.matches('input[type="time"], .glx-timepicker')) attachPicker(scope, 'time');
+            }
+            scope.querySelectorAll('input[type="date"], .glx-datepicker').forEach(el => attachPicker(el, 'date'));
+            scope.querySelectorAll('input[type="datetime-local"], .glx-datetimepicker').forEach(el => attachPicker(el, 'datetime'));
+            scope.querySelectorAll('input[type="time"], .glx-timepicker').forEach(el => attachPicker(el, 'time'));
+        },
+
         refreshIcons: function () {
             if (window.lucide) {
                 window.lucide.createIcons();
@@ -296,14 +374,26 @@
             });
         }
 
-        // Initialize Flatpickr globally where marked
-        if (window.flatpickr) {
-            document.querySelectorAll('.glx-datepicker').forEach(el => {
-                flatpickr(el, { dateFormat: 'Y-m-d', allowInput: true });
-            });
-            document.querySelectorAll('.glx-timepicker').forEach(el => {
-                flatpickr(el, { enableTime: true, noCalendar: true, dateFormat: 'H:i', time_24hr: false, allowInput: true });
-            });
+        // Initialize Flatpickr globally across all date/datetime/time inputs (and dynamically added nodes)
+        if (window.Glopixcel && window.Glopixcel.initPickers) {
+            window.Glopixcel.initPickers(document);
+            document.addEventListener('focusin', function (e) {
+                if (e.target && e.target.closest && e.target.closest('.flatpickr-calendar')) {
+                    e.stopImmediatePropagation();
+                }
+            }, true);
+            if (window.MutationObserver && document.body) {
+                const fpObs = new MutationObserver(function (mutations) {
+                    mutations.forEach(function (m) {
+                        m.addedNodes.forEach(function (node) {
+                            if (node && node.nodeType === 1) {
+                                window.Glopixcel.initPickers(node);
+                            }
+                        });
+                    });
+                });
+                fpObs.observe(document.body, { childList: true, subtree: true });
+            }
         }
 
         // Auto-apply data-label attributes for responsive mobile card tables

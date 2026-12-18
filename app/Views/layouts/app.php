@@ -26,7 +26,7 @@
 
     <link rel="stylesheet" href="/assets/css/variables.css">
     <link rel="stylesheet" href="/assets/css/enterprise.css">
-    <link rel="stylesheet" href="/assets/css/components.css">
+    <link rel="stylesheet" href="/assets/css/components.css?v=<?= @filemtime(FCPATH . 'assets/css/components.css') ?: '1' ?>">
     <link rel="stylesheet" href="/assets/css/responsive.css">
     <?= $this->renderSection('styles') ?>
 </head>
