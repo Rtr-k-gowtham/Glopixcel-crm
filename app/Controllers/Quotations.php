@@ -30,6 +30,7 @@ class Quotations extends BaseController
 
         $db       = db_connect();
         $clients  = $db->table('clients')->select('id, client_code, company_name, contact_person, phone_number, email, billing_address, gstin')->where('tenant_id', $tenantId)->where('deleted_at', null)->orderBy('company_name', 'ASC')->get()->getResultArray();
+        $leads    = $db->table('leads')->select('id, lead_code, company_name, contact_person, phone_number, email')->where('deleted_at', null)->orderBy('id', 'DESC')->limit(300)->get()->getResultArray();
         $deals    = $db->table('deals')->select('id, deal_code, title, company_name, contact_person, phone_number, email, deal_value')->where('deleted_at', null)->orderBy('id', 'DESC')->limit(100)->get()->getResultArray();
         $products = $db->table('products')->where('is_active', 1)->orderBy('name', 'ASC')->get()->getResultArray();
         $users    = $db->table('users')->select('id, full_name, username')->where('deleted_at', null)->orderBy('full_name', 'ASC')->get()->getResultArray();
@@ -43,6 +44,7 @@ class Quotations extends BaseController
             'quotations' => $quotations,
             'filters'    => $filters,
             'clients'    => $clients,
+            'leads'      => $leads,
             'deals'      => $deals,
             'products'   => $products,
             'users'      => $users,

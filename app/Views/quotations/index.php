@@ -115,10 +115,10 @@
             </div>
             <div class="modal-body">
                 <div class="row g-2 mb-3">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <label class="form-label">Select Client (Optional)</label>
-                        <select name="client_id" id="qtClientSelect" class="form-select">
-                            <option value="">-- Standalone / Walk-in --</option>
+                        <select name="client_id" id="qtClientSelect" class="form-select" data-allow-clear="true">
+                            <option value="">-- Select Client --</option>
                             <?php foreach ($clients as $cl): ?>
                                 <option value="<?= (int) $cl['id'] ?>"
                                     data-company="<?= esc($cl['company_name']) ?>"
@@ -132,9 +132,24 @@
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-4">
+                        <label class="form-label">Or Select Lead (Optional)</label>
+                        <select name="lead_id" id="qtLeadSelect" class="form-select" data-allow-clear="true">
+                            <option value="">-- Select Lead --</option>
+                            <?php foreach ($leads ?? [] as $ld): ?>
+                                <option value="<?= (int) $ld['id'] ?>"
+                                    data-company="<?= esc($ld['company_name']) ?>"
+                                    data-contact="<?= esc($ld['contact_person'] ?? '') ?>"
+                                    data-phone="<?= esc($ld['phone_number'] ?? '') ?>"
+                                    data-email="<?= esc($ld['email'] ?? '') ?>">
+                                    <?= esc($ld['lead_code'] . ' — ' . $ld['company_name']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
                         <label class="form-label">Or Link Deal (Optional)</label>
-                        <select name="deal_id" id="qtDealSelect" class="form-select">
+                        <select name="deal_id" id="qtDealSelect" class="form-select" data-allow-clear="true">
                             <option value="">-- None --</option>
                             <?php foreach ($deals as $dl): ?>
                                 <option value="<?= (int) $dl['id'] ?>"
@@ -269,25 +284,27 @@ function calcQtTotals() {
 
 document.getElementById('btnAddQtRow')?.addEventListener('click', () => addQtRow());
 
-document.getElementById('qtClientSelect')?.addEventListener('change', function () {
-    const o = this.options[this.selectedIndex];
-    if (!o || !o.value) return;
-    document.getElementById('qtCompany').value = o.dataset.company || '';
-    document.getElementById('qtContact').value = o.dataset.contact || '';
-    document.getElementById('qtPhone').value   = o.dataset.phone || '';
-    document.getElementById('qtEmail').value   = o.dataset.email || '';
-    document.getElementById('qtAddress').value = o.dataset.address || '';
-    document.getElementById('qtGstin').value   = o.dataset.gstin || '';
-});
+function fillCustomerFromOption(opt) {
+    if (!opt || !opt.value) return;
+    document.getElementById('qtCompany').value = opt.dataset.company || '';
+    document.getElementById('qtContact').value = opt.dataset.contact || '';
+    document.getElementById('qtPhone').value   = opt.dataset.phone || '';
+    document.getElementById('qtEmail').value   = opt.dataset.email || '';
+    if (opt.dataset.address !== undefined) document.getElementById('qtAddress').value = opt.dataset.address || '';
+    if (opt.dataset.gstin !== undefined) document.getElementById('qtGstin').value = opt.dataset.gstin || '';
+}
 
-document.getElementById('qtDealSelect')?.addEventListener('change', function () {
-    const o = this.options[this.selectedIndex];
-    if (!o || !o.value) return;
-    document.getElementById('qtCompany').value = o.dataset.company || '';
-    document.getElementById('qtContact').value = o.dataset.contact || '';
-    document.getElementById('qtPhone').value   = o.dataset.phone || '';
-    document.getElementById('qtEmail').value   = o.dataset.email || '';
-});
+if (window.jQuery) {
+    jQuery('#qtClientSelect, #qtLeadSelect, #qtDealSelect').on('change', function () {
+        fillCustomerFromOption(this.options[this.selectedIndex]);
+    });
+} else {
+    ['qtClientSelect', 'qtLeadSelect', 'qtDealSelect'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', function () {
+            fillCustomerFromOption(this.options[this.selectedIndex]);
+        });
+    });
+}
 
 document.getElementById('newQuotationForm')?.addEventListener('submit', async function (e) {
     e.preventDefault();

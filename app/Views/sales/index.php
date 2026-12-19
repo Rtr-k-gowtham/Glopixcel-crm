@@ -207,17 +207,26 @@ document.getElementById('soClientSelect')?.addEventListener('change', function (
     }
 });
 
-document.getElementById('soLeadSelect')?.addEventListener('change', function () {
-    const opt = this.options[this.selectedIndex];
+function fillSoLead(opt) {
     if (!opt || !opt.value) return;
     document.getElementById('soCompany').value = opt.dataset.company || '';
     document.getElementById('soContact').value = opt.dataset.contact || '';
     document.getElementById('soPhone').value   = opt.dataset.phone || '';
     document.getElementById('soEmail').value   = opt.dataset.email || '';
     if (opt.dataset.product && opt.dataset.product !== '0') {
-        document.getElementById('soProduct').value = opt.dataset.product;
+        if (window.jQuery) jQuery('#soProduct').val(opt.dataset.product).trigger('change');
+        else document.getElementById('soProduct').value = opt.dataset.product;
     }
-});
+}
+if (window.jQuery) {
+    jQuery('#soLeadSelect').on('change', function () {
+        fillSoLead(this.options[this.selectedIndex]);
+    });
+} else {
+    document.getElementById('soLeadSelect')?.addEventListener('change', function () {
+        fillSoLead(this.options[this.selectedIndex]);
+    });
+}
 
 document.getElementById('newSalesOrderForm')?.addEventListener('submit', async function (e) {
     e.preventDefault();
