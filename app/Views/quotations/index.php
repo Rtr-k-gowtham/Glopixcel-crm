@@ -308,18 +308,16 @@ document.getElementById('newQuotationForm')?.addEventListener('submit', async fu
     });
 
     try {
-        const res = await fetch('/api/quotations', {
+        const res = await Glopixcel.apiFetch('/api/quotations', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
             body: JSON.stringify(data)
         });
-        const json = await res.json();
-        if (!res.ok || !json.status) {
-            alert(json.message || 'Failed to create quotation.');
+        if (!res.ok || !res.data?.success) {
+            alert(res.data?.message || 'Failed to create quotation.');
             btn.disabled = false;
             return;
         }
-        window.location.href = '/quotations/view/' + json.data.quotation.id;
+        window.location.href = '/quotations/view/' + res.data.data.quotation.id;
     } catch (err) {
         alert('Network error creating quotation.');
         btn.disabled = false;

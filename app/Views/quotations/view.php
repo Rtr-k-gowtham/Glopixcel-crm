@@ -175,45 +175,39 @@ const quoteId = <?= (int) $quotation['id'] ?>;
 
 document.querySelectorAll('.btn-qt-status').forEach(btn => {
     btn.addEventListener('click', async function () {
-        const res = await fetch('/api/quotations/' + quoteId + '/status', {
+        const res = await Glopixcel.apiFetch('/api/quotations/' + quoteId + '/status', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
             body: JSON.stringify({ status: this.dataset.status })
         });
-        const json = await res.json();
-        if (res.ok && json.status) window.location.reload();
-        else alert(json.message || 'Status update failed.');
+        if (res.ok && res.data?.success) window.location.reload();
+        else alert(res.data?.message || 'Status update failed.');
     });
 });
 
 document.getElementById('btnQtToOrder')?.addEventListener('click', async function () {
     this.disabled = true;
-    const res = await fetch('/api/quotations/' + quoteId + '/convert-order', {
+    const res = await Glopixcel.apiFetch('/api/quotations/' + quoteId + '/convert-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
         body: JSON.stringify({})
     });
-    const json = await res.json();
-    if (res.ok && json.status) {
-        window.location.href = '/sales/view/' + json.data.sales_order_id;
+    if (res.ok && res.data?.success) {
+        window.location.href = '/sales/view/' + res.data.data.sales_order_id;
     } else {
-        alert(json.message || 'Conversion failed.');
+        alert(res.data?.message || 'Conversion failed.');
         this.disabled = false;
     }
 });
 
 document.getElementById('btnQtToInvoice')?.addEventListener('click', async function () {
     this.disabled = true;
-    const res = await fetch('/api/quotations/' + quoteId + '/convert-invoice', {
+    const res = await Glopixcel.apiFetch('/api/quotations/' + quoteId + '/convert-invoice', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
         body: JSON.stringify({})
     });
-    const json = await res.json();
-    if (res.ok && json.status) {
-        window.location.href = '/invoices/view/' + json.data.invoice_id;
+    if (res.ok && res.data?.success) {
+        window.location.href = '/invoices/view/' + res.data.data.invoice_id;
     } else {
-        alert(json.message || 'Conversion failed.');
+        alert(res.data?.message || 'Conversion failed.');
         this.disabled = false;
     }
 });
