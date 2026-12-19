@@ -44,6 +44,7 @@
                         <td class="text-end text-nowrap">
                             <a href="/invoices/view/<?= (int) $inv['id'] ?>" class="btn btn-outline-secondary btn-xs">View</a>
                             <a href="/invoices/pdf/<?= (int) $inv['id'] ?>" class="btn btn-primary btn-xs">PDF</a>
+                            <button type="button" class="btn btn-outline-danger btn-xs" onclick="deleteInvoice(<?= (int) $inv['id'] ?>)">Delete</button>
                         </td>
                     </tr>
                 <?php endforeach; endif; ?>
@@ -130,5 +131,15 @@ document.getElementById('newInvoiceForm')?.addEventListener('submit', async func
         Glopixcel.toast(res.data?.message || 'Unable to create invoice', 'error');
     }
 });
+
+async function deleteInvoice(id) {
+    if (!confirm('Delete this Invoice permanently?')) return;
+    const res = await Glopixcel.apiFetch('/api/invoices/' + id, { method: 'DELETE' });
+    if (res.ok && res.data?.success) {
+        window.location.reload();
+    } else {
+        Glopixcel.toast(res.data?.message || 'Failed to delete invoice', 'error');
+    }
+}
 </script>
 <?= $this->endSection() ?>

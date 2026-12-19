@@ -486,4 +486,55 @@ class SalesInvoiceService
 
         return 'SO-' . $year . '-' . str_pad((string) $next, 4, '0', STR_PAD_LEFT);
     }
+
+    public function deleteSalesOrder(int $orderId): void
+    {
+        $so = model(SalesOrderModel::class)->find($orderId);
+        if (! $so) {
+            throw new RuntimeException('Sales Order not found.');
+        }
+
+        $this->db->transBegin();
+        try {
+            $this->db->table('sales_payments')->where('sales_order_id', $orderId)->delete();
+            $this->db->table('invoices')->where('sales_order_id', $orderId)->update(['sales_order_id' => null]);
+            if ($this->db->tableExists('quotations')) {
+                $this->db->table('quotations')->where('sales_order_id', $orderId)->update(['sales_order_id' => null]);
+            }
+            model(SalesOrderModel::class)->delete($orderId);
+
+            if ($this->db->transStatus() === false) {
+                throw new RuntimeException('Failed to delete Sales Order.');
+            }
+            $this->db->transCommit();
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
+
+    public function deleteInvoice(int $invoiceId): void
+    {
+        $inv = model(InvoiceModel::class)->find($invoiceId);
+        if (! $inv) {
+            throw new RuntimeException('Invoice not found.');
+        }
+
+        $this->db->transBegin();
+        try {
+            model(InvoiceItemModel::class)->where('invoice_id', $invoiceId)->delete();
+            if ($this->db->tableExists('quotations')) {
+                $this->db->table('quotations')->where('converted_invoice_id', $invoiceId)->update(['converted_invoice_id' => null]);
+            }
+            model(InvoiceModel::class)->delete($invoiceId);
+
+            if ($this->db->transStatus() === false) {
+                throw new RuntimeException('Failed to delete Invoice.');
+            }
+            $this->db->transCommit();
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
 }

@@ -20,6 +20,7 @@
         <a href="/sales" class="btn btn-outline-secondary"><i data-lucide="arrow-left"></i> All Sales</a>
         <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#recordPaymentModal"><i data-lucide="indian-rupee"></i> Record Payment</button>
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#genInvoiceModal"><i data-lucide="file-plus"></i> Generate Invoice</button>
+        <button type="button" class="btn btn-outline-danger" id="btnDeleteSalesOrder"><i data-lucide="trash-2"></i> Delete Order</button>
     </div>
 </div>
 
@@ -252,6 +253,16 @@
             window.location.href = '/invoices/view/' + res.data.data.invoice.id;
         } else {
             Glopixcel.toast(res.data?.message || 'Failed to generate invoice', 'error');
+        }
+    });
+
+    document.getElementById('btnDeleteSalesOrder')?.addEventListener('click', async function () {
+        if (!confirm('Delete this Sales Order and its payment history?')) return;
+        const res = await Glopixcel.apiFetch('/api/sales/' + orderId, { method: 'DELETE' });
+        if (res.ok && res.data?.success) {
+            window.location.href = '/sales';
+        } else {
+            Glopixcel.toast(res.data?.message || 'Failed to delete Sales Order', 'error');
         }
     });
 })();

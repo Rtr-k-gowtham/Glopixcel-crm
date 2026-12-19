@@ -167,6 +167,26 @@ class Sales extends BaseController
             ->setBody($dompdf->output());
     }
 
+    public function deleteOrderApi(int $id): ResponseInterface
+    {
+        try {
+            $this->svc->deleteSalesOrder($id);
+            return crm_json_success('Sales Order deleted.');
+        } catch (\Throwable $e) {
+            return crm_json_error($e->getMessage(), [], 422);
+        }
+    }
+
+    public function deleteInvoiceApi(int $id): ResponseInterface
+    {
+        try {
+            $this->svc->deleteInvoice($id);
+            return crm_json_success('Invoice deleted.');
+        } catch (\Throwable $e) {
+            return crm_json_error($e->getMessage(), [], 422);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */

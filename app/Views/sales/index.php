@@ -71,6 +71,7 @@
                     </td>
                     <td class="text-end text-nowrap">
                         <a href="/sales/view/<?= (int) $o['id'] ?>" class="btn btn-outline-secondary btn-xs">Manage</a>
+                        <button type="button" class="btn btn-outline-danger btn-xs" onclick="deleteSalesOrder(<?= (int) $o['id'] ?>)">Delete</button>
                     </td>
                 </tr>
                 <?php endforeach; endif; ?>
@@ -249,5 +250,15 @@ document.getElementById('newSalesOrderForm')?.addEventListener('submit', async f
         btn.disabled = false;
     }
 });
+
+async function deleteSalesOrder(id) {
+    if (!confirm('Delete this Sales Order and its payment history?')) return;
+    const res = await Glopixcel.apiFetch('/api/sales/' + id, { method: 'DELETE' });
+    if (res.ok && res.data?.success) {
+        window.location.reload();
+    } else {
+        alert(res.data?.message || 'Failed to delete Sales Order.');
+    }
+}
 </script>
 <?= $this->endSection() ?>

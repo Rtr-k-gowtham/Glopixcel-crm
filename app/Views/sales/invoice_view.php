@@ -64,6 +64,7 @@
         <a href="/invoices" class="btn btn-outline-secondary"><i data-lucide="arrow-left"></i> All Invoices</a>
         <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i data-lucide="printer"></i> Print Invoice</button>
         <a href="/invoices/pdf/<?= (int) $invoice['id'] ?>" class="btn btn-primary"><i data-lucide="download"></i> Download PDF</a>
+        <button type="button" class="btn btn-outline-danger" id="btnDeleteInvoice"><i data-lucide="trash-2"></i> Delete Invoice</button>
     </div>
 </div>
 
@@ -205,4 +206,18 @@ $statusCls   = $statusUpper === 'PAID' ? 'glx-badge-success' : ($statusUpper ===
         </div>
     </div>
 </div>
+<?= $this->endSection() ?>
+
+<?= $this->section('scripts') ?>
+<script>
+document.getElementById('btnDeleteInvoice')?.addEventListener('click', async function () {
+    if (!confirm('Delete this Invoice permanently?')) return;
+    const res = await Glopixcel.apiFetch('/api/invoices/<?= (int) $invoice['id'] ?>', { method: 'DELETE' });
+    if (res.ok && res.data?.success) {
+        window.location.href = '/invoices';
+    } else {
+        Glopixcel.toast(res.data?.message || 'Failed to delete invoice', 'error');
+    }
+});
+</script>
 <?= $this->endSection() ?>

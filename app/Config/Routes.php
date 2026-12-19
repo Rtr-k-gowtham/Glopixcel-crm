@@ -137,10 +137,12 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
         $routes->post('quotations/(:num)/convert-order', 'Quotations::convertToOrderApi/$1', ['filter' => 'crm.perm:crm.create']);
         $routes->post('quotations/(:num)/convert-invoice', 'Quotations::convertToInvoiceApi/$1', ['filter' => 'crm.perm:crm.create']);
         $routes->post('sales', 'Sales::createOrderApi', ['filter' => 'crm.perm:crm.create']);
+        $routes->delete('sales/(:num)', 'Sales::deleteOrderApi/$1', ['filter' => 'crm.perm:crm.delete']);
         $routes->post('sales/(:num)/payments', 'Sales::recordPaymentApi/$1', ['filter' => 'crm.perm:crm.edit']);
         $routes->post('sales/(:num)/status', 'Sales::updateOrderStatusApi/$1', ['filter' => 'crm.perm:crm.edit']);
         $routes->post('sales/(:num)/invoice', 'Sales::createInvoiceFromOrderApi/$1', ['filter' => 'crm.perm:crm.create']);
         $routes->post('invoices', 'Sales::createInvoiceApi', ['filter' => 'crm.perm:crm.create']);
+        $routes->delete('invoices/(:num)', 'Sales::deleteInvoiceApi/$1', ['filter' => 'crm.perm:crm.delete']);
 
         // Follow-ups API
         $routes->get('follow-ups', 'FollowUps::listApi', ['filter' => 'crm.perm:crm.view']);
