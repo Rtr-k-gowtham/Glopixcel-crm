@@ -7,6 +7,7 @@
         <p class="glx-page-subtitle">Track closed-won deals, advance payments, balance due, and invoices.</p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
+        <a href="/quotations" class="btn btn-outline-secondary"><i data-lucide="file-spreadsheet"></i> Quotations</a>
         <a href="/invoices" class="btn btn-outline-secondary"><i data-lucide="file-text"></i> All Invoices</a>
         <a href="/deals" class="btn btn-outline-secondary"><i data-lucide="briefcase"></i> Deals Pipeline</a>
         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newSalesOrderModal"><i data-lucide="plus"></i> New Sales Order</button>

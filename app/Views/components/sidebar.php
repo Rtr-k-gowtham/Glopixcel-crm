@@ -57,6 +57,7 @@ $isCrmSection       = ! $isTmSection && ! $isHrSection && ! $isAnalyticsSection 
                 <a href="/leads" class="glx-nav-subitem <?= str_starts_with($path, '/leads') ? 'active' : '' ?>">Lead Management</a>
                 <a href="/deals" class="glx-nav-subitem <?= str_starts_with($path, '/deals') ? 'active' : '' ?>">Deals &amp; Pipeline</a>
                 <a href="/clients" class="glx-nav-subitem <?= str_starts_with($path, '/clients') ? 'active' : '' ?>">Client Master</a>
+                <a href="/quotations" class="glx-nav-subitem <?= str_starts_with($path, '/quotations') ? 'active' : '' ?>">Quotations</a>
                 <a href="/sales" class="glx-nav-subitem <?= str_starts_with($path, '/sales') ? 'active' : '' ?>">Sales Orders</a>
                 <a href="/invoices" class="glx-nav-subitem <?= str_starts_with($path, '/invoices') ? 'active' : '' ?>">Invoices</a>
                 <a href="/follow-ups" class="glx-nav-subitem <?= str_starts_with($path, '/follow-ups') ? 'active' : '' ?>">Follow-ups</a>

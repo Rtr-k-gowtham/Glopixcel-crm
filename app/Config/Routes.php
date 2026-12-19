@@ -55,6 +55,11 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
     $routes->get('clients', 'Clients::index', ['filter' => 'crm.perm:crm.view']);
     $routes->get('clients/view/(:num)', 'Clients::view/$1', ['filter' => 'crm.perm:crm.view']);
 
+    // Quotations Pages
+    $routes->get('quotations', 'Quotations::index', ['filter' => 'crm.perm:crm.view']);
+    $routes->get('quotations/view/(:num)', 'Quotations::view/$1', ['filter' => 'crm.perm:crm.view']);
+    $routes->get('quotations/pdf/(:num)', 'Quotations::downloadPdf/$1', ['filter' => 'crm.perm:crm.view']);
+
     // Follow-ups & Meetings Pages
     $routes->get('follow-ups', 'FollowUps::index', ['filter' => 'crm.perm:crm.view']);
     $routes->get('meetings', 'Meetings::index', ['filter' => 'crm.perm:crm.view']);
@@ -126,6 +131,10 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
         $routes->delete('clients/(:num)', 'Clients::deleteApi/$1', ['filter' => 'crm.perm:crm.delete']);
 
         // Sales & Invoices API
+        $routes->post('quotations', 'Quotations::createApi', ['filter' => 'crm.perm:crm.create']);
+        $routes->post('quotations/(:num)/status', 'Quotations::updateStatusApi/$1', ['filter' => 'crm.perm:crm.edit']);
+        $routes->post('quotations/(:num)/convert-order', 'Quotations::convertToOrderApi/$1', ['filter' => 'crm.perm:crm.create']);
+        $routes->post('quotations/(:num)/convert-invoice', 'Quotations::convertToInvoiceApi/$1', ['filter' => 'crm.perm:crm.create']);
         $routes->post('sales', 'Sales::createOrderApi', ['filter' => 'crm.perm:crm.create']);
         $routes->post('sales/(:num)/payments', 'Sales::recordPaymentApi/$1', ['filter' => 'crm.perm:crm.edit']);
         $routes->post('sales/(:num)/status', 'Sales::updateOrderStatusApi/$1', ['filter' => 'crm.perm:crm.edit']);
