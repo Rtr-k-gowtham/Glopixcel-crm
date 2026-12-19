@@ -46,7 +46,7 @@ class PayslipService
             'deductions' => $deductions,
             'masked_bank'=> $bank ? ('XXXX-' . $bank['account_last4'] . ' (' . $bank['ifsc_code'] . ')') : '-',
             'company'    => [
-                'name'    => $settings['payslip_company_name'] ?? 'Glopixcel Technologies Pvt Ltd',
+                'name'    => $settings['payslip_company_name'] ?? 'Glopixcel Infotech',
                 'address' => $settings['payslip_company_address'] ?? '',
             ],
             'net_words'  => $this->numberToWords((int) round((float) $ps['net_salary'])) . ' Rupees Only',

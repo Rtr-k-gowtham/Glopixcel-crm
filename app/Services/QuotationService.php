@@ -154,6 +154,8 @@ class QuotationService
                 'grand_total'     => $grandTotal,
                 'status'          => in_array(($input['status'] ?? 'Draft'), ['Draft', 'Sent', 'Accepted', 'Rejected'], true) ? ($input['status'] ?? 'Draft') : 'Draft',
                 'terms'           => trim((string) ($input['terms'] ?? '1. Quotation valid for 15 days. 2. Taxes (GST) applicable as shown.')) ?: null,
+                'scope_of_work'   => trim((string) ($input['scope_of_work'] ?? '')) ?: null,
+                'features'        => trim((string) ($input['features'] ?? '')) ?: null,
                 'notes'           => trim((string) ($input['notes'] ?? '')) ?: null,
                 'owner_id'        => ! empty($input['owner_id']) ? (int) $input['owner_id'] : ($actorId > 0 ? $actorId : 1),
                 'created_by'      => $actorId > 0 ? $actorId : 1,
@@ -273,6 +275,8 @@ class QuotationService
                 'grand_total'     => $grandTotal,
                 'status'          => in_array(($input['status'] ?? $existing['status']), ['Draft', 'Sent', 'Accepted', 'Rejected', 'Converted'], true) ? ($input['status'] ?? $existing['status']) : $existing['status'],
                 'terms'           => trim((string) ($input['terms'] ?? '')) ?: null,
+                'scope_of_work'   => trim((string) ($input['scope_of_work'] ?? '')) ?: null,
+                'features'        => trim((string) ($input['features'] ?? '')) ?: null,
                 'notes'           => trim((string) ($input['notes'] ?? '')) ?: null,
             ]);
 

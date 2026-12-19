@@ -17,7 +17,7 @@ class Settings extends BaseController
             'title'       => 'CRM Settings',
             'breadcrumbs' => [['label' => 'Settings']],
             'settings'    => [
-                'companyName'       => (string) (setting('Crm.companyName') ?: 'Glopixcel Technologies Pvt Ltd'),
+                'companyName'       => (string) (setting('Crm.companyName') ?: 'Glopixcel Infotech'),
                 'leadPrefix'        => (string) (setting('Crm.leadPrefix') ?: 'GLX-LD-'),
                 'timezone'          => (string) (setting('Crm.timezone') ?: 'Asia/Kolkata'),
                 'dateFormat'        => (string) (setting('Crm.dateFormat') ?: 'd M Y'),

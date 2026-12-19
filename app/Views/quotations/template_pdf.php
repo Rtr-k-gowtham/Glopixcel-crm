@@ -102,6 +102,25 @@ body { font-family: 'Lexend', 'DejaVu Sans', sans-serif; font-size: 11px; color:
     </tbody>
 </table>
 
+<?php if (! empty($quotation['scope_of_work']) || ! empty($quotation['features'])): ?>
+<table class="info-tbl" style="margin-bottom:14px;">
+    <tr>
+        <?php if (! empty($quotation['scope_of_work'])): ?>
+        <td class="info-box" style="width:<?= ! empty($quotation['features']) ? '50%' : '100%' ?>;">
+            <div class="lbl">Scope of Work</div>
+            <div style="font-size:10px;color:#334155;line-height:1.5;"><?= nl2br(esc($quotation['scope_of_work'])) ?></div>
+        </td>
+        <?php endif; ?>
+        <?php if (! empty($quotation['features'])): ?>
+        <td class="info-box" style="width:<?= ! empty($quotation['scope_of_work']) ? '50%' : '100%' ?>;">
+            <div class="lbl">Features</div>
+            <div style="font-size:10px;color:#334155;line-height:1.5;"><?= nl2br(esc($quotation['features'])) ?></div>
+        </td>
+        <?php endif; ?>
+    </tr>
+</table>
+<?php endif; ?>
+
 <table class="bottom-tbl">
     <tr>
         <td style="width:56%;padding-right:16px;">

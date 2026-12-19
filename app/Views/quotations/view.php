@@ -137,6 +137,27 @@
             </table>
         </div>
 
+        <?php if (! empty($quotation['scope_of_work']) || ! empty($quotation['features'])): ?>
+        <div class="row g-3 mb-4">
+            <?php if (! empty($quotation['scope_of_work'])): ?>
+            <div class="col-md-<?= ! empty($quotation['features']) ? '6' : '12' ?>">
+                <div class="glx-qt-box h-100">
+                    <div class="glx-qt-label">Scope of Work</div>
+                    <div style="font-size:12px;color:#334155;line-height:1.6;"><?= nl2br(esc($quotation['scope_of_work'])) ?></div>
+                </div>
+            </div>
+            <?php endif; ?>
+            <?php if (! empty($quotation['features'])): ?>
+            <div class="col-md-<?= ! empty($quotation['scope_of_work']) ? '6' : '12' ?>">
+                <div class="glx-qt-box h-100">
+                    <div class="glx-qt-label">Features</div>
+                    <div style="font-size:12px;color:#334155;line-height:1.6;"><?= nl2br(esc($quotation['features'])) ?></div>
+                </div>
+            </div>
+            <?php endif; ?>
+        </div>
+        <?php endif; ?>
+
         <div class="row align-items-end g-4">
             <div class="col-md-7">
                 <?php if (! empty($quotation['terms']) || ! empty($quotation['notes'])): ?>
@@ -245,6 +266,14 @@
                 </div>
 
                 <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label">Scope of Work</label>
+                        <textarea name="scope_of_work" class="form-control form-control-sm" rows="3"><?= esc($quotation['scope_of_work'] ?? '') ?></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Features</label>
+                        <textarea name="features" class="form-control form-control-sm" rows="3"><?= esc($quotation['features'] ?? '') ?></textarea>
+                    </div>
                     <div class="col-md-8">
                         <label class="form-label">Terms &amp; Conditions</label>
                         <input type="text" name="terms" class="form-control form-control-sm" value="<?= esc($quotation['terms'] ?? '') ?>">
@@ -255,7 +284,7 @@
                     </div>
                     <div class="col-12">
                         <label class="form-label">Notes</label>
-                        <input type="text" name="notes" class="form-control form-control-sm" value="<?= esc($quotation['notes'] ?? '') ?>">
+                        <textarea name="notes" class="form-control form-control-sm" rows="2"><?= esc($quotation['notes'] ?? '') ?></textarea>
                     </div>
                 </div>
             </div>

@@ -227,11 +227,21 @@
                 </div>
 
                 <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label">Scope of Work</label>
+                        <textarea name="scope_of_work" class="form-control form-control-sm" rows="3" placeholder="Define deliverables, implementation phases, and project scope..."></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Features</label>
+                        <textarea name="features" class="form-control form-control-sm" rows="3" placeholder="List included modules, integrations, and key features..."></textarea>
+                    </div>
                     <div class="col-md-8">
                         <label class="form-label">Terms &amp; Conditions</label>
                         <input type="text" name="terms" class="form-control form-control-sm" value="1. Quotation valid for 15 days. 2. Taxes (GST) applicable as shown. 3. 50% advance with PO.">
+                        <label class="form-label mt-2">Notes</label>
+                        <input type="text" name="notes" class="form-control form-control-sm" placeholder="Additional remarks or special notes...">
                     </div>
-                    <div class="col-md-4 text-end">
+                    <div class="col-md-4 text-end align-self-end">
                         <div class="glx-helper-text">Estimated Grand Total</div>
                         <div class="fw-bold" style="font-size:20px;color:var(--glx-primary);" id="qtLiveGrandTotal">₹0.00</div>
                     </div>

@@ -71,7 +71,7 @@ class Quotations extends BaseController
             'quotation'   => $detail['quotation'],
             'items'       => $detail['items'],
             'products'    => $products,
-            'companyName' => (string) (setting('Crm.companyName') ?: 'Glopixcel Technologies Pvt Ltd'),
+            'companyName' => (string) (setting('Crm.companyName') ?: 'Glopixcel Infotech'),
         ]);
     }
 
@@ -85,7 +85,7 @@ class Quotations extends BaseController
         $html = view('quotations/template_pdf', [
             'quotation'   => $detail['quotation'],
             'items'       => $detail['items'],
-            'companyName' => (string) (setting('Crm.companyName') ?: 'Glopixcel Technologies Pvt Ltd'),
+            'companyName' => (string) (setting('Crm.companyName') ?: 'Glopixcel Infotech'),
         ]);
 
         $options = new Options();

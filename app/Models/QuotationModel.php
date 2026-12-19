@@ -35,6 +35,8 @@ class QuotationModel extends Model
         'grand_total',
         'status',
         'terms',
+        'scope_of_work',
+        'features',
         'notes',
         'owner_id',
         'created_by',

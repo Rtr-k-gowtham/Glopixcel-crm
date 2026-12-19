@@ -137,7 +137,7 @@ class Sales extends BaseController
             'breadcrumbs' => [['label' => 'Invoices', 'url' => '/invoices'], ['label' => $detail['invoice']['invoice_number']]],
             'invoice'     => $detail['invoice'],
             'items'       => $detail['items'],
-            'companyName' => (string) (setting('Crm.companyName') ?: 'Glopixcel Technologies Pvt Ltd'),
+            'companyName' => (string) (setting('Crm.companyName') ?: 'Glopixcel Infotech'),
         ]);
     }
 
@@ -151,7 +151,7 @@ class Sales extends BaseController
         $html = view('sales/invoice_template_pdf', [
             'invoice'     => $detail['invoice'],
             'items'       => $detail['items'],
-            'companyName' => (string) (setting('Crm.companyName') ?: 'Glopixcel Technologies Pvt Ltd'),
+            'companyName' => (string) (setting('Crm.companyName') ?: 'Glopixcel Infotech'),
         ]);
 
         $options = new Options();
