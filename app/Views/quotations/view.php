@@ -31,6 +31,7 @@
     </div>
     <div class="d-flex gap-2 flex-wrap">
         <a href="/quotations" class="btn btn-outline-secondary"><i data-lucide="arrow-left"></i> All Quotations</a>
+        <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editQuotationModal"><i data-lucide="pencil"></i> Edit Quotation</button>
         <button type="button" class="btn btn-outline-secondary" onclick="window.print()"><i data-lucide="printer"></i> Print</button>
         <a href="/quotations/pdf/<?= (int) $quotation['id'] ?>" class="btn btn-outline-primary"><i data-lucide="download"></i> Download PDF</a>
         <?php if (empty($quotation['sales_order_id'])): ?>
@@ -170,8 +171,170 @@
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
+<!-- Edit Quotation Modal -->
+<div class="modal fade" id="editQuotationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <form class="modal-content" id="editQuotationForm">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Quotation — <?= esc($quotation['quotation_number']) ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Company / Customer Name <span class="text-danger">*</span></label>
+                        <input type="text" name="company_name" class="form-control" value="<?= esc($quotation['company_name']) ?>" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Contact Person</label>
+                        <input type="text" name="contact_person" class="form-control" value="<?= esc($quotation['contact_person'] ?? '') ?>">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Phone Number</label>
+                        <input type="text" name="phone_number" class="form-control" value="<?= esc($quotation['phone_number'] ?? '') ?>">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" value="<?= esc($quotation['email'] ?? '') ?>">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">GSTIN</label>
+                        <input type="text" name="gstin" class="form-control" value="<?= esc($quotation['gstin'] ?? '') ?>">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Quote Date</label>
+                        <input type="date" name="quote_date" class="form-control" value="<?= esc($quotation['quote_date']) ?>">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Billing Address</label>
+                        <input type="text" name="billing_address" class="form-control" value="<?= esc($quotation['billing_address'] ?? '') ?>">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Valid Until</label>
+                        <input type="date" name="valid_until" class="form-control" value="<?= esc($quotation['valid_until'] ?? '') ?>">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Status</label>
+                        <select name="status" class="form-select">
+                            <?php foreach (['Draft', 'Sent', 'Accepted', 'Rejected', 'Converted'] as $st): ?>
+                                <option value="<?= $st ?>" <?= $quotation['status'] === $st ? 'selected' : '' ?>><?= $st ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-semibold mb-0">Line Items</h6>
+                    <button type="button" class="btn btn-outline-primary btn-xs" id="btnAddEditQtRow"><i data-lucide="plus"></i> Add Item</button>
+                </div>
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm table-bordered align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Item / Service</th>
+                                <th style="width:90px;">Qty</th>
+                                <th style="width:130px;">Unit Price (₹)</th>
+                                <th style="width:90px;">Disc %</th>
+                                <th style="width:90px;">GST %</th>
+                                <th style="width:130px;" class="text-end">Line Total</th>
+                                <th style="width:45px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="editQtItemsBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="row g-2">
+                    <div class="col-md-8">
+                        <label class="form-label">Terms &amp; Conditions</label>
+                        <input type="text" name="terms" class="form-control form-control-sm" value="<?= esc($quotation['terms'] ?? '') ?>">
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="glx-helper-text">Updated Grand Total</div>
+                        <div class="fw-bold" style="font-size:20px;color:var(--glx-primary);" id="editQtGrandTotal">₹0.00</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Notes</label>
+                        <input type="text" name="notes" class="form-control form-control-sm" value="<?= esc($quotation['notes'] ?? '') ?>">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="btnUpdateQuotation">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
 const quoteId = <?= (int) $quotation['id'] ?>;
+const existingQtItems = <?= json_encode($items) ?>;
+
+function addEditQtRow(name = '', qty = 1, price = 0, disc = 0, gst = 18) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td><input type="text" class="form-control form-control-sm eq-item" value="${String(name).replace(/"/g, '&quot;')}" required></td>
+        <td><input type="number" step="0.01" min="0.01" class="form-control form-control-sm eq-qty" value="${qty}"></td>
+        <td><input type="number" step="0.01" min="0" class="form-control form-control-sm eq-price" value="${price}"></td>
+        <td><input type="number" step="0.01" min="0" max="100" class="form-control form-control-sm eq-disc" value="${disc}"></td>
+        <td><input type="number" step="0.01" min="0" max="100" class="form-control form-control-sm eq-gst" value="${gst}"></td>
+        <td class="text-end fw-semibold eq-tot">₹0.00</td>
+        <td class="text-center"><button type="button" class="btn btn-xs btn-outline-danger" onclick="this.closest('tr').remove(); calcEditQtTotals();">&times;</button></td>
+    `;
+    tr.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calcEditQtTotals));
+    document.getElementById('editQtItemsBody').appendChild(tr);
+    calcEditQtTotals();
+}
+
+function calcEditQtTotals() {
+    let grand = 0;
+    document.querySelectorAll('#editQtItemsBody tr').forEach(tr => {
+        const q = parseFloat(tr.querySelector('.eq-qty').value) || 0;
+        const p = parseFloat(tr.querySelector('.eq-price').value) || 0;
+        const d = parseFloat(tr.querySelector('.eq-disc').value) || 0;
+        const g = parseFloat(tr.querySelector('.eq-gst').value) || 0;
+        const base = q * p;
+        const taxable = Math.max(0, base - base * (d / 100));
+        const tot = taxable + taxable * (g / 100);
+        grand += tot;
+        tr.querySelector('.eq-tot').textContent = '₹' + tot.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    });
+    document.getElementById('editQtGrandTotal').textContent = '₹' + grand.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+document.getElementById('btnAddEditQtRow')?.addEventListener('click', () => addEditQtRow());
+existingQtItems.forEach(it => addEditQtRow(it.item_name, it.quantity, it.unit_price, it.discount_percent, it.gst_percent));
+
+document.getElementById('editQuotationForm')?.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnUpdateQuotation');
+    btn.disabled = true;
+    const data = Object.fromEntries(new FormData(this).entries());
+    data.items = [];
+    document.querySelectorAll('#editQtItemsBody tr').forEach(tr => {
+        const name = tr.querySelector('.eq-item').value.trim();
+        if (!name) return;
+        data.items.push({
+            item_name: name,
+            quantity: tr.querySelector('.eq-qty').value,
+            unit_price: tr.querySelector('.eq-price').value,
+            discount_percent: tr.querySelector('.eq-disc').value,
+            gst_percent: tr.querySelector('.eq-gst').value
+        });
+    });
+
+    const res = await Glopixcel.apiFetch('/api/quotations/' + quoteId, {
+        method: 'PUT',
+        body: JSON.stringify(data)
+    });
+    if (res.ok && res.data?.success) {
+        window.location.reload();
+    } else {
+        alert(res.data?.message || 'Failed to update quotation.');
+        btn.disabled = false;
+    }
+});
 
 document.querySelectorAll('.btn-qt-status').forEach(btn => {
     btn.addEventListener('click', async function () {

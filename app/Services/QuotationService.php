@@ -196,6 +196,107 @@ class QuotationService
         return $this->getQuotationDetail($tenantId, $id) ?? [];
     }
 
+    public function updateQuotation(int $tenantId, int $id, array $input): array
+    {
+        $existing = model(QuotationModel::class)->where('tenant_id', $tenantId)->find($id);
+        if (! $existing) {
+            throw new RuntimeException('Quotation not found.');
+        }
+
+        $companyName = trim((string) ($input['company_name'] ?? $existing['company_name']));
+        if ($companyName === '') {
+            throw new RuntimeException('Company / Customer name is required.');
+        }
+
+        $rawItems = $input['items'] ?? [];
+        if (! is_array($rawItems) || $rawItems === []) {
+            throw new RuntimeException('Please keep at least one line item.');
+        }
+
+        $subtotal      = 0.0;
+        $discountTotal = 0.0;
+        $taxTotal      = 0.0;
+        $cleanItems    = [];
+
+        foreach ($rawItems as $it) {
+            $name = trim((string) ($it['item_name'] ?? ''));
+            if ($name === '') {
+                continue;
+            }
+            $qty   = max(0.01, (float) ($it['quantity'] ?? 1));
+            $price = max(0.0, (float) ($it['unit_price'] ?? 0));
+            $discP = max(0.0, min(100.0, (float) ($it['discount_percent'] ?? 0)));
+            $gstP  = max(0.0, min(100.0, (float) ($it['gst_percent'] ?? 18)));
+
+            $base     = round($qty * $price, 2);
+            $discAmt  = round($base * ($discP / 100), 2);
+            $taxable  = max(0.0, $base - $discAmt);
+            $gstAmt   = round($taxable * ($gstP / 100), 2);
+            $lineTot  = round($taxable + $gstAmt, 2);
+
+            $subtotal      += $base;
+            $discountTotal += $discAmt;
+            $taxTotal      += $gstAmt;
+
+            $cleanItems[] = [
+                'item_name'        => $name,
+                'description'      => trim((string) ($it['description'] ?? '')) ?: null,
+                'quantity'         => $qty,
+                'unit_price'       => $price,
+                'discount_percent' => $discP,
+                'gst_percent'      => $gstP,
+                'line_total'       => $lineTot,
+            ];
+        }
+
+        if ($cleanItems === []) {
+            throw new RuntimeException('Please enter at least one valid line item.');
+        }
+
+        $grandTotal = round($subtotal - $discountTotal + $taxTotal, 2);
+        $now        = date('Y-m-d H:i:s');
+
+        $this->db->transBegin();
+        try {
+            model(QuotationModel::class)->update($id, [
+                'company_name'    => $companyName,
+                'contact_person'  => trim((string) ($input['contact_person'] ?? '')) ?: null,
+                'phone_number'    => trim((string) ($input['phone_number'] ?? '')) ?: null,
+                'email'           => trim((string) ($input['email'] ?? '')) ?: null,
+                'billing_address' => trim((string) ($input['billing_address'] ?? '')) ?: null,
+                'gstin'           => strtoupper(trim((string) ($input['gstin'] ?? ''))) ?: null,
+                'quote_date'      => ! empty($input['quote_date']) ? (string) $input['quote_date'] : $existing['quote_date'],
+                'valid_until'     => ! empty($input['valid_until']) ? (string) $input['valid_until'] : $existing['valid_until'],
+                'subtotal'        => round($subtotal, 2),
+                'discount_total'  => round($discountTotal, 2),
+                'tax_total'       => round($taxTotal, 2),
+                'grand_total'     => $grandTotal,
+                'status'          => in_array(($input['status'] ?? $existing['status']), ['Draft', 'Sent', 'Accepted', 'Rejected', 'Converted'], true) ? ($input['status'] ?? $existing['status']) : $existing['status'],
+                'terms'           => trim((string) ($input['terms'] ?? '')) ?: null,
+                'notes'           => trim((string) ($input['notes'] ?? '')) ?: null,
+            ]);
+
+            $itemModel = model(QuotationItemModel::class);
+            $itemModel->where('quotation_id', $id)->delete();
+            foreach ($cleanItems as $ci) {
+                $itemModel->insert(array_merge($ci, [
+                    'quotation_id' => $id,
+                    'created_at'   => $now,
+                ]));
+            }
+
+            if ($this->db->transStatus() === false) {
+                throw new RuntimeException('Database error updating quotation.');
+            }
+            $this->db->transCommit();
+
+            return $this->getQuotationDetail($tenantId, $id) ?? [];
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
+
     public function convertToSalesOrder(int $tenantId, int $id, int $actorId): array
     {
         $detail = $this->getQuotationDetail($tenantId, $id);

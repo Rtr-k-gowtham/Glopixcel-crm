@@ -95,7 +95,7 @@
                         <?php endif; ?>
                     </td>
                     <td class="text-end text-nowrap">
-                        <a href="/quotations/view/<?= (int) $q['id'] ?>" class="btn btn-outline-secondary btn-xs">View</a>
+                        <a href="/quotations/view/<?= (int) $q['id'] ?>" class="btn btn-outline-secondary btn-xs">View / Edit</a>
                         <a href="/quotations/pdf/<?= (int) $q['id'] ?>" class="btn btn-outline-primary btn-xs">PDF</a>
                     </td>
                 </tr>

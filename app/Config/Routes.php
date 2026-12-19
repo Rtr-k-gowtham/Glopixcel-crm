@@ -132,6 +132,7 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
 
         // Sales & Invoices API
         $routes->post('quotations', 'Quotations::createApi', ['filter' => 'crm.perm:crm.create']);
+        $routes->put('quotations/(:num)', 'Quotations::updateApi/$1', ['filter' => 'crm.perm:crm.edit']);
         $routes->post('quotations/(:num)/status', 'Quotations::updateStatusApi/$1', ['filter' => 'crm.perm:crm.edit']);
         $routes->post('quotations/(:num)/convert-order', 'Quotations::convertToOrderApi/$1', ['filter' => 'crm.perm:crm.create']);
         $routes->post('quotations/(:num)/convert-invoice', 'Quotations::convertToInvoiceApi/$1', ['filter' => 'crm.perm:crm.create']);

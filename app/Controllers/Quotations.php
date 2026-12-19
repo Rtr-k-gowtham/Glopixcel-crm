@@ -63,11 +63,14 @@ class Quotations extends BaseController
             return redirect()->to('/quotations')->with('error', 'Quotation not found.');
         }
 
+        $products = db_connect()->table('products')->where('is_active', 1)->orderBy('name', 'ASC')->get()->getResultArray();
+
         return view('quotations/view', [
             'title'       => $detail['quotation']['quotation_number'] . ' — Quotation',
             'breadcrumbs' => [['label' => 'Quotations', 'url' => '/quotations'], ['label' => $detail['quotation']['quotation_number']]],
             'quotation'   => $detail['quotation'],
             'items'       => $detail['items'],
+            'products'    => $products,
             'companyName' => (string) (setting('Crm.companyName') ?: 'Glopixcel Technologies Pvt Ltd'),
         ]);
     }
@@ -115,6 +118,17 @@ class Quotations extends BaseController
         try {
             $detail = $this->svc->updateStatus(crm_current_tenant_id(), $id, (string) ($input['status'] ?? ''));
             return crm_json_success('Quotation status updated.', $detail);
+        } catch (\Throwable $e) {
+            return crm_json_error($e->getMessage(), [], 422);
+        }
+    }
+
+    public function updateApi(int $id): ResponseInterface
+    {
+        $input = $this->getPayload();
+        try {
+            $detail = $this->svc->updateQuotation(crm_current_tenant_id(), $id, $input);
+            return crm_json_success('Quotation updated.', $detail);
         } catch (\Throwable $e) {
             return crm_json_error($e->getMessage(), [], 422);
         }
