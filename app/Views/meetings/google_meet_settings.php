@@ -1,6 +1,7 @@
 <?= $this->extend('layouts/app') ?>
 
 <?= $this->section('content') ?>
+<?= $this->include('meetings/_nav') ?>
 <?php
 $s           = $settings ?? [];
 $workDays    = json_decode((string) ($s['working_days_json'] ?? '[1,2,3,4,5,6]'), true) ?: [1, 2, 3, 4, 5, 6];

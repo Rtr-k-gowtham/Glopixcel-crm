@@ -1,6 +1,7 @@
 <?= $this->extend('layouts/app') ?>
 
 <?= $this->section('content') ?>
+<?= $this->include('meetings/_nav') ?>
 <div class="glx-page-header">
     <div>
         <h1 class="glx-page-title">Meeting Automation Rules</h1>

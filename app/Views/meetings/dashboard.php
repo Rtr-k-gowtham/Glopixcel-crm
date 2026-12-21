@@ -1,6 +1,7 @@
 <?= $this->extend('layouts/app') ?>
 
 <?= $this->section('content') ?>
+<?= $this->include('meetings/_nav') ?>
 <?php
 $kpis = $dash['kpis'] ?? [];
 $todayTimeline = $dash['today_timeline'] ?? [];
