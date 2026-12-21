@@ -26,12 +26,17 @@ class AttendanceController extends BaseHrController
             return crm_json_success('Daily attendance loaded', ['date' => $date, 'rows' => $rows]);
         }
 
+        $currentEmp = $this->currentEmployee();
+        $selfPunchState = $this->attendance->getSelfPunchState($this->tenantId(), $currentEmp ? (int) $currentEmp['id'] : null);
+
         return view('hrm/attendance/daily', array_merge($this->sharedLookups(), [
-            'title'       => 'Daily Attendance',
-            'breadcrumbs' => [['label' => 'HR Management', 'url' => '/hr/dashboard'], ['label' => 'Daily Attendance']],
-            'date'        => $date,
-            'deptId'      => $deptId,
-            'rows'        => $rows,
+            'title'          => 'Daily Attendance',
+            'breadcrumbs'    => [['label' => 'HR Management', 'url' => '/hr/dashboard'], ['label' => 'Daily Attendance']],
+            'date'           => $date,
+            'deptId'         => $deptId,
+            'rows'           => $rows,
+            'currentEmp'     => $currentEmp,
+            'selfPunchState' => $selfPunchState,
         ]));
     }
 
@@ -67,7 +72,16 @@ class AttendanceController extends BaseHrController
             return crm_json_error('No linked employee record found for your user.', [], 404);
         }
         $res = $this->attendance->checkIn($this->tenantId(), (int) $emp['id'], $payload['work_mode'] ?? 'Office', $payload['timestamp'] ?? null, 'Web', $this->userId());
-        return $res['ok'] ? crm_json_success('Checked in.', $res['attendance'], 201) : crm_json_error($res['message'], [], 422);
+        if ($res['ok']) {
+            return crm_json_success('Checked in.', [
+                'attendance'  => $res['attendance'],
+                'punch_state' => $this->attendance->getSelfPunchState($this->tenantId(), (int) $emp['id']),
+            ], 201);
+        }
+        return crm_json_error($res['message'], [
+            'already_checked_in' => ! empty($res['already_checked_in']),
+            'punch_state'        => $this->attendance->getSelfPunchState($this->tenantId(), (int) $emp['id']),
+        ], 422);
     }
 
     public function checkOut(): ResponseInterface
@@ -80,8 +94,36 @@ class AttendanceController extends BaseHrController
         if (! $emp) {
             return crm_json_error('No linked employee record found for your user.', [], 404);
         }
-        $res = $this->attendance->checkOut($this->tenantId(), (int) $emp['id'], $payload['timestamp'] ?? null, 'Web', $this->userId());
-        return $res['ok'] ? crm_json_success('Checked out.', $res['attendance']) : crm_json_error($res['message'], [], 422);
+        $res = $this->attendance->checkOut(
+            $this->tenantId(),
+            (int) $emp['id'],
+            $payload['timestamp'] ?? null,
+            'Web',
+            $this->userId(),
+            [
+                'require_early_permission' => true,
+                'permission_reason'        => $payload['permission_reason'] ?? '',
+            ]
+        );
+        if ($res['ok']) {
+            $msg = ! empty($res['permission_request_id'])
+                ? 'Checked out. Early check-out permission request submitted for Manager/HR approval.'
+                : 'Checked out.';
+            return crm_json_success($msg, [
+                'attendance'        => $res['attendance'],
+                'permission_status' => $res['permission_status'] ?? null,
+                'punch_state'       => $this->attendance->getSelfPunchState($this->tenantId(), (int) $emp['id']),
+            ]);
+        }
+
+        if (! empty($res['requires_permission'])) {
+            return crm_json_error($res['message'], [
+                'early_permission_required' => true,
+                'working_hours'             => $res['working_hours'] ?? [],
+            ], 422);
+        }
+
+        return crm_json_error($res['message'], [], 422);
     }
 
     public function manualSave(): ResponseInterface

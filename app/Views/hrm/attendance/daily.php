@@ -2,9 +2,8 @@
 <?= $this->section('content') ?>
 <div class="glx-page-header">
     <div><h1 class="glx-page-title">Daily Attendance</h1><p class="glx-page-subtitle">Web check-in/out, HR manual logs, break/overtime tracking &amp; status codes</p></div>
-    <div class="d-flex gap-2 flex-wrap">
-        <button type="button" class="btn btn-success btn-sm" onclick="hrWebPunch('check-in')"><i data-lucide="log-in"></i> Check In</button>
-        <button type="button" class="btn btn-outline-danger btn-sm" onclick="hrWebPunch('check-out')"><i data-lucide="log-out"></i> Check Out</button>
+    <div class="d-flex gap-2 flex-wrap align-items-center">
+        <?= view('hrm/components/punch_controls', ['selfPunchState' => $selfPunchState ?? null]) ?>
         <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#manualAttModal"><i data-lucide="edit-3"></i> Manual Entry</button>
     </div>
 </div>
@@ -48,10 +47,10 @@
 <?= $this->endSection() ?>
 <?= $this->section('scripts') ?>
 <script>
-async function hrWebPunch(action) {
-    const res = await Glopixcel.callJson(`/hr/attendance/${action}`, { method: 'POST', body: {} });
-    if (res.success) { Glopixcel.toast(res.message, 'success'); window.location.reload(); }
-    else Glopixcel.toast(res.message || 'Punch failed', 'error');
+function hrWebPunch(action) {
+    if (typeof window.hrPunchAction === 'function') {
+        return window.hrPunchAction(action);
+    }
 }
 $('#manualAttForm').on('submit', async function (e) {
     e.preventDefault();

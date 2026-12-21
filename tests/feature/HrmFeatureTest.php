@@ -313,4 +313,94 @@ final class HrmFeatureTest extends CIUnitTestCase
 
         command('hr:cron');
     }
+
+    public function testWebCheckInHideAndWorkingHoursEarlyCheckoutPermission(): void
+    {
+        $admin   = $this->adminUser();
+        $empSvc  = new EmployeeService();
+        $genShift = db_connect()->table('hr_shifts')->where('code', 'GEN')->get()->getRowArray();
+        $this->assertNotNull($genShift);
+
+        $empRes = $empSvc->createEmployee(1, [
+            'first_name'      => 'Kavya',
+            'last_name'       => 'S',
+            'phone_number'    => '9876549999',
+            'official_email'  => 'kavya.punch@glopixcel.local',
+            'date_of_joining' => date('Y-m-01'),
+            'status'          => 'Active',
+            'shift_id'        => (int) $genShift['id'],
+            'create_crm_user' => 1,
+            'crm_role'        => 'employee',
+        ], (int) $admin->id);
+        $this->assertTrue($empRes['ok']);
+        $empUser = model(UserModel::class)->findById((int) $empRes['employee']['user_id']);
+        $this->assertNotNull($empUser);
+
+        // Before check-in: Check In is visible, Check Out is hidden
+        $essBefore = $this->actingAs($empUser)->get('/hr/ess');
+        $essBefore->assertOK();
+        $htmlBefore = $essBefore->response()->getBody();
+        $this->assertStringContainsString('id="hrBtnCheckIn"', $htmlBefore);
+        $this->assertMatchesRegularExpression('/id="hrBtnCheckIn"[^>]*class="btn btn-success btn-sm "/', $htmlBefore);
+        $this->assertMatchesRegularExpression('/id="hrBtnCheckOut"[^>]*class="btn btn-outline-danger btn-sm d-none"/', $htmlBefore);
+
+        // Check in at 09:30 today
+        $today = date('Y-m-d');
+        $ci = $this->actingAs($empUser)
+            ->withHeaders(['X-Requested-With' => 'XMLHttpRequest', 'X-CSRF-TOKEN' => csrf_hash(), 'Content-Type' => 'application/json'])
+            ->withBodyFormat('json')
+            ->post('/hr/attendance/check-in', ['timestamp' => $today . ' 09:30:00']);
+        $ci->assertStatus(201);
+        $ciJson = json_decode($ci->getJSON(), true);
+        $this->assertTrue($ciJson['success']);
+        $this->assertTrue($ciJson['data']['punch_state']['checked_in']);
+        $this->assertFalse($ciJson['data']['punch_state']['checked_out']);
+
+        // After check-in: Check In button is hidden (d-none) and Check Out button is visible
+        $essAfterIn = $this->actingAs($empUser)->get('/hr/ess');
+        $essAfterIn->assertOK();
+        $htmlAfterIn = $essAfterIn->response()->getBody();
+        $this->assertMatchesRegularExpression('/id="hrBtnCheckIn"[^>]*d-none/', $htmlAfterIn);
+        $this->assertDoesNotMatchRegularExpression('/id="hrBtnCheckOut"[^>]*d-none/', $htmlAfterIn);
+
+        // Attempting check-out during working hours (13:00 on 09:30-18:30 shift) asks for permission
+        $coNoPerm = $this->actingAs($empUser)
+            ->withHeaders(['X-Requested-With' => 'XMLHttpRequest', 'X-CSRF-TOKEN' => csrf_hash(), 'Content-Type' => 'application/json'])
+            ->withBodyFormat('json')
+            ->post('/hr/attendance/check-out', ['timestamp' => $today . ' 13:00:00']);
+        $coNoPerm->assertStatus(422);
+        $coNoPermJson = json_decode($coNoPerm->getJSON(), true);
+        $this->assertFalse($coNoPermJson['success']);
+        $this->assertTrue($coNoPermJson['errors']['early_permission_required'] ?? false);
+
+        // Submitting check-out with permission_reason succeeds, logs Pending Early Checkout Permission, and hides Check Out
+        $coWithPerm = $this->actingAs($empUser)
+            ->withHeaders(['X-Requested-With' => 'XMLHttpRequest', 'X-CSRF-TOKEN' => csrf_hash(), 'Content-Type' => 'application/json'])
+            ->withBodyFormat('json')
+            ->post('/hr/attendance/check-out', [
+                'timestamp'         => $today . ' 13:00:00',
+                'permission_reason' => 'Urgent medical appointment',
+            ]);
+        $coWithPerm->assertOK();
+        $coWithPermJson = json_decode($coWithPerm->getJSON(), true);
+        $this->assertTrue($coWithPermJson['success']);
+        $this->assertSame('Pending', $coWithPermJson['data']['permission_status']);
+        $this->assertTrue($coWithPermJson['data']['punch_state']['checked_out']);
+
+        $permRow = db_connect()->table('hr_attendance_requests')
+            ->where('employee_id', (int) $empRes['id'])
+            ->where('request_type', 'Early Checkout Permission')
+            ->get()
+            ->getRowArray();
+        $this->assertNotNull($permRow);
+        $this->assertSame('Pending', $permRow['status']);
+        $this->assertSame('Urgent medical appointment', $permRow['reason']);
+
+        $essAfterOut = $this->actingAs($empUser)->get('/hr/ess');
+        $essAfterOut->assertOK();
+        $htmlAfterOut = $essAfterOut->response()->getBody();
+        $this->assertMatchesRegularExpression('/id="hrBtnCheckIn"[^>]*d-none/', $htmlAfterOut);
+        $this->assertMatchesRegularExpression('/id="hrBtnCheckOut"[^>]*d-none/', $htmlAfterOut);
+        $this->assertStringContainsString('Early Permission: Pending', $htmlAfterOut);
+    }
 }

@@ -6,9 +6,8 @@
         <p class="glx-page-subtitle"><?= $emp ? esc($emp['employee_code'] . ' — ' . $emp['full_name'] . ' (' . ($emp['work_mode'] ?? 'Office') . ')') : 'Personal attendance, leaves, payslips, onboarding & CRM tasks' ?></p>
     </div>
     <?php if ($emp): ?>
-    <div class="d-flex gap-2">
-        <button type="button" class="btn btn-success btn-sm" onclick="hrEssPunch('check-in')"><i data-lucide="log-in"></i> Check In</button>
-        <button type="button" class="btn btn-outline-danger btn-sm" onclick="hrEssPunch('check-out')"><i data-lucide="log-out"></i> Check Out</button>
+    <div class="d-flex gap-2 flex-wrap align-items-center">
+        <?= view('hrm/components/punch_controls', ['selfPunchState' => $selfPunchState ?? null]) ?>
         <a href="/hr/leave" class="btn btn-primary btn-sm">Apply Leave</a>
     </div>
     <?php endif; ?>
@@ -58,9 +57,10 @@
 <?= $this->endSection() ?>
 <?= $this->section('scripts') ?>
 <script>
-async function hrEssPunch(act) {
-    const res = await Glopixcel.callJson(`/hr/attendance/${act}`, { method: 'POST', body: {} });
-    if (res.success) { Glopixcel.toast(res.message, 'success'); window.location.reload(); } else Glopixcel.toast(res.message, 'error');
+function hrEssPunch(act) {
+    if (typeof window.hrPunchAction === 'function') {
+        return window.hrPunchAction(act);
+    }
 }
 $('#essCorrectionForm').on('submit', async function (e) { e.preventDefault(); const res = await Glopixcel.callJson('/hr/ess/correction', { method: 'POST', body: Object.fromEntries(new FormData(this).entries()) }); if (res.success) { Glopixcel.toast(res.message, 'success'); window.location.reload(); } });
 </script>

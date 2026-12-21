@@ -5,14 +5,19 @@
     <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#regModal">New Request</button>
 </div>
 <div class="glx-card"><div class="glx-table-wrap"><table class="table table-hover align-middle mb-0">
-<thead><tr><th>Employee</th><th>Date</th><th>Type</th><th>Reason</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+<thead><tr><th>Employee</th><th>Date</th><th>Type</th><th>Punch Times</th><th>Reason</th><th>Status</th><th class="text-end">Action</th></tr></thead>
 <tbody>
-<?php if ($requests === []): ?><tr><td colspan="6" class="text-center py-4 glx-helper-text">No regularization requests.</td></tr>
+<?php if ($requests === []): ?><tr><td colspan="7" class="text-center py-4 glx-helper-text">No regularization requests.</td></tr>
 <?php else: foreach ($requests as $r): ?>
 <tr>
     <td><?= esc($r['employee_code'] . ' — ' . $r['full_name']) ?></td>
     <td><?= esc($r['attendance_date']) ?></td>
     <td><?= esc($r['request_type']) ?></td>
+    <td class="text-nowrap" style="font-size:12px;">
+        <?= ! empty($r['requested_check_in']) ? esc(date('h:i A', strtotime((string) $r['requested_check_in']))) : '-' ?>
+        &rarr;
+        <?= ! empty($r['requested_check_out']) ? esc(date('h:i A', strtotime((string) $r['requested_check_out']))) : '-' ?>
+    </td>
     <td><?= esc($r['reason']) ?></td>
     <td><span class="glx-badge glx-badge-<?= $r['status'] === 'Approved' ? 'success' : ($r['status'] === 'Rejected' ? 'error' : 'warning') ?>"><?= esc($r['status']) ?></span></td>
     <td class="text-end">
@@ -28,7 +33,7 @@
 <div class="modal-header py-2 px-3"><h6 class="modal-title fw-semibold">Request Attendance Correction</h6><button type="button" class="btn-close btn-sm" data-bs-dismiss="modal"></button></div>
 <div class="modal-body p-3">
     <div class="mb-2"><label class="form-label">Date</label><input type="date" name="attendance_date" class="form-control" value="<?= date('Y-m-d') ?>" required></div>
-    <div class="mb-2"><label class="form-label">Correction Type</label><select name="request_type" class="form-select"><option>Missing Check-Out</option><option>Missing Check-In</option><option>Incorrect Attendance</option><option>On Duty</option></select></div>
+    <div class="mb-2"><label class="form-label">Correction Type</label><select name="request_type" class="form-select"><option>Early Checkout Permission</option><option>Missing Check-Out</option><option>Missing Check-In</option><option>Incorrect Attendance</option><option>On Duty</option></select></div>
     <div class="row g-2 mb-2">
         <div class="col-6"><label class="form-label">Check In</label><input type="datetime-local" name="requested_check_in" class="form-control"></div>
         <div class="col-6"><label class="form-label">Check Out</label><input type="datetime-local" name="requested_check_out" class="form-control"></div>

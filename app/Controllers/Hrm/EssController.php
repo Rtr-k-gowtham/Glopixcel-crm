@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers\Hrm;
 
+use App\Services\Hrm\AttendanceService;
 use App\Services\Hrm\EmployeeService;
 use App\Services\Hrm\HolidayService;
 use App\Services\Hrm\LeaveService;
@@ -20,22 +21,24 @@ class EssController extends BaseHrController
         $today = date('Y-m-d');
 
         $detail = $emp ? (new EmployeeService())->getEmployeeDetail($tid, (int) $emp['id'], true, true) : null;
-        $todayAtt = $emp ? $db->table('hr_attendance')->where('employee_id', (int) $emp['id'])->where('attendance_date', $today)->get()->getRowArray() : null;
+        $selfPunchState = (new AttendanceService())->getSelfPunchState($tid, $emp ? (int) $emp['id'] : null);
+        $todayAtt = $selfPunchState['attendance'] ?? null;
         $holidays = (new HolidayService())->listHolidays($tid, (int) date('Y'));
         $announcements = $db->table('hr_announcements')->where('tenant_id', $tid)->orderBy('id', 'DESC')->limit(5)->get()->getResultArray();
         $essReqs = $emp ? $db->table('hr_ess_change_requests')->where('employee_id', (int) $emp['id'])->orderBy('id', 'DESC')->get()->getResultArray() : [];
         $obTasks = $emp ? $db->table('hr_onboarding_tasks')->where('employee_id', (int) $emp['id'])->get()->getResultArray() : [];
 
         return view('hrm/ess/index', array_merge($this->sharedLookups(), [
-            'title'         => 'Employee Self-Service Portal',
-            'breadcrumbs'   => [['label' => 'HR Management'], ['label' => 'Self-Service']],
-            'emp'           => $emp,
-            'detail'        => $detail,
-            'todayAtt'      => $todayAtt,
-            'holidays'      => $holidays,
-            'announcements' => $announcements,
-            'essReqs'       => $essReqs,
-            'obTasks'       => $obTasks,
+            'title'          => 'Employee Self-Service Portal',
+            'breadcrumbs'    => [['label' => 'HR Management'], ['label' => 'Self-Service']],
+            'emp'            => $emp,
+            'detail'         => $detail,
+            'todayAtt'       => $todayAtt,
+            'selfPunchState' => $selfPunchState,
+            'holidays'       => $holidays,
+            'announcements'  => $announcements,
+            'essReqs'        => $essReqs,
+            'obTasks'        => $obTasks,
         ]));
     }
 
