@@ -42,7 +42,7 @@ class Integrations extends BaseConfig
         $this->googleClientId           = (string) (env('GOOGLE_CLIENT_ID') ?: '');
         $this->googleClientSecret       = (string) (env('GOOGLE_CLIENT_SECRET') ?: '');
         $this->googleRedirectUri        = (string) (env('GOOGLE_REDIRECT_URI') ?: rtrim(base_url(), '/') . '/api/integrations/google/callback');
-        $this->googleMeetRedirectUri    = (string) (env('GOOGLE_MEET_REDIRECT_URI') ?: rtrim(base_url(), '/') . '/integrations/google/callback');
+        $this->googleMeetRedirectUri    = (string) (env('GOOGLE_MEET_REDIRECT_URI') ?: rtrim(base_url(), '/') . '/api/integrations/google/callback');
         $this->googleServiceAccountJson = (string) (env('GOOGLE_SERVICE_ACCOUNT_JSON') ?: '');
         $this->googleWorkspaceDomain    = (string) (env('GOOGLE_WORKSPACE_DOMAIN') ?: '');
         $this->googleCalendarWebhookUrl = (string) (env('GOOGLE_CALENDAR_WEBHOOK_URL') ?: rtrim(base_url(), '/') . '/api/webhooks/google-calendar');

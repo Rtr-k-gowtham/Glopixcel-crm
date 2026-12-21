@@ -238,6 +238,17 @@ class Integrations extends BaseController
         }
 
         try {
+            $stateRow = db_connect()->table('integration_oauth_states')
+                ->select('provider')
+                ->where('state_token', $state)
+                ->get()
+                ->getRowArray();
+
+            if (($stateRow['provider'] ?? '') === 'google_meet') {
+                $res = (new \App\Services\Meetings\GoogleOAuthService())->handleCallback($code, $state);
+                return redirect()->to($res['redirect_after'] ?? '/integrations/google-meet')->with('success', 'Google Meet & Calendar connected successfully!');
+            }
+
             $res = (new GoogleSheetsIntegrationService())->handleCallback($code, $state);
             return redirect()->to($res['redirect_after'])->with('success', 'Google Sheets account connected successfully!');
         } catch (\Throwable $e) {
