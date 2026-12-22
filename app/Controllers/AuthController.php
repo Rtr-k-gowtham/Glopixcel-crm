@@ -46,13 +46,25 @@ class AuthController extends BaseController
         $password   = (string) $this->request->getPost('password');
         $rememberMe = (bool) $this->request->getPost('remember');
 
-        // Account-level login rate limiting (max 5 failed attempts in 15 minutes)
-        $db           = db_connect();
-        $windowStart  = date('Y-m-d H:i:s', strtotime('-15 minutes'));
+        // Account-level login rate limiting (max 5 failed attempts in 15 minutes since last reset/success)
+        $db          = db_connect();
+        $windowStart = \CodeIgniter\I18n\Time::now()->subMinutes(15)->toDateTimeString();
+
+        $lastSuccess = $db->table('auth_logins')
+            ->selectMax('date')
+            ->where('identifier', $login)
+            ->where('success', 1)
+            ->where('date >=', $windowStart)
+            ->get()
+            ->getRowArray();
+        if (! empty($lastSuccess['date']) && $lastSuccess['date'] > $windowStart) {
+            $windowStart = (string) $lastSuccess['date'];
+        }
+
         $recentFailed = $db->table('auth_logins')
             ->where('identifier', $login)
             ->where('success', 0)
-            ->where('date >=', $windowStart)
+            ->where('date >', $windowStart)
             ->countAllResults();
 
         if ($recentFailed >= 5) {
@@ -213,6 +225,16 @@ class AuthController extends BaseController
         $users->save($user);
 
         $identityMdl->delete($identity->id);
+
+        // Clear account-level failed attempt lockout immediately upon password reset
+        db_connect()->table('auth_logins')
+            ->where('success', 0)
+            ->groupStart()
+            ->where('identifier', $email)
+            ->orWhere('identifier', (string) ($user->username ?? ''))
+            ->groupEnd()
+            ->delete();
+
         $this->activityLog->log('auth', 'password_reset', 'Password reset completed', null, (int) $user->id);
 
         return redirect()->to('/login')->with('success', 'Your password has been updated. You may now sign in.');
