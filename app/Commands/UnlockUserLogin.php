@@ -4,38 +4,41 @@ declare(strict_types=1);
 
 namespace App\Commands;
 
+use App\Models\ActivityLogModel;
+use App\Models\UserModel;
 use CodeIgniter\CLI\BaseCommand;
 use CodeIgniter\CLI\CLI;
-use Config\Database;
 
 class UnlockUserLogin extends BaseCommand
 {
     protected $group       = 'Auth';
     protected $name        = 'auth:unlock';
-    protected $description = 'Clear failed login lockouts and IP throttler buckets for a user or all users.';
-    protected $usage       = 'auth:unlock [identifier]';
+    protected $description = 'Record a non-destructive unlock marker for a user (or specific identifier) without deleting auth_logins history.';
+    protected $usage       = 'auth:unlock <email_or_username>';
 
     public function run(array $params): void
     {
         $identifier = trim((string) ($params[0] ?? ''));
-        $db         = Database::connect();
-
-        $q = $db->table('auth_logins')->where('success', 0);
-        if ($identifier !== '') {
-            $q->where('identifier', $identifier);
-        }
-        $q->delete();
-        $deleted = $db->affectedRows();
-
-        // Also clear cache throttler keys if present
-        $cacheDir = WRITEPATH . 'cache/';
-        $cleared  = 0;
-        foreach (glob($cacheDir . 'throttler_login_rate_*') ?: [] as $f) {
-            if (@unlink($f)) {
-                $cleared++;
-            }
+        if ($identifier === '') {
+            CLI::error('Please provide an email or username: php spark auth:unlock user@example.com');
+            return;
         }
 
-        CLI::write("Cleared {$deleted} failed login attempt row(s) and {$cleared} rate-limit cache file(s).", 'green');
+        $user = model(UserModel::class)->findByCredentials(
+            filter_var($identifier, FILTER_VALIDATE_EMAIL) !== false
+                ? ['email' => strtolower($identifier)]
+                : ['username' => $identifier]
+        );
+
+        model(ActivityLogModel::class)->insert([
+            'lead_id'     => null,
+            'user_id'     => $user ? (int) $user->id : null,
+            'module'      => 'auth',
+            'action'      => 'unlock_login',
+            'description' => "Login lockout unlocked cleanly for {$identifier}",
+            'created_at'  => date('Y-m-d H:i:s'),
+        ]);
+
+        CLI::write("Recorded unlock marker for {$identifier} (zero records deleted).", 'green');
     }
 }

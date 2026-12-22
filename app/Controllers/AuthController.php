@@ -46,7 +46,7 @@ class AuthController extends BaseController
         $password   = (string) $this->request->getPost('password');
         $rememberMe = (bool) $this->request->getPost('remember');
 
-        // Account-level login rate limiting (max 5 failed attempts in 15 minutes since last reset/success)
+        // Account-level login rate limiting (max 5 failed attempts in 15 minutes since last login/reset/unlock; non-destructive)
         $db          = db_connect();
         $windowStart = \CodeIgniter\I18n\Time::now()->subMinutes(15)->toDateTimeString();
 
@@ -59,6 +59,26 @@ class AuthController extends BaseController
             ->getRowArray();
         if (! empty($lastSuccess['date']) && $lastSuccess['date'] > $windowStart) {
             $windowStart = (string) $lastSuccess['date'];
+        }
+
+        $targetUser = model(UserModel::class)->findByCredentials(
+            filter_var($login, FILTER_VALIDATE_EMAIL) !== false
+                ? ['email' => strtolower($login)]
+                : ['username' => $login]
+        );
+        $resetQ = $db->table('activity_logs')
+            ->selectMax('created_at')
+            ->where('module', 'auth')
+            ->whereIn('action', ['password_reset', 'unlock_login'])
+            ->where('created_at >=', $windowStart);
+        if ($targetUser !== null) {
+            $resetQ->where('user_id', (int) $targetUser->id);
+        } else {
+            $resetQ->like('description', $login);
+        }
+        $lastReset = $resetQ->get()->getRowArray();
+        if (! empty($lastReset['created_at']) && $lastReset['created_at'] > $windowStart) {
+            $windowStart = (string) $lastReset['created_at'];
         }
 
         $recentFailed = $db->table('auth_logins')
@@ -226,15 +246,7 @@ class AuthController extends BaseController
 
         $identityMdl->delete($identity->id);
 
-        // Clear account-level failed attempt lockout immediately upon password reset
-        db_connect()->table('auth_logins')
-            ->where('success', 0)
-            ->groupStart()
-            ->where('identifier', $email)
-            ->orWhere('identifier', (string) ($user->username ?? ''))
-            ->groupEnd()
-            ->delete();
-
+        // Log password_reset event (automatically resets the 15-minute lockout window without deleting auth_logins audit history)
         $this->activityLog->log('auth', 'password_reset', 'Password reset completed', null, (int) $user->id);
 
         return redirect()->to('/login')->with('success', 'Your password has been updated. You may now sign in.');
