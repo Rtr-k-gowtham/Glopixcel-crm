@@ -148,6 +148,22 @@
                         render: val => Glopixcel.escapeHtml(val || '-')
                     },
                     {
+                        data: 'next_meeting_at',
+                        orderable: false,
+                        className: 'text-nowrap',
+                        render: function (val, type, row) {
+                            if (!val) return '<span class="glx-helper-text">—</span>';
+                            const dt = String(val).slice(0, 16).replace('T', ' ');
+                            let out = '<a href="/meetings/' + row.next_meeting_id + '" class="fw-medium text-decoration-none d-block" style="font-size:11.5px;">' + Glopixcel.escapeHtml(dt) + '</a>';
+                            if (row.next_meeting_link) {
+                                out += '<a href="' + Glopixcel.escapeHtml(row.next_meeting_link) + '" target="_blank" class="glx-badge glx-badge-primary text-decoration-none" style="font-size:10.5px;">Join Meet</a>';
+                            } else {
+                                out += '<span class="glx-badge glx-badge-info" style="font-size:10.5px;">' + Glopixcel.escapeHtml(row.next_meeting_status || 'Scheduled') + '</span>';
+                            }
+                            return out;
+                        }
+                    },
+                    {
                         data: 'id',
                         orderable: false,
                         className: 'text-end text-nowrap',
@@ -172,7 +188,17 @@
                                 html += '<li><button type="button" class="dropdown-item glx-act-convert" data-id="' + id + '"><i data-lucide="arrow-right-circle"></i> Convert to Deal</button></li>';
                             }
                             html += '<li><button type="button" class="dropdown-item glx-act-followup" data-id="' + id + '" data-company="' + Glopixcel.escapeHtml(row.company_name) + '"><i data-lucide="clock-4"></i> Add Follow-up</button></li>' +
-                                '<li><button type="button" class="dropdown-item glx-act-meeting" data-id="' + id + '" data-company="' + Glopixcel.escapeHtml(row.company_name) + '"><i data-lucide="calendar"></i> Schedule Meeting</button></li>';
+                                '<li><button type="button" class="dropdown-item glx-act-meeting" data-id="' + id + '" data-code="' + Glopixcel.escapeHtml(row.lead_code || '') + '" data-company="' + Glopixcel.escapeHtml(row.company_name || '') + '" data-contact="' + Glopixcel.escapeHtml(row.contact_person || '') + '" data-phone="' + Glopixcel.escapeHtml(row.whatsapp_number || row.phone_number || '') + '" data-email="' + Glopixcel.escapeHtml(row.email || '') + '" data-source="' + Glopixcel.escapeHtml(row.external_provider || 'Manual') + '"><i data-lucide="video"></i> Schedule Google Meet</button></li>';
+                            if (row.next_meeting_id) {
+                                if (row.next_meeting_link) {
+                                    html += '<li><a href="' + Glopixcel.escapeHtml(row.next_meeting_link) + '" target="_blank" class="dropdown-item"><i data-lucide="external-link"></i> Join Google Meet</a></li>' +
+                                        '<li><button type="button" class="dropdown-item" data-gm-copy="' + Glopixcel.escapeHtml(row.next_meeting_link) + '"><i data-lucide="copy"></i> Copy Meet Link</button></li>';
+                                }
+                                html += '<li><button type="button" class="dropdown-item" data-gm-whatsapp="' + row.next_meeting_id + '"><i data-lucide="message-circle"></i> Send Meet on WhatsApp</button></li>' +
+                                    '<li><button type="button" class="dropdown-item" data-gm-reschedule="' + row.next_meeting_id + '"><i data-lucide="calendar-clock"></i> Reschedule Meeting</button></li>' +
+                                    '<li><button type="button" class="dropdown-item text-danger" data-gm-cancel="' + row.next_meeting_id + '"><i data-lucide="x-circle"></i> Cancel Meeting</button></li>';
+                            }
+                            html += '<li><a href="/leads/view/' + id + '#tabMeetings" class="dropdown-item"><i data-lucide="history"></i> View Meeting History</a></li>';
                             if (canDelete) {
                                 html += '<li><hr class="dropdown-divider my-1"></li>' +
                                     '<li><button type="button" class="dropdown-item text-danger glx-act-delete" data-id="' + id + '" data-code="' + Glopixcel.escapeHtml(row.lead_code) + '"><i data-lucide="trash-2"></i> Delete Lead</button></li>';
@@ -354,18 +380,20 @@
                 });
             }
 
-            // Row Quick Meeting Modal
-            const mtModalEl = document.getElementById('quickMeetingModal');
-            const mtModal = mtModalEl ? new bootstrap.Modal(mtModalEl) : null;
+            // Row Schedule Google Meet Drawer (or fallback legacy modal)
             tableEl.on('click', '.glx-act-meeting', function () {
-                if (!mtModal) return;
-                const form = document.getElementById('quickMeetingForm');
-                form.reset();
-                Glopixcel.clearFormErrors(form);
-                form.querySelector('[name="lead_id"]').value = this.dataset.id;
-                document.getElementById('qmtCompanyLabel').textContent = this.dataset.company;
-                $('#qmtMeetingType').trigger('change');
-                mtModal.show();
+                if (window.GlopixcelGMeet && document.getElementById('glxMeetDrawer')) {
+                    window.GlopixcelGMeet.openDrawer({
+                        leadId: this.dataset.id,
+                        leadCode: this.dataset.code || '',
+                        companyName: this.dataset.company || '',
+                        contactPerson: this.dataset.contact || '',
+                        phone: this.dataset.phone || '',
+                        email: this.dataset.email || '',
+                        source: this.dataset.source || 'Manual'
+                    });
+                    return;
+                }
             });
 
             $('#qmtMeetingType').on('change', function () {

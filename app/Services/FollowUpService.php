@@ -197,7 +197,18 @@ class FollowUpService
             );
             $this->db->transCommit();
 
-            return $this->followUpModel->find($id) ?? [];
+            $createdFu = $this->followUpModel->find($id) ?? [];
+
+            try {
+                (new \App\Services\Meetings\MeetingAutomationService())->evaluateLeadTrigger((int) ($lead['tenant_id'] ?? 1), 'followup_created', array_merge($lead, [
+                    'follow_up_date' => $data['follow_up_date'],
+                    'follow_up_time' => $data['follow_up_time'],
+                ]), [], $actorId);
+            } catch (\Throwable $e) {
+                log_message('warning', 'Meeting automation followup trigger failed: ' . $e->getMessage());
+            }
+
+            return $createdFu;
         } catch (\Throwable $e) {
             $this->db->transRollback();
             throw $e;

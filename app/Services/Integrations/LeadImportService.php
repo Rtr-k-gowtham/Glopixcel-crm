@@ -130,6 +130,16 @@ class LeadImportService
                 'external_page_name'     => $meta['page_name'] ?? null,
                 'external_raw_data'      => isset($meta['raw_payload']) ? json_encode($meta['raw_payload'], JSON_UNESCAPED_UNICODE) : null,
             ]);
+
+            try {
+                $leadRow = $this->db->table('leads')->where('id', $leadId)->get()->getRowArray();
+                if ($leadRow) {
+                    $trig = $provider === 'meta_lead_ads' ? 'meta_lead_received' : ($provider === 'google_sheets' ? 'google_sheets_imported' : 'lead_created');
+                    (new \App\Services\Meetings\MeetingAutomationService())->evaluateLeadTrigger((int) ($leadRow['tenant_id'] ?? $tenantId), $trig, $leadRow, [], $actorId);
+                }
+            } catch (\Throwable $e) {
+                log_message('warning', 'Meeting automation external trigger failed: ' . $e->getMessage());
+            }
         }
 
         return ['status' => 'success', 'crm_record_id' => $leadId, 'error' => null];

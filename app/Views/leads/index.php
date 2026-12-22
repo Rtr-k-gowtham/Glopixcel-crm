@@ -103,7 +103,8 @@ $canExport = $user?->can('crm.export') ?? false;
                         $colLabels = [
                             1 => 'Lead ID', 2 => 'Company Name', 3 => 'Phone Number', 4 => 'Contact Person',
                             5 => 'State', 6 => 'District', 7 => 'Email ID', 8 => 'Lead Type',
-                            9 => 'Meeting Type', 10 => 'Follow-ups', 11 => 'Notes', 12 => 'Volume', 13 => 'Product',
+                            9 => 'Meeting Type', 10 => 'Follow-ups', 11 => 'Notes', 12 => 'Volume',
+                            13 => 'Product', 14 => 'Next Meeting',
                         ];
                         $hiddenDefaultCols = [6, 7, 11, 12, 13];
                         foreach ($colLabels as $cIdx => $cLabel):
@@ -192,6 +193,7 @@ $canExport = $user?->can('crm.export') ?? false;
                     <th>Notes</th>
                     <th>Volume</th>
                     <th>Product</th>
+                    <th>Next Meeting</th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>
@@ -320,11 +322,16 @@ $canExport = $user?->can('crm.export') ?? false;
 </div>
 
 <?= $this->include('leads/_convert_deal_modal') ?>
+<?= $this->include('meetings/_schedule_drawer', ['leads' => $drawerLeads ?? [], 'users' => $users ?? [], 'googleAccounts' => $googleAccounts ?? [], 'settings' => $meetingSettings ?? []]) ?>
 <?= $this->endSection() ?>
 
 <?= $this->section('scripts') ?>
-<script src="/assets/js/leads.js"></script>
+<script src="/assets/js/gmeet-meetings.js?v=<?= @filemtime(FCPATH . 'assets/js/gmeet-meetings.js') ?: '1' ?>"></script>
+<script src="/assets/js/leads.js?v=<?= @filemtime(FCPATH . 'assets/js/leads.js') ?: '1' ?>"></script>
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.GlopixcelGMeet) GlopixcelGMeet.init({ onSaved: () => $('#glxLeadsTable').DataTable().ajax.reload(null, false) });
+});
 GlopixcelLeads.initIndex({
     canEdit: <?= json_encode($canEdit) ?>,
     canDelete: <?= json_encode($canDelete) ?>,

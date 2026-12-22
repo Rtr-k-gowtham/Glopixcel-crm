@@ -33,16 +33,20 @@ class Leads extends BaseController
     public function index(): string
     {
         $totalCount = model(LeadModel::class)->countAllResults();
+        $tid        = (int) (crm_current_user()?->tenant_id ?? 1);
 
         return view('leads/index', [
-            'title'       => 'Lead Management',
-            'breadcrumbs' => [['label' => 'Lead Management']],
-            'totalCount'  => $totalCount,
-            'states'      => model(StateModel::class)->getActiveList(),
-            'leadTypes'   => model(LeadTypeModel::class)->getActiveList(),
-            'volumes'     => model(VolumeModel::class)->getActiveList(),
-            'products'    => model(ProductModel::class)->getActiveList(),
-            'users'       => model(UserModel::class)->getActiveAssignees(),
+            'title'           => 'Lead Management',
+            'breadcrumbs'     => [['label' => 'Lead Management']],
+            'totalCount'      => $totalCount,
+            'states'          => model(StateModel::class)->getActiveList(),
+            'leadTypes'       => model(LeadTypeModel::class)->getActiveList(),
+            'volumes'         => model(VolumeModel::class)->getActiveList(),
+            'products'        => model(ProductModel::class)->getActiveList(),
+            'users'           => model(UserModel::class)->getActiveAssignees(),
+            'drawerLeads'     => model(LeadModel::class)->select('id, lead_code, company_name, contact_person, phone_number, email, whatsapp_number, external_provider, assigned_user_id')->orderBy('id', 'DESC')->findAll(200),
+            'googleAccounts'  => (new \App\Services\Meetings\GoogleOAuthService())->listTenantAccounts($tid),
+            'meetingSettings' => (new \App\Services\Meetings\MeetingAvailabilityService())->getTenantSettings($tid),
         ]);
     }
 
@@ -150,20 +154,35 @@ class Leads extends BaseController
             }
         }
 
+        $tid            = (int) ($lead['tenant_id'] ?? crm_current_user()?->tenant_id ?? 1);
+        $crmMeetings    = (new \App\Services\Meetings\MeetingService())->listMeetings($tid, (int) (crm_current_user()?->id ?? 0), true, true, ['lead_id' => $id]);
+        $nextCrmMeeting = null;
+        foreach ($crmMeetings as $cm) {
+            if (in_array($cm['meeting_status'], ['Scheduled', 'Rescheduled', 'Pending Confirmation'], true) && strtotime((string) $cm['start_datetime']) >= time() - 3600) {
+                if ($nextCrmMeeting === null || strtotime((string) $cm['start_datetime']) < strtotime((string) $nextCrmMeeting['start_datetime'])) {
+                    $nextCrmMeeting = $cm;
+                }
+            }
+        }
+
         return view('leads/view', [
-            'title'        => $lead['company_name'] . ' (' . $lead['lead_code'] . ')',
-            'breadcrumbs'  => [
+            'title'           => $lead['company_name'] . ' (' . $lead['lead_code'] . ')',
+            'breadcrumbs'     => [
                 ['label' => 'Lead Management', 'url' => '/leads'],
                 ['label' => $lead['lead_code']],
             ],
-            'lead'         => $lead,
-            'followUps'    => $followUps,
-            'meetings'     => $meetings,
-            'notes'        => $notes,
-            'activities'   => $activities,
-            'nextFollowUp' => $nextFollowUp,
-            'lastActivity' => $activities[0] ?? null,
-            'users'        => model(UserModel::class)->getActiveAssignees(),
+            'lead'            => $lead,
+            'followUps'       => $followUps,
+            'meetings'        => $meetings,
+            'crmMeetings'     => $crmMeetings,
+            'nextCrmMeeting'  => $nextCrmMeeting,
+            'notes'           => $notes,
+            'activities'      => $activities,
+            'nextFollowUp'    => $nextFollowUp,
+            'lastActivity'    => $activities[0] ?? null,
+            'users'           => model(UserModel::class)->getActiveAssignees(),
+            'googleAccounts'  => (new \App\Services\Meetings\GoogleOAuthService())->listTenantAccounts($tid),
+            'meetingSettings' => (new \App\Services\Meetings\MeetingAvailabilityService())->getTenantSettings($tid),
         ]);
     }
 

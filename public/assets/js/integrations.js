@@ -32,6 +32,14 @@
             document.querySelectorAll('.glx-btn-connect').forEach(function (btn) {
                 btn.addEventListener('click', async function () {
                     const provider = this.dataset.provider;
+                    if (provider === 'google_meet') {
+                        window.location.href = '/integrations/google-meet';
+                        return;
+                    }
+                    if (provider === 'whatsapp_cloud') {
+                        window.location.href = '/integrations/google-meet#waSection';
+                        return;
+                    }
                     const endpoint = provider === 'meta_lead_ads'
                         ? '/api/integrations/meta/connect'
                         : '/api/integrations/google/connect';

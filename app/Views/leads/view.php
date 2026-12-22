@@ -182,42 +182,91 @@ $canDelete = $user?->can('crm.delete') ?? false;
 
                 <!-- Meetings Tab -->
                 <div class="tab-pane fade" id="tabMeetings">
-                    <?php if ($meetings === []): ?>
-                        <?= view('components/empty_state', ['icon' => 'calendar', 'title' => 'No meetings scheduled', 'message' => 'Schedule an online or offline meeting from Quick Actions.']) ?>
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="fw-semibold" style="font-size:13px;">Google Meet &amp; Client Meetings (<?= count($crmMeetings ?? []) + count($meetings ?? []) ?>)</span>
+                        <button type="button" class="btn btn-primary btn-sm btn-open-gmeet-drawer" style="height:28px;font-size:12px;">
+                            <i data-lucide="video" style="width:13px;height:13px;"></i> Schedule Google Meet
+                        </button>
+                    </div>
+                    <?php if (empty($crmMeetings) && empty($meetings)): ?>
+                        <?= view('components/empty_state', ['icon' => 'video', 'title' => 'No meetings scheduled', 'message' => 'Schedule a Google Meet video demo or offline visit from Quick Actions.']) ?>
                     <?php else: ?>
-                        <div class="glx-table-wrap">
-                            <table class="table table-hover align-middle">
-                                <thead>
-                                    <tr>
-                                        <th>Date &amp; Time</th>
-                                        <th>Type</th>
-                                        <th>Link / Location</th>
-                                        <th>Agenda</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php foreach ($meetings as $mt): ?>
-                                    <tr>
-                                        <td class="text-nowrap fw-medium"><?= esc(crm_format_date($mt['meeting_date'])) ?> <?= esc(crm_format_time($mt['meeting_time'])) ?></td>
-                                        <td><span class="glx-badge <?= $mt['meeting_type'] === 'Online' ? 'glx-badge-info' : 'glx-badge-neutral' ?>"><?= esc($mt['meeting_type']) ?></span></td>
-                                        <td>
-                                            <?php if ($mt['meeting_type'] === 'Online' && ! empty($mt['meeting_link'])): ?>
-                                                <a href="<?= esc($mt['meeting_link']) ?>" target="_blank" rel="noopener"><?= esc($mt['meeting_link']) ?></a>
-                                            <?php else: ?>
-                                                <?= esc($mt['meeting_location'] ?? '-') ?>
-                                            <?php endif; ?>
-                                        </td>
-                                        <td><?= esc($mt['agenda'] ?? '-') ?></td>
-                                        <td>
-                                            <?php $mv = $mt['status'] === 'Completed' ? 'success' : ($mt['status'] === 'Cancelled' ? 'neutral' : 'primary'); ?>
-                                            <span class="glx-badge glx-badge-<?= $mv ?>"><?= esc($mt['status']) ?></span>
-                                        </td>
-                                    </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
+                        <?php if (! empty($crmMeetings)): ?>
+                            <div class="glx-table-wrap mb-3">
+                                <table class="table table-hover align-middle" style="font-size:12px;">
+                                    <thead>
+                                        <tr>
+                                            <th>Meeting # &amp; Title</th>
+                                            <th>Schedule</th>
+                                            <th>Google Meet Link</th>
+                                            <th>Organizer</th>
+                                            <th>Status / Outcome</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($crmMeetings as $cm):
+                                            $mTz = new \DateTimeZone((string) ($cm['timezone'] ?: 'Asia/Kolkata'));
+                                            $mDt = (new \DateTimeImmutable((string) $cm['start_datetime'], new \DateTimeZone('UTC')))->setTimezone($mTz);
+                                            $sb  = match ($cm['meeting_status']) {
+                                                'Completed' => 'success', 'Cancelled' => 'danger', 'Rescheduled' => 'primary', 'Pending Confirmation', 'Draft' => 'warning', default => 'info',
+                                            };
+                                        ?>
+                                            <tr>
+                                                <td>
+                                                    <a href="/meetings/<?= (int) $cm['id'] ?>" class="fw-semibold text-decoration-none"><?= esc($cm['meeting_number']) ?></a>
+                                                    <div class="glx-helper-text"><?= esc($cm['meeting_title']) ?> (<?= esc($cm['meeting_type']) ?>)</div>
+                                                </td>
+                                                <td class="text-nowrap"><?= esc($mDt->format('d M Y, h:i A')) ?><div class="glx-helper-text"><?= (int) $cm['duration_minutes'] ?>m · <?= esc($mTz->getName()) ?></div></td>
+                                                <td>
+                                                    <?php if (! empty($cm['google_meet_link'])): ?>
+                                                        <a href="<?= esc($cm['google_meet_link']) ?>" target="_blank" class="btn btn-primary btn-sm py-0 px-2" style="height:22px;font-size:11px;">Join</a>
+                                                        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1" data-gm-copy="<?= esc($cm['google_meet_link']) ?>" style="height:22px;font-size:11px;">Copy</button>
+                                                    <?php else: ?>
+                                                        <span class="glx-helper-text"><?= esc($cm['meeting_mode'] . ($cm['meeting_location'] ? ': ' . $cm['meeting_location'] : '')) ?></span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td><?= esc($cm['organizer_name'] ?: 'Team') ?></td>
+                                                <td>
+                                                    <span class="glx-badge glx-badge-<?= $sb ?>"><?= esc($cm['meeting_status']) ?></span>
+                                                    <?php if (! empty($cm['meeting_outcome'])): ?>
+                                                        <div class="glx-helper-text mt-1">Outcome: <?= esc($cm['meeting_outcome']) ?></div>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td class="text-end text-nowrap">
+                                                    <button type="button" class="btn btn-outline-success btn-sm py-0 px-1" data-gm-whatsapp="<?= (int) $cm['id'] ?>" title="Send WhatsApp" style="height:22px;font-size:11px;">WA</button>
+                                                    <?php if (! in_array($cm['meeting_status'], ['Cancelled', 'Completed'], true)): ?>
+                                                        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-1" data-gm-reschedule="<?= (int) $cm['id'] ?>" data-date="<?= esc($mDt->format('Y-m-d')) ?>" data-time="<?= esc($mDt->format('H:i')) ?>" data-dur="<?= (int) $cm['duration_minutes'] ?>" style="height:22px;font-size:11px;">Resched</button>
+                                                        <button type="button" class="btn btn-outline-primary btn-sm py-0 px-1" data-gm-outcome="<?= (int) $cm['id'] ?>" data-dur="<?= (int) $cm['duration_minutes'] ?>" style="height:22px;font-size:11px;">Outcome</button>
+                                                        <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1" data-gm-cancel="<?= (int) $cm['id'] ?>" style="height:22px;font-size:11px;">Cancel</button>
+                                                    <?php endif; ?>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <?php endif; ?>
+
+                        <?php if (! empty($meetings)): ?>
+                            <div class="glx-helper-text mb-1 fw-medium">Legacy Meeting Records</div>
+                            <div class="glx-table-wrap">
+                                <table class="table table-hover align-middle" style="font-size:12px;">
+                                    <thead><tr><th>Date &amp; Time</th><th>Type</th><th>Link / Location</th><th>Agenda</th><th>Status</th></tr></thead>
+                                    <tbody>
+                                        <?php foreach ($meetings as $mt): ?>
+                                        <tr>
+                                            <td class="text-nowrap fw-medium"><?= esc(crm_format_date($mt['meeting_date'])) ?> <?= esc(crm_format_time($mt['meeting_time'])) ?></td>
+                                            <td><span class="glx-badge <?= $mt['meeting_type'] === 'Online' ? 'glx-badge-info' : 'glx-badge-neutral' ?>"><?= esc($mt['meeting_type']) ?></span></td>
+                                            <td><?= $mt['meeting_type'] === 'Online' && ! empty($mt['meeting_link']) ? '<a href="' . esc($mt['meeting_link']) . '" target="_blank">' . esc($mt['meeting_link']) . '</a>' : esc($mt['meeting_location'] ?? '-') ?></td>
+                                            <td><?= esc($mt['agenda'] ?? '-') ?></td>
+                                            <td><span class="glx-badge glx-badge-neutral"><?= esc($mt['status']) ?></span></td>
+                                        </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </div>
 
@@ -260,6 +309,37 @@ $canDelete = $user?->can('crm.delete') ?? false;
     <!-- Right 35% -->
     <div class="col-lg-4">
         <div class="glx-card mb-3">
+            <div class="glx-card-header d-flex align-items-center justify-content-between">
+                <h2 class="glx-section-title mb-0">Upcoming Meeting</h2>
+                <?php if (! empty($nextCrmMeeting)): ?>
+                    <span class="glx-badge glx-badge-info"><?= esc($nextCrmMeeting['meeting_status']) ?></span>
+                <?php endif; ?>
+            </div>
+            <div class="glx-card-body" style="font-size:12.5px;">
+                <?php if (! empty($nextCrmMeeting)):
+                    $nmTz = new \DateTimeZone((string) ($nextCrmMeeting['timezone'] ?: 'Asia/Kolkata'));
+                    $nmDt = (new \DateTimeImmutable((string) $nextCrmMeeting['start_datetime'], new \DateTimeZone('UTC')))->setTimezone($nmTz);
+                ?>
+                    <div class="fw-semibold mb-1"><a href="/meetings/<?= (int) $nextCrmMeeting['id'] ?>" class="text-decoration-none"><?= esc($nextCrmMeeting['meeting_title']) ?></a></div>
+                    <div class="glx-helper-text mb-2">
+                        <?= esc($nmDt->format('d M Y, h:i A')) ?> (<?= (int) $nextCrmMeeting['duration_minutes'] ?>m) · <?= esc($nextCrmMeeting['organizer_name'] ?: 'Team') ?>
+                    </div>
+                    <div class="d-flex flex-wrap gap-1">
+                        <?php if (! empty($nextCrmMeeting['google_meet_link'])): ?>
+                            <a href="<?= esc($nextCrmMeeting['google_meet_link']) ?>" target="_blank" class="btn btn-primary btn-sm py-0 px-2" style="height:26px;font-size:11.5px;">Join</a>
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" data-gm-copy="<?= esc($nextCrmMeeting['google_meet_link']) ?>" style="height:26px;font-size:11.5px;">Copy</button>
+                        <?php endif; ?>
+                        <button type="button" class="btn btn-outline-success btn-sm py-0 px-2" data-gm-whatsapp="<?= (int) $nextCrmMeeting['id'] ?>" style="height:26px;font-size:11.5px;">WhatsApp</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" data-gm-reschedule="<?= (int) $nextCrmMeeting['id'] ?>" data-date="<?= esc($nmDt->format('Y-m-d')) ?>" data-time="<?= esc($nmDt->format('H:i')) ?>" data-dur="<?= (int) $nextCrmMeeting['duration_minutes'] ?>" style="height:26px;font-size:11.5px;">Reschedule</button>
+                    </div>
+                <?php else: ?>
+                    <div class="glx-helper-text mb-2">No upcoming Google Meet scheduled.</div>
+                    <button type="button" class="btn btn-soft-primary btn-sm btn-open-gmeet-drawer" style="height:26px;font-size:11.5px;">Schedule Google Meet</button>
+                <?php endif; ?>
+            </div>
+        </div>
+
+        <div class="glx-card mb-3">
             <div class="glx-card-header">
                 <h2 class="glx-section-title">Next Follow-up</h2>
             </div>
@@ -298,8 +378,8 @@ $canDelete = $user?->can('crm.delete') ?? false;
                 <button type="button" class="btn btn-soft-primary justify-content-start" data-bs-toggle="offcanvas" data-bs-target="#leadFollowUpDrawer">
                     <i data-lucide="clock-4"></i> Schedule Next Follow-up
                 </button>
-                <button type="button" class="btn btn-outline-secondary justify-content-start" data-bs-toggle="modal" data-bs-target="#leadMeetingModal">
-                    <i data-lucide="calendar"></i> Schedule Meeting
+                <button type="button" class="btn btn-outline-secondary justify-content-start btn-open-gmeet-drawer">
+                    <i data-lucide="video"></i> Schedule Google Meet
                 </button>
                 <?php if ($canEdit): ?>
                 <a href="/leads/edit/<?= (int) $lead['id'] ?>" class="btn btn-outline-secondary justify-content-start">
@@ -423,6 +503,41 @@ $canDelete = $user?->can('crm.delete') ?? false;
     </div>
 </div>
 <?= $this->include('leads/_convert_deal_modal') ?>
+<?= $this->include('meetings/_schedule_drawer', [
+    'leads' => [[
+        'id'                => (int) $lead['id'],
+        'lead_code'         => $lead['lead_code'] ?? '',
+        'company_name'      => $lead['company_name'] ?? '',
+        'contact_person'    => $lead['contact_person'] ?? '',
+        'phone_number'      => $lead['phone_number'] ?? '',
+        'whatsapp_number'   => $lead['whatsapp_number'] ?? $lead['phone_number'] ?? '',
+        'email'             => $lead['email'] ?? '',
+        'external_provider' => $lead['external_provider'] ?? 'Manual',
+        'assigned_user_id'  => $lead['assigned_user_id'] ?? null,
+    ]],
+    'users'          => $users ?? [],
+    'googleAccounts' => $googleAccounts ?? [],
+    'settings'       => $meetingSettings ?? [],
+]) ?>
+<script src="/assets/js/gmeet-meetings.js?v=<?= @filemtime(FCPATH . 'assets/js/gmeet-meetings.js') ?: '1' ?>"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.GlopixcelGMeet) {
+        GlopixcelGMeet.init();
+        document.querySelectorAll('.btn-open-gmeet-drawer').forEach(btn => {
+            btn.addEventListener('click', () => GlopixcelGMeet.openDrawer({
+                leadId: <?= (int) $lead['id'] ?>,
+                leadCode: <?= json_encode($lead['lead_code'] ?? '') ?>,
+                companyName: <?= json_encode($lead['company_name'] ?? '') ?>,
+                contactPerson: <?= json_encode($lead['contact_person'] ?? '') ?>,
+                phone: <?= json_encode($lead['whatsapp_number'] ?? $lead['phone_number'] ?? '') ?>,
+                email: <?= json_encode($lead['email'] ?? '') ?>,
+                source: <?= json_encode($lead['external_provider'] ?? 'Manual') ?>
+            }));
+        });
+    }
+});
+</script>
 <script>
 (function () {
     const convBtn = document.getElementById('btnConvertLeadDetail');
@@ -548,6 +663,41 @@ $canDelete = $user?->can('crm.delete') ?? false;
 })();
 </script>
 <?= $this->include('leads/_convert_deal_modal') ?>
+<?= $this->include('meetings/_schedule_drawer', [
+    'leads' => [[
+        'id'                => (int) $lead['id'],
+        'lead_code'         => $lead['lead_code'] ?? '',
+        'company_name'      => $lead['company_name'] ?? '',
+        'contact_person'    => $lead['contact_person'] ?? '',
+        'phone_number'      => $lead['phone_number'] ?? '',
+        'whatsapp_number'   => $lead['whatsapp_number'] ?? $lead['phone_number'] ?? '',
+        'email'             => $lead['email'] ?? '',
+        'external_provider' => $lead['external_provider'] ?? 'Manual',
+        'assigned_user_id'  => $lead['assigned_user_id'] ?? null,
+    ]],
+    'users'          => $users ?? [],
+    'googleAccounts' => $googleAccounts ?? [],
+    'settings'       => $meetingSettings ?? [],
+]) ?>
+<script src="/assets/js/gmeet-meetings.js?v=<?= @filemtime(FCPATH . 'assets/js/gmeet-meetings.js') ?: '1' ?>"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (window.GlopixcelGMeet) {
+        GlopixcelGMeet.init();
+        document.querySelectorAll('.btn-open-gmeet-drawer').forEach(btn => {
+            btn.addEventListener('click', () => GlopixcelGMeet.openDrawer({
+                leadId: <?= (int) $lead['id'] ?>,
+                leadCode: <?= json_encode($lead['lead_code'] ?? '') ?>,
+                companyName: <?= json_encode($lead['company_name'] ?? '') ?>,
+                contactPerson: <?= json_encode($lead['contact_person'] ?? '') ?>,
+                phone: <?= json_encode($lead['whatsapp_number'] ?? $lead['phone_number'] ?? '') ?>,
+                email: <?= json_encode($lead['email'] ?? '') ?>,
+                source: <?= json_encode($lead['external_provider'] ?? 'Manual') ?>
+            }));
+        });
+    }
+});
+</script>
 <script>
 (function () {
     const convBtn = document.getElementById('btnConvertLeadDetail');

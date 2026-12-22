@@ -29,12 +29,20 @@ class IntegrationSeeder extends Seeder
                 'status'      => 'active',
             ],
             [
+                'provider'    => 'google_meet',
+                'name'        => 'Google Meet & Calendar',
+                'category'    => 'Google Workspace',
+                'description' => 'Automated Google Meet link generation, FreeBusy scheduling, and 2-way Google Calendar sync.',
+                'icon_name'   => 'video',
+                'status'      => 'active',
+            ],
+            [
                 'provider'    => 'whatsapp_cloud',
                 'name'        => 'WhatsApp Cloud API',
                 'category'    => 'Communication',
-                'description' => 'Capture inbound WhatsApp inquiries and send automated lead follow-up notifications.',
+                'description' => 'Send approved meeting confirmations, reminders, reschedule, and cancellation notices via Meta WhatsApp Cloud API.',
                 'icon_name'   => 'message-circle',
-                'status'      => 'coming_soon',
+                'status'      => 'active',
             ],
             [
                 'provider'    => 'zapier_webhook',

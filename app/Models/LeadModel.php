@@ -31,6 +31,10 @@ class LeadModel extends Model
         'converted_deal_id',
         'converted_client_id',
         'converted_at',
+        'whatsapp_number',
+        'whatsapp_opt_in',
+        'preferred_meeting_date',
+        'preferred_meeting_time',
     ];
 
     /**

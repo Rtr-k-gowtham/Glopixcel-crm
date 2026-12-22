@@ -175,7 +175,21 @@ class LeadService
 
             $this->db->transCommit();
 
-            return $this->leadModel->findWithRelations($leadId) ?? ['id' => $leadId, 'lead_code' => $leadCode];
+            $createdLead = $this->leadModel->findWithRelations($leadId) ?? ['id' => $leadId, 'lead_code' => $leadCode];
+
+            // Fire Meeting Automation triggers post-commit (non-blocking)
+            try {
+                $auto = new \App\Services\Meetings\MeetingAutomationService();
+                $tid  = (int) ($createdLead['tenant_id'] ?? 1);
+                $auto->evaluateLeadTrigger($tid, 'lead_created', $createdLead, [], $actorId);
+                if (! empty($leadData['assigned_user_id'])) {
+                    $auto->evaluateLeadTrigger($tid, 'lead_assigned', $createdLead, [], $actorId);
+                }
+            } catch (\Throwable $e) {
+                log_message('warning', 'Meeting automation trigger failed after lead_created: ' . $e->getMessage());
+            }
+
+            return $createdLead;
         } catch (\Throwable $e) {
             $this->db->transRollback();
             throw $e;
@@ -222,7 +236,23 @@ class LeadService
 
             $this->db->transCommit();
 
-            return $this->leadModel->findWithRelations($id) ?? [];
+            $updatedLead = $this->leadModel->findWithRelations($id) ?? [];
+
+            // Fire Meeting Automation triggers post-commit (non-blocking)
+            try {
+                $auto = new \App\Services\Meetings\MeetingAutomationService();
+                $tid  = (int) ($updatedLead['tenant_id'] ?? 1);
+                if (! empty($updateData['assigned_user_id']) && (int) $updateData['assigned_user_id'] !== (int) ($existing['assigned_user_id'] ?? 0)) {
+                    $auto->evaluateLeadTrigger($tid, 'lead_assigned', $updatedLead, [], $actorId);
+                }
+                if (! empty($input['lead_status']) && (string) $input['lead_status'] !== (string) ($existing['lead_status'] ?? '')) {
+                    $auto->evaluateLeadTrigger($tid, 'lead_status_changed', $updatedLead, [], $actorId);
+                }
+            } catch (\Throwable $e) {
+                log_message('warning', 'Meeting automation trigger failed after lead_updated: ' . $e->getMessage());
+            }
+
+            return $updatedLead;
         } catch (\Throwable $e) {
             $this->db->transRollback();
             throw $e;
@@ -403,19 +433,25 @@ class LeadService
     {
         $fuTable       = $this->db->prefixTable('follow_ups');
         $notesTable    = $this->db->prefixTable('lead_notes');
+        $cmTable       = $this->db->prefixTable('crm_meetings');
         $fuCountSub    = "(SELECT COUNT(*) FROM {$fuTable} fu WHERE fu.lead_id = l.id)";
         $latestNoteSub = "(SELECT ln.note FROM {$notesTable} ln WHERE ln.lead_id = l.id ORDER BY ln.id DESC LIMIT 1)";
+        $nextMtgIdSub  = "(SELECT cm.id FROM {$cmTable} cm WHERE cm.lead_id = l.id AND cm.deleted_at IS NULL AND cm.meeting_status IN ('Scheduled','Rescheduled','Pending Confirmation') ORDER BY cm.start_datetime ASC LIMIT 1)";
+        $nextMtgAtSub  = "(SELECT cm.start_datetime FROM {$cmTable} cm WHERE cm.lead_id = l.id AND cm.deleted_at IS NULL AND cm.meeting_status IN ('Scheduled','Rescheduled','Pending Confirmation') ORDER BY cm.start_datetime ASC LIMIT 1)";
+        $nextMtgStSub  = "(SELECT cm.meeting_status FROM {$cmTable} cm WHERE cm.lead_id = l.id AND cm.deleted_at IS NULL AND cm.meeting_status IN ('Scheduled','Rescheduled','Pending Confirmation') ORDER BY cm.start_datetime ASC LIMIT 1)";
+        $nextMtgUrlSub = "(SELECT cm.google_meet_link FROM {$cmTable} cm WHERE cm.lead_id = l.id AND cm.deleted_at IS NULL AND cm.meeting_status IN ('Scheduled','Rescheduled','Pending Confirmation') ORDER BY cm.start_datetime ASC LIMIT 1)";
 
         $builder = $this->db->table('leads l')
             ->select(
-                'l.id, l.lead_code, l.company_name, l.phone_number, l.contact_person, l.email, ' .
-                'l.meeting_type, l.created_at, l.assigned_user_id, l.lead_status, l.converted_deal_id, ' .
+                'l.id, l.lead_code, l.company_name, l.phone_number, l.whatsapp_number, l.contact_person, l.email, ' .
+                'l.meeting_type, l.created_at, l.assigned_user_id, l.lead_status, l.converted_deal_id, l.external_provider, ' .
                 'l.state_id, l.district_id, l.lead_type_id, l.volume_id, l.product_id, ' .
                 's.name AS state_name, d.name AS district_name, ' .
                 'lt.name AS lead_type_name, lt.color AS lead_type_color, ' .
                 'v.name AS volume_name, p.name AS product_name, p.product_code, ' .
                 'u.full_name AS assigned_user_name, ' .
-                "{$fuCountSub} AS follow_up_count, {$latestNoteSub} AS latest_note",
+                "{$fuCountSub} AS follow_up_count, {$latestNoteSub} AS latest_note, " .
+                "{$nextMtgIdSub} AS next_meeting_id, {$nextMtgAtSub} AS next_meeting_at, {$nextMtgStSub} AS next_meeting_status, {$nextMtgUrlSub} AS next_meeting_link",
                 false
             )
             ->join('states s', 's.id = l.state_id', 'left')

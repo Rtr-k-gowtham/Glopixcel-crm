@@ -6,6 +6,9 @@ $isMasters    = str_starts_with($path, '/masters');
 $canImport    = $user?->can('crm.import') ?? false;
 $canUsers     = $user?->can('users.manage') ?? false;
 $canMasters   = $user?->can('masters.manage') ?? false;
+$canMeetView  = $user?->can('meetings.view') ?? false;
+$canMeetRep   = $user?->can('meetings.reports') ?? false;
+$canMeetSet   = $user?->can('meetings.settings') ?? false;
 $canTmView    = $user?->can('tm.view') ?? false;
 $canTmApprove = $user?->can('tm.approve') ?? false;
 $canTmReports = $user?->can('tm.reports') ?? false;
@@ -25,10 +28,11 @@ $isTmTime     = str_starts_with($path, '/tm/timesheets');
 $isTmWorkspace= str_starts_with($path, '/tm/workspace');
 
 $isAnalyticsSection = str_starts_with($path, '/reports') || str_starts_with($path, '/tm/reports') || str_starts_with($path, '/hr/reports');
-$isSettingsSection  = $isMasters || str_starts_with($path, '/users') || str_starts_with($path, '/integrations') || str_starts_with($path, '/settings') || str_starts_with($path, '/bulk-upload') || str_starts_with($path, '/smart-import') || str_starts_with($path, '/tm/settings') || str_starts_with($path, '/tm/templates') || str_starts_with($path, '/tm/automation') || str_starts_with($path, '/tm/archive') || str_starts_with($path, '/hr/settings');
-$isHrSection        = ! $isAnalyticsSection && ! $isSettingsSection && str_starts_with($path, '/hr');
-$isTmSection        = ! $isAnalyticsSection && ! $isSettingsSection && ! $isHrSection && (str_starts_with($path, '/tm') || $isTmProjects || $isTmTasks || $isTmPlanning);
-$isCrmSection       = ! $isTmSection && ! $isHrSection && ! $isAnalyticsSection && ! $isSettingsSection;
+$isSettingsSection  = $isMasters || str_starts_with($path, '/users') || str_starts_with($path, '/integrations') || str_starts_with($path, '/settings') || str_starts_with($path, '/automation/meetings') || str_starts_with($path, '/bulk-upload') || str_starts_with($path, '/smart-import') || str_starts_with($path, '/tm/settings') || str_starts_with($path, '/tm/templates') || str_starts_with($path, '/tm/automation') || str_starts_with($path, '/tm/archive') || str_starts_with($path, '/hr/settings');
+$isMeetingsSection  = ! $isSettingsSection && str_starts_with($path, '/meetings');
+$isHrSection        = ! $isAnalyticsSection && ! $isSettingsSection && ! $isMeetingsSection && str_starts_with($path, '/hr');
+$isTmSection        = ! $isAnalyticsSection && ! $isSettingsSection && ! $isMeetingsSection && ! $isHrSection && (str_starts_with($path, '/tm') || $isTmProjects || $isTmTasks || $isTmPlanning);
+$isCrmSection       = ! $isTmSection && ! $isHrSection && ! $isMeetingsSection && ! $isAnalyticsSection && ! $isSettingsSection;
 ?>
 <aside class="glx-sidebar" id="glxSidebar">
     <div class="glx-sidebar-brand">
@@ -61,9 +65,40 @@ $isCrmSection       = ! $isTmSection && ! $isHrSection && ! $isAnalyticsSection 
                 <a href="/sales" class="glx-nav-subitem <?= str_starts_with($path, '/sales') ? 'active' : '' ?>">Sales Orders</a>
                 <a href="/invoices" class="glx-nav-subitem <?= str_starts_with($path, '/invoices') ? 'active' : '' ?>">Invoices</a>
                 <a href="/follow-ups" class="glx-nav-subitem <?= str_starts_with($path, '/follow-ups') ? 'active' : '' ?>">Follow-ups</a>
-                <a href="/meetings" class="glx-nav-subitem <?= str_starts_with($path, '/meetings') ? 'active' : '' ?>">Meetings</a>
             </div>
         </div>
+
+        <!-- 2. Meetings & Google Meet Automation -->
+        <?php if ($canMeetView || crm_current_user()?->can('crm.view')): ?>
+        <div>
+            <button type="button"
+                    class="glx-nav-item glx-nav-parent <?= $isMeetingsSection ? 'active' : '' ?>"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#glxMeetingsSub"
+                    aria-expanded="<?= $isMeetingsSection ? 'true' : 'false' ?>"
+                    title="Meetings & Google Meet">
+                <i data-lucide="video"></i>
+                <span class="glx-nav-text">Meetings</span>
+                <i data-lucide="chevron-right" class="glx-nav-chevron"></i>
+            </button>
+            <div class="collapse glx-nav-submenu <?= $isMeetingsSection ? 'show' : '' ?>" id="glxMeetingsSub">
+                <a href="/meetings/dashboard" class="glx-nav-subitem <?= $path === '/meetings/dashboard' ? 'active' : '' ?>">Dashboard</a>
+                <a href="/meetings/list?scope=all" class="glx-nav-subitem <?= ($path === '/meetings/list' || $path === '/meetings') ? 'active' : '' ?>">All Meetings</a>
+                <a href="/meetings/list?scope=mine" class="glx-nav-subitem">My Meetings</a>
+                <a href="/meetings/list?scope=today" class="glx-nav-subitem">Today's Meetings</a>
+                <a href="/meetings/list?scope=upcoming" class="glx-nav-subitem">Upcoming Meetings</a>
+                <a href="/meetings/calendar" class="glx-nav-subitem <?= $path === '/meetings/calendar' ? 'active' : '' ?>">Meeting Calendar</a>
+                <a href="/meetings/list?scope=completed" class="glx-nav-subitem">Completed Meetings</a>
+                <a href="/meetings/list?scope=cancelled" class="glx-nav-subitem">Cancelled Meetings</a>
+                <?php if ($canMeetRep): ?>
+                <a href="/meetings/reports" class="glx-nav-subitem <?= $path === '/meetings/reports' ? 'active' : '' ?>">Meeting Reports</a>
+                <?php endif; ?>
+                <?php if ($canMeetSet): ?>
+                <a href="/integrations/google-meet" class="glx-nav-subitem">Meeting Settings</a>
+                <?php endif; ?>
+            </div>
+        </div>
+        <?php endif; ?>
 
         <!-- 2. Task Management -->
         <?php if ($canTmView): ?>
@@ -194,8 +229,12 @@ $isCrmSection       = ! $isTmSection && ! $isHrSection && ! $isAnalyticsSection 
                 <a href="/users" class="glx-nav-subitem <?= str_starts_with($path, '/users') ? 'active' : '' ?>">User Management</a>
                 <?php endif; ?>
                 <?php if ($canMasters): ?>
-                <a href="/integrations" class="glx-nav-subitem <?= str_starts_with($path, '/integrations') ? 'active' : '' ?>">Integrations</a>
+                <a href="/integrations" class="glx-nav-subitem <?= $path === '/integrations' ? 'active' : '' ?>">Integrations</a>
+                <a href="/integrations/google-meet" class="glx-nav-subitem <?= str_starts_with($path, '/integrations/google-meet') ? 'active' : '' ?>">Google Meet &amp; WA</a>
                 <a href="/settings" class="glx-nav-subitem <?= str_starts_with($path, '/settings') ? 'active' : '' ?>">CRM Settings</a>
+                <?php endif; ?>
+                <?php if ($canMeetSet): ?>
+                <a href="/automation/meetings" class="glx-nav-subitem <?= str_starts_with($path, '/automation/meetings') ? 'active' : '' ?>">Meeting Automation</a>
                 <?php endif; ?>
                 <?php if ($canImport): ?>
                 <a href="/bulk-upload" class="glx-nav-subitem <?= (str_starts_with($path, '/bulk-upload') || str_starts_with($path, '/smart-import')) ? 'active' : '' ?>">Smart Import</a>

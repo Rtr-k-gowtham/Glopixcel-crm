@@ -19,6 +19,9 @@ $routes->post('reset-password', 'AuthController::performPasswordReset', ['filter
 // Public Webhook Endpoints (signature-verified, CSRF-exempt)
 $routes->get('api/webhooks/meta', 'Integrations::metaWebhookVerify');
 $routes->post('api/webhooks/meta', 'Integrations::metaWebhookReceive');
+$routes->post('api/webhooks/google-calendar', 'Meetings\GoogleAuthController::watchWebhook');
+$routes->get('api/webhooks/whatsapp', 'Meetings\GoogleMeetSettingsController::whatsappWebhookVerify');
+$routes->post('api/webhooks/whatsapp', 'Meetings\GoogleMeetSettingsController::whatsappWebhookReceive');
 
 // Protected CRM Routes
 $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $routes): void {
@@ -60,9 +63,16 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
     $routes->get('quotations/view/(:num)', 'Quotations::view/$1', ['filter' => 'crm.perm:crm.view']);
     $routes->get('quotations/pdf/(:num)', 'Quotations::downloadPdf/$1', ['filter' => 'crm.perm:crm.view']);
 
-    // Follow-ups & Meetings Pages
+    // Follow-ups & Enterprise Google Meet / Meetings Pages
     $routes->get('follow-ups', 'FollowUps::index', ['filter' => 'crm.perm:crm.view']);
-    $routes->get('meetings', 'Meetings::index', ['filter' => 'crm.perm:crm.view']);
+    $routes->get('meetings', 'Meetings\MeetingsController::index', ['filter' => 'crm.perm:crm.view']);
+    $routes->get('meetings/dashboard', 'Meetings\MeetingsController::dashboard', ['filter' => 'crm.perm:meetings.view']);
+    $routes->get('meetings/list', 'Meetings\MeetingsController::index', ['filter' => 'crm.perm:meetings.view']);
+    $routes->get('meetings/calendar', 'Meetings\MeetingCalendarController::index', ['filter' => 'crm.perm:meetings.view']);
+    $routes->get('meetings/reports', 'Meetings\MeetingReportsController::index', ['filter' => 'crm.perm:meetings.reports']);
+    $routes->get('meetings/export', 'Meetings\MeetingsController::exportCsv', ['filter' => 'crm.perm:meetings.export']);
+    $routes->get('meetings/settings', 'Meetings\GoogleMeetSettingsController::index', ['filter' => 'crm.perm:meetings.settings']);
+    $routes->get('meetings/(:num)', 'Meetings\MeetingsController::show/$1', ['filter' => 'crm.perm:meetings.view']);
 
     // Locations AJAX
     $routes->get('locations/districts/(:num)', 'Locations::districts/$1');
@@ -83,10 +93,19 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
     $routes->get('reports', 'Reports::index', ['filter' => 'crm.perm:crm.view']);
     $routes->get('reports/export/(:alpha)', 'Reports::export/$1', ['filter' => 'crm.perm:crm.export']);
 
-    // Users & Settings
+    // Users & Settings & Google Meet / WhatsApp Integration Pages
     $routes->get('users', 'Users::index', ['filter' => 'crm.perm:users.manage']);
     $routes->get('settings', 'Settings::index', ['filter' => 'crm.perm:masters.manage']);
     $routes->get('integrations', 'Integrations::index', ['filter' => 'crm.perm:masters.manage']);
+    $routes->get('integrations/google-meet', 'Meetings\GoogleMeetSettingsController::index', ['filter' => 'crm.perm:meetings.settings']);
+    $routes->get('integrations/google/connect', 'Meetings\GoogleAuthController::connect', ['filter' => 'crm.perm:meetings.settings']);
+    $routes->get('integrations/google/callback', 'Meetings\GoogleAuthController::callback', ['filter' => 'crm.perm:meetings.settings']);
+    $routes->post('integrations/google/service-account', 'Meetings\GoogleAuthController::saveServiceAccount', ['filter' => 'crm.perm:meetings.settings']);
+    $routes->post('integrations/google/disconnect', 'Meetings\GoogleAuthController::disconnect', ['filter' => 'crm.perm:meetings.settings']);
+    $routes->post('integrations/google/test', 'Meetings\GoogleAuthController::test', ['filter' => 'crm.perm:meetings.settings']);
+    $routes->post('integrations/google/sync', 'Meetings\GoogleAuthController::triggerSync', ['filter' => 'crm.perm:meetings.settings']);
+    $routes->post('integrations/whatsapp/save', 'Meetings\GoogleMeetSettingsController::saveWhatsAppApi', ['filter' => 'crm.perm:meetings.settings']);
+    $routes->get('automation/meetings', 'Meetings\MeetingAutomationController::index', ['filter' => 'crm.perm:meetings.settings']);
 
     // AJAX API Endpoints
     $routes->group('api', static function (RouteCollection $routes): void {
@@ -104,6 +123,7 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
         $routes->put('leads/(:num)', 'Leads::updateApi/$1', ['filter' => 'crm.perm:crm.edit']);
         $routes->delete('leads/(:num)', 'Leads::deleteApi/$1', ['filter' => 'crm.perm:crm.delete']);
         $routes->post('leads/(:num)/notes', 'Leads::addNoteApi/$1', ['filter' => 'crm.perm:crm.edit']);
+        $routes->get('leads/(:num)/meetings', 'Meetings\MeetingsController::leadMeetingsApi/$1', ['filter' => 'crm.perm:meetings.view']);
         $routes->post('leads/(:num)/convert', 'Deals::convertLeadApi/$1', ['filter' => 'crm.perm:crm.create']);
         $routes->post('leads/(:num)/convert-client', 'Clients::convertLeadApi/$1', ['filter' => 'crm.perm:crm.create']);
 
@@ -149,10 +169,33 @@ $routes->group('', ['filter' => 'crm.auth'], static function (RouteCollection $r
         $routes->post('follow-ups', 'FollowUps::createApi', ['filter' => 'crm.perm:crm.create']);
         $routes->put('follow-ups/(:num)', 'FollowUps::updateApi/$1', ['filter' => 'crm.perm:crm.edit']);
 
-        // Meetings API
-        $routes->get('meetings', 'Meetings::listApi', ['filter' => 'crm.perm:crm.view']);
-        $routes->post('meetings', 'Meetings::createApi', ['filter' => 'crm.perm:crm.create']);
-        $routes->put('meetings/(:num)', 'Meetings::updateApi/$1', ['filter' => 'crm.perm:crm.edit']);
+        // Meetings & Google Meet Automation API
+        $routes->get('meetings/availability', 'Meetings\MeetingsController::availabilityApi', ['filter' => 'crm.perm:meetings.view']);
+        $routes->get('meetings/calendar', 'Meetings\MeetingCalendarController::eventsApi', ['filter' => 'crm.perm:meetings.view']);
+        $routes->get('meetings/dashboard', 'Meetings\MeetingsController::dashboardApi', ['filter' => 'crm.perm:meetings.view']);
+        $routes->get('meetings', 'Meetings\MeetingsController::listApi', ['filter' => 'crm.perm:crm.view']);
+        $routes->post('meetings', 'Meetings\MeetingsController::createApi', ['filter' => 'crm.perm:crm.create']);
+        $routes->get('meetings/(:num)', 'Meetings\MeetingsController::showApi/$1', ['filter' => 'crm.perm:meetings.view']);
+        $routes->put('meetings/(:num)', 'Meetings\MeetingsController::updateApi/$1', ['filter' => 'crm.perm:meetings.edit']);
+        $routes->patch('meetings/(:num)', 'Meetings\MeetingsController::updateApi/$1', ['filter' => 'crm.perm:meetings.edit']);
+        $routes->post('meetings/(:num)/reschedule', 'Meetings\MeetingsController::rescheduleApi/$1', ['filter' => 'crm.perm:meetings.reschedule']);
+        $routes->post('meetings/(:num)/cancel', 'Meetings\MeetingsController::cancelApi/$1', ['filter' => 'crm.perm:meetings.cancel']);
+        $routes->post('meetings/(:num)/complete', 'Meetings\MeetingsController::completeApi/$1', ['filter' => 'crm.perm:meetings.edit']);
+        $routes->post('meetings/(:num)/send-whatsapp', 'Meetings\MeetingsController::sendWhatsAppApi/$1', ['filter' => 'crm.perm:meetings.send_invitation']);
+        $routes->post('meetings/(:num)/send-email', 'Meetings\MeetingsController::sendEmailApi/$1', ['filter' => 'crm.perm:meetings.send_invitation']);
+        $routes->post('meetings/(:num)/follow-up', 'Meetings\MeetingsController::createFollowUpApi/$1', ['filter' => 'crm.perm:meetings.edit']);
+        $routes->post('meetings/notifications/(:num)/retry', 'Meetings\MeetingsController::retryNotificationApi/$1', ['filter' => 'crm.perm:meetings.send_invitation']);
+
+        // Google Meet Settings & Automation API
+        $routes->get('meeting-settings', 'Meetings\GoogleMeetSettingsController::getSettingsApi', ['filter' => 'crm.perm:meetings.settings']);
+        $routes->put('meeting-settings', 'Meetings\GoogleMeetSettingsController::saveSettingsApi', ['filter' => 'crm.perm:meetings.settings']);
+        $routes->post('meeting-settings', 'Meetings\GoogleMeetSettingsController::saveSettingsApi', ['filter' => 'crm.perm:meetings.settings']);
+        $routes->get('meeting-automation', 'Meetings\MeetingAutomationController::listApi', ['filter' => 'crm.perm:meetings.settings']);
+        $routes->post('meeting-automation', 'Meetings\MeetingAutomationController::saveApi', ['filter' => 'crm.perm:meetings.settings']);
+        $routes->put('meeting-automation/(:num)', 'Meetings\MeetingAutomationController::updateApi/$1', ['filter' => 'crm.perm:meetings.settings']);
+        $routes->post('meeting-automation/(:num)/toggle', 'Meetings\MeetingAutomationController::toggleApi/$1', ['filter' => 'crm.perm:meetings.settings']);
+        $routes->post('meeting-automation/(:num)/test', 'Meetings\MeetingAutomationController::testRuleApi/$1', ['filter' => 'crm.perm:meetings.settings']);
+        $routes->delete('meeting-automation/(:num)', 'Meetings\MeetingAutomationController::deleteApi/$1', ['filter' => 'crm.perm:meetings.settings']);
 
         // Masters API
         $routes->get('masters/lead-types', 'Masters\LeadTypes::listApi', ['filter' => 'crm.perm:crm.view']);
